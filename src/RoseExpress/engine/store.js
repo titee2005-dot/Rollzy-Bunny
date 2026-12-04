@@ -4,9 +4,10 @@ import { PROJECT } from "../data/project.js";
 import { buildCarriages, clamp01, dampProgress, firstCarriageOfStop, sampleCarriages } from "./cinema.js";
 
 /**
- * Unified Live-Train, Rising-Works & Auto-Cruise Store.
- * Supports manual wheel/drag/rail scrubbing AND hands-free Auto-Cruise
- * (automatically glides across all 2026 events, pausing briefly at each rising memory).
+ * High-Performance 60fps Live-Train & Rising-Works Store.
+ * Continuous motion (progress, continuous, distance, velocity) is delivered directly to
+ * GPU-composited `onFrame` listeners WITHOUT triggering 60fps React re-renders!
+ * React subscribers only re-render on discrete state transitions (active event/stop, moving flag, modals).
  */
 export const CARRIAGES = buildCarriages(STOPS);
 const LAST = Math.max(1, CARRIAGES.length - 1);
@@ -28,21 +29,24 @@ const initial = () => {
     continuous: 0,
     distance: 0,
     velocity: 0,
+    isMoving: false,
+    isReverse: false,
+    atDeparture: true,
     activeFlatIdx: 0,
     activeStopIdx: 0,
     activeEventIdx: 0,
-    scenicMode: false, // false = Live Train + Rising Works, true = Pure Train Scenery
-    autoPlay: false, // Automated cinematic recap cruise
-    passportOpen: false, // Tactile Vintage Rose Express 2026 Boarding Pass & Stamp Collector
-    introDone: false, // Cinematic opening title sequence
-    recapOpen: false, // Year-in-review Wrapped finale
-    seasonBanner: null, // Brief poetic anime chapter intertitle when crossing seasons
+    scenicMode: false,
+    autoPlay: false,
+    passportOpen: false,
+    introDone: false,
+    recapOpen: false,
+    seasonBanner: null,
     honking: false,
     muted: prefs.muted ?? true,
-    stamps: {}, // { [stopId]: true } — interactively stamped by user
+    stamps: {},
     videoModal: null,
     photoModal: null,
-    previewMedia: {}, // { [eventId]: { type, src, name } }
+    previewMedia: {},
   };
 };
 
@@ -102,7 +106,7 @@ function loop(now) {
   // Gentle magnetic settle to nearest work shortly after manual scrubbing stops
   if (isScrubbing) {
     idleSnapTimer += dt;
-    if (idleSnapTimer > 0.36) {
+    if (idleSnapTimer > 0.34) {
       isScrubbing = false;
       const nearest = Math.round(state.target * LAST);
       state = { ...state, target: nearest / LAST };
@@ -110,7 +114,7 @@ function loop(now) {
   }
 
   const prevP = state.progress;
-  const stiffness = state.autoPlay ? 3.2 : 6.6;
+  const stiffness = state.autoPlay ? 3.6 : 8.5;
   const nextP = dampProgress(prevP, state.target, dt, stiffness);
   const dp = nextP - prevP;
   const distance = nextP * PROJECT.worldLength;
@@ -119,38 +123,59 @@ function loop(now) {
   const sample = sampleCarriages(nextP, CARRIAGES);
   const prevFlat = state.activeFlatIdx;
   const prevStop = state.activeStopIdx;
+  const prevMoving = state.isMoving;
+  const prevReverse = state.isReverse;
+  const prevAtDep = state.atDeparture;
+
   const nextFlat = sample.activeIdx;
   const cur = sample.active;
+  const isMoving = Math.abs(velocity) > 8;
+  const isReverse = velocity < -8;
+  const atDeparture = nextP < 0.015;
 
-  const moved = Math.abs(nextP - prevP) > 0.00012;
+  // Update mutable continuous values in-place (zero React re-renders unless discrete state changed)
+  state.progress = nextP;
+  state.continuous = sample.continuous;
+  state.distance = distance;
+  state.velocity = velocity;
 
-  state = {
-    ...state,
-    progress: nextP,
-    continuous: sample.continuous,
-    distance,
-    velocity,
-    activeFlatIdx: nextFlat,
-    activeStopIdx: cur.stopIdx,
-    activeEventIdx: cur.eventIdx,
-  };
+  const discreteChanged =
+    nextFlat !== prevFlat ||
+    cur.stopIdx !== prevStop ||
+    isMoving !== prevMoving ||
+    isReverse !== prevReverse ||
+    atDeparture !== prevAtDep;
 
-  if (nextFlat !== prevFlat) {
-    fire("workArrive", { stop: cur.stop, event: cur.event, variant: cur.variant });
-  }
-  if (cur.stopIdx !== prevStop) {
-    const prevSeason = STOPS[prevStop]?.season;
-    const nextSeason = cur.stop.season;
-    if (nextSeason && nextSeason !== prevSeason) {
-      clearTimeout(bannerTimeout);
-      state = { ...state, seasonBanner: { id: nextSeason, key: Date.now() } };
-      bannerTimeout = setTimeout(() => set({ seasonBanner: null }), 2600);
+  if (discreteChanged) {
+    let nextBanner = state.seasonBanner;
+    if (cur.stopIdx !== prevStop) {
+      const prevSeason = STOPS[prevStop]?.season;
+      const nextSeason = cur.stop.season;
+      if (nextSeason && nextSeason !== prevSeason) {
+        clearTimeout(bannerTimeout);
+        nextBanner = { id: nextSeason, key: Date.now() };
+        bannerTimeout = setTimeout(() => set({ seasonBanner: null }), 2600);
+      }
     }
-    fire("arrive", { stop: cur.stop });
-    if (cur.stop.kind === "terminus") fire("celebrate");
+    state = {
+      ...state,
+      isMoving,
+      isReverse,
+      atDeparture,
+      activeFlatIdx: nextFlat,
+      activeStopIdx: cur.stopIdx,
+      activeEventIdx: cur.eventIdx,
+      seasonBanner: nextBanner,
+    };
+    if (nextFlat !== prevFlat) {
+      fire("workArrive", { stop: cur.stop, event: cur.event, variant: cur.variant });
+    }
+    if (cur.stopIdx !== prevStop) {
+      fire("arrive", { stop: cur.stop });
+      if (cur.stop.kind === "terminus") fire("celebrate");
+    }
+    emit();
   }
-
-  if (moved || nextFlat !== prevFlat) emit();
 
   frameListeners.forEach((f) => f(state, dt, sample));
   raf = requestAnimationFrame(loop);
@@ -183,8 +208,11 @@ export const journey = {
     idleSnapTimer = 0;
     const wasAuto = state.autoPlay;
     if (target === state.target && !wasAuto) return;
-    state = { ...state, target, autoPlay: false };
-    if (wasAuto) emit();
+    if (wasAuto) {
+      set({ target, autoPlay: false });
+    } else {
+      state.target = target;
+    }
   },
   scrubTo(p) {
     const target = clamp01(p);
@@ -192,13 +220,21 @@ export const journey = {
     idleSnapTimer = 0;
     const wasAuto = state.autoPlay;
     if (target === state.target && !wasAuto) return;
-    state = { ...state, target, autoPlay: false };
-    if (wasAuto) emit();
+    if (wasAuto) {
+      set({ target, autoPlay: false });
+    } else {
+      state.target = target;
+    }
   },
   goToFlat(flatIdx) {
     isScrubbing = false;
     const clamped = Math.max(0, Math.min(LAST, flatIdx));
-    set({ target: clamped / LAST, autoPlay: false });
+    const target = clamped / LAST;
+    if (state.autoPlay) {
+      set({ target, autoPlay: false });
+    } else {
+      state.target = target;
+    }
   },
   step(dir) {
     const base = Math.round(state.target * LAST);

@@ -164,8 +164,8 @@ const Gangway = ({ x }) => (
 );
 
 export default function Train() {
-  const moving = useJourney((s) => Math.abs(s.velocity) > 5);
-  const reverse = useJourney((s) => s.velocity < -5);
+  const moving = useJourney((s) => s.isMoving);
+  const reverse = useJourney((s) => s.isReverse);
   const honking = useJourney((s) => s.honking);
 
   return (

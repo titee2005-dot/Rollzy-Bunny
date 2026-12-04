@@ -54,8 +54,9 @@ export function useControls() {
 
     const onWheel = (e) => {
       if (hasModal()) return;
-      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      journey.scrubBy(delta * 0.0003);
+      const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      const clamped = Math.max(-180, Math.min(180, raw));
+      journey.scrubBy(clamped * 0.00038);
     };
 
     // Direct touch/mouse horizontal drag across the sky or train to pull the consist

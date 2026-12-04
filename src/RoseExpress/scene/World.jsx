@@ -14,25 +14,31 @@ import Props from "./Props.jsx";
 import FxCanvas from "../fx/FxCanvas.jsx";
 
 /**
- * Always-Live Makoto Shinkai Seasonal Railway World.
- * Features drifting tinted anime clouds, soaring daytime birds, dusk fireflies,
- * glowing active station platforms, and velocity-reactive physics.
+ * GPU-Composited 60fps Seasonal Railway World.
+ * - Parallax layers & railway sleepers move purely via `transform: translate3d()` (zero mask/bg repaints).
+ * - Seasonal & sky CSS variables are quantized and skipped within identical seasons (zero root style thrashing).
  */
-const Layer = ({ l }) => (
-  <div
-    className={`rx-layer rx-layer--${l.id}`}
-    style={{
-      "--k": l.speed,
-      height: l.height,
-      background: l.color,
-      opacity: l.opacity,
-      WebkitMaskImage: l.mask,
-      maskImage: l.mask,
-      WebkitMaskSize: l.tile,
-      maskSize: l.tile,
-    }}
-  />
-);
+const tileWidthOf = (tile) => parseFloat(tile) || 1200;
+
+const Layer = ({ l, register }) => {
+  const tw = tileWidthOf(l.tile);
+  return (
+    <div
+      ref={register}
+      className={`rx-layer rx-layer--${l.id}`}
+      style={{
+        width: `calc(100% + ${tw}px)`,
+        height: l.height,
+        background: l.color,
+        opacity: l.opacity,
+        WebkitMaskImage: l.mask,
+        maskImage: l.mask,
+        WebkitMaskSize: l.tile,
+        maskSize: l.tile,
+      }}
+    />
+  );
+};
 
 const CLOUDS = [
   { id: "c1", top: "13%", w: 280, dur: 52, delay: -12, op: 0.22 },
@@ -57,6 +63,8 @@ const FIREFLIES = [
 
 export default function World({ lang }) {
   const ref = useRef(null);
+  const sleepersRef = useRef(null);
+  const layerRefs = useRef(new Map());
   const activeFlatIdx = useJourney((s) => s.activeFlatIdx);
   const activeStopIdx = useJourney((s) => s.activeStopIdx);
   const scenicMode = useJourney((s) => s.scenicMode);
@@ -65,33 +73,77 @@ export default function World({ lang }) {
   const activeStop = cur.stop;
   const weather = mixSky(activeStop.sky, activeStop.sky, 0).weather;
 
-  useEffect(
-    () =>
-      journey.onFrame((s, _dt, sample) => {
-        const el = ref.current;
-        if (!el) return;
-        const shell = el.closest(".rx-shell") ?? el;
-        const sky = mixSky(sample.from.sky, sample.to.sky, sample.localT);
-        const season = mixSeason(sample.from.season, sample.to.season, sample.localT);
+  useEffect(() => {
+    let lastD = -1;
+    let lastV = -1;
+    let lastTunnel = -1;
+    let lastSkyKey = "";
+    let lastSeasonKey = "";
 
+    return journey.onFrame((s, _dt, sample) => {
+      const el = ref.current;
+      if (!el) return;
+      const shell = el.closest(".rx-shell") ?? el;
+
+      // 1. GPU-only translate3d parallax layers & sleepers (zero mask-position repaints)
+      const d = s.distance;
+      if (Math.abs(d - lastD) >= 0.15) {
+        lastD = d;
+        el.style.setProperty("--d", d.toFixed(1));
+        for (const l of LAYERS) {
+          const node = layerRefs.current.get(l.id);
+          if (!node) continue;
+          const tw = tileWidthOf(l.tile);
+          const x = -(((d * l.speed) % tw) + tw) % tw;
+          node.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+        }
+        if (sleepersRef.current) {
+          const sx = -(((d % 54) + 54) % 54);
+          sleepersRef.current.style.transform = `translate3d(${sx.toFixed(1)}px, 0, 0)`;
+        }
+      }
+
+      // 2. Speed & tunnel (only write when noticeably changed)
+      const v = Math.min(1.4, Math.abs(s.velocity) / PROJECT.maxSpeed);
+      if (Math.abs(v - lastV) >= 0.03) {
+        lastV = v;
+        el.style.setProperty("--v", v.toFixed(2));
+        const tilt = Math.max(-1, Math.min(1, s.velocity / PROJECT.maxSpeed));
+        el.style.setProperty("--tilt", tilt.toFixed(2));
+      }
+
+      const tun = tunnelAt(sample.progress);
+      frame.tunnel = tun;
+      frame.progress = sample.progress;
+      if (Math.abs(tun - lastTunnel) >= 0.02) {
+        lastTunnel = tun;
+        el.style.setProperty("--tunnel", tun.toFixed(2));
+        el.style.setProperty("--night", Math.max(frame.night, tun).toFixed(2));
+      }
+
+      // 3. Quantized Sky blending (zero writes while inside the same sky!)
+      const sameSky = sample.from.sky === sample.to.sky;
+      const skyStep = sameSky ? 0 : Math.round(sample.localT * 20) / 20;
+      const skyKey = `${sample.from.sky}:${sample.to.sky}:${skyStep}`;
+      if (skyKey !== lastSkyKey) {
+        lastSkyKey = skyKey;
+        const sky = mixSky(sample.from.sky, sample.to.sky, skyStep);
         frame.night = Math.max(0, Math.min(1, (0.3 - sky.sun) / 0.9));
-        frame.tunnel = tunnelAt(sample.progress);
-        frame.progress = sample.progress;
+        const st = el.style;
+        st.setProperty("--night", Math.max(frame.night, tun).toFixed(2));
+        for (const k of ["top", "bottom", "far", "near", "light"]) st.setProperty("--" + k, sky[k]);
+        st.setProperty("--sun", sky.sun.toFixed(2));
+      }
+
+      // 4. Quantized Root Season Palette (avoids 60fps root style recalc across entire document!)
+      const sameSeason = sample.from.season === sample.to.season;
+      const seasonStep = sameSeason ? 0 : Math.round(sample.localT * 16) / 16;
+      const seasonKey = `${sample.from.season}:${sample.to.season}:${seasonStep}`;
+      if (seasonKey !== lastSeasonKey) {
+        lastSeasonKey = seasonKey;
+        const season = mixSeason(sample.from.season, sample.to.season, seasonStep);
         frame.season = season.id;
         frame.particle = season.particle;
-        const v = Math.min(1.4, Math.abs(s.velocity) / PROJECT.maxSpeed);
-        const tilt = Math.max(-1, Math.min(1, s.velocity / PROJECT.maxSpeed));
-
-        const st = el.style;
-        st.setProperty("--d", s.distance.toFixed(1));
-        st.setProperty("--v", v.toFixed(3));
-        st.setProperty("--tilt", tilt.toFixed(3));
-        st.setProperty("--progress", sample.progress.toFixed(4));
-        st.setProperty("--night", Math.max(frame.night, frame.tunnel).toFixed(3));
-        st.setProperty("--tunnel", frame.tunnel.toFixed(3));
-        for (const k of ["top", "bottom", "far", "near", "light"]) st.setProperty("--" + k, sky[k]);
-        st.setProperty("--sun", sky.sun.toFixed(3));
-
         const sh = shell.style;
         sh.setProperty("--mat", season.mat);
         sh.setProperty("--panel", season.panel);
@@ -101,10 +153,14 @@ export default function World({ lang }) {
         sh.setProperty("--grade-a", season.gradeA);
         sh.setProperty("--grade-b", season.gradeB);
         sh.setProperty("--flare", season.flare);
-        sh.setProperty("--tilt", tilt.toFixed(3));
-      }),
-    [],
-  );
+      }
+    });
+  }, []);
+
+  const registerLayer = (id) => (node) => {
+    if (node) layerRefs.current.set(id, node);
+    else layerRefs.current.delete(id);
+  };
 
   return (
     <div
@@ -135,13 +191,11 @@ export default function World({ lang }) {
                 animationDelay: `${c.delay}s`,
               }}
             >
-              {/* Soft twilight shadow base */}
               <path
                 d="M18 72h202c12 0 18-8 18-17 0-9-7-16-16-17-3-15-17-26-34-26-12 0-23 6-29 15-6-6-14-10-24-10-16 0-30 11-32 27-5-2-10-3-15-3-15 0-28 10-30 24-6 1-24 2-40 7Z"
                 fill="var(--grade-a)"
                 opacity="0.65"
               />
-              {/* Sunlit luminous upper rim */}
               <path
                 d="M36 62h168c10 0 16-6 16-14 0-8-6-13-14-14-3-13-15-22-30-22-11 0-20 5-25 13-5-5-12-9-21-9-14 0-26 9-28 22-4-2-9-2-13-2-13 0-23 8-25 20-8 1-19 2-28 6Z"
                 fill="currentColor"
@@ -172,10 +226,12 @@ export default function World({ lang }) {
 
         <Weather kind={weather} />
         {LAYERS.filter((l) => !l.front).map((l) => (
-          <Layer key={l.id} l={l} />
+          <Layer key={l.id} l={l} register={registerLayer(l.id)} />
         ))}
         <div className="rx-horizon-mist" aria-hidden="true" />
-        <div className="rx-track" />
+        <div className="rx-track">
+          <div ref={sleepersRef} className="rx-sleepers" aria-hidden="true" />
+        </div>
         <Props />
         <div className="rx-platforms">
           {STOPS.map((s, idx) => (
@@ -199,7 +255,7 @@ export default function World({ lang }) {
         </div>
         <Train />
         {LAYERS.filter((l) => l.front).map((l) => (
-          <Layer key={l.id} l={l} />
+          <Layer key={l.id} l={l} register={registerLayer(l.id)} />
         ))}
 
         {/* Warm drifting fireflies along the track at dusk/night */}
@@ -220,10 +276,9 @@ export default function World({ lang }) {
         <div className="rx-tunnel-dark" />
       </div>
 
-      {/* Subtle atmospheric zenith readability veil + cursor spotlight + subtle film grain + live seasonal FX canvas */}
+      {/* Subtle atmospheric zenith readability veil + cursor spotlight + live seasonal FX canvas */}
       <div className="rx-sky-veil" aria-hidden="true" />
       <div className="rx-spotlight" aria-hidden="true" />
-      <div className="rx-grain" aria-hidden="true" />
       <FxCanvas />
     </div>
   );

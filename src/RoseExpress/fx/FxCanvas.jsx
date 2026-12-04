@@ -19,7 +19,7 @@ const AUTUMN = ["#f29a52", "#e06040", "#f5c26b", "#c43c3c"];
 const ROSE = ["#ff7aa2", "#e83b6d", "#ffc2d4", "#ff4d7d"];
 const FIRE = ["#f9cb5c", "#ff8fab", "#a8e6ff", "#fff0d6", "#ffc6ff"];
 
-function anchor(name) {
+function readAnchor(name) {
   const el = document.querySelector(`[data-fx-anchor="${name}"]`);
   if (!el) return null;
   const r = el.getBoundingClientRect();
@@ -34,16 +34,24 @@ export default function FxCanvas() {
     const g = cv.getContext("2d");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let W = 0, H = 0, dpr = 1;
+    const anchors = { stack: null, wheel: null };
+    const measureAnchors = () => {
+      anchors.stack = readAnchor("stack");
+      anchors.wheel = readAnchor("wheel");
+    };
     const resize = () => {
-      dpr = Math.min(2, devicePixelRatio || 1);
+      dpr = Math.min(1.5, devicePixelRatio || 1);
       W = cv.width = innerWidth * dpr;
       H = cv.height = innerHeight * dpr;
+      requestAnimationFrame(measureAnchors);
     };
     resize();
     addEventListener("resize", resize);
 
+    const anchor = (name) => anchors[name] ?? (anchors[name] = readAnchor(name));
+
     const ps = [];
-    const add = (p) => ps.length < 900 && ps.push(p);
+    const add = (p) => ps.length < 280 && ps.push(p);
     let steamT = 0, fireT = 0, starT = 0, seasonT = 0, bokehT = 0;
 
     const paletteFor = () => {

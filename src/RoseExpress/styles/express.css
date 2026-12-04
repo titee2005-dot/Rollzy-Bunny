@@ -259,7 +259,7 @@
   position: absolute;
   left: 105%;
   height: auto;
-  filter: blur(1.5px);
+  will-change: transform;
   animation: rx-cloud-drift linear infinite;
 }
 
@@ -300,16 +300,16 @@
 .rx-layer {
   position: absolute;
   left: 0;
-  right: 0;
   bottom: var(--track-h);
   mask-repeat: repeat-x;
   -webkit-mask-repeat: repeat-x;
-  mask-position: calc(var(--d) * var(--k) * -1px) 100%;
-  -webkit-mask-position: calc(var(--d) * var(--k) * -1px) 100%;
+  mask-position: 0 100%;
+  -webkit-mask-position: 0 100%;
+  will-change: transform;
+  pointer-events: none;
 }
 .rx-layer--citylights {
   opacity: calc(var(--night) * 0.92) !important;
-  filter: drop-shadow(0 0 6px var(--light));
 }
 .rx-layer--poles {
   bottom: calc(var(--track-h) - 2%);
@@ -328,10 +328,20 @@
   right: 0;
   bottom: 0;
   height: var(--track-h);
+  overflow: hidden;
   background:
     linear-gradient(180deg, oklch(86% 0.03 70) 0 3px, oklch(52% 0.04 340) 3px 6px, transparent 6px) 0 8px / 100% 100% no-repeat,
-    repeating-linear-gradient(90deg, oklch(34% 0.04 30) 0 14px, transparent 14px 54px) calc(var(--d) * -1px) 13px / 54px 10px repeat-x,
     linear-gradient(180deg, color-mix(in srgb, var(--near) 48%, var(--mat)) 0%, var(--mat) 58%, var(--mat) 100%);
+}
+.rx-sleepers {
+  position: absolute;
+  top: 13px;
+  left: 0;
+  width: calc(100% + 54px);
+  height: 10px;
+  background: repeating-linear-gradient(90deg, oklch(34% 0.04 30) 0 14px, transparent 14px 54px);
+  will-change: transform;
+  pointer-events: none;
 }
 
 .rx-props {
@@ -347,6 +357,8 @@
   position: absolute;
   bottom: var(--track-h);
   left: 0;
+  contain: layout style;
+  will-change: transform;
   transform: translate3d(calc((var(--x) - var(--d)) * var(--k) * 1px + var(--train-x)), 0, 0);
 }
 .rx-prop--tree svg {
@@ -422,8 +434,7 @@
   position: absolute;
   inset: 20px 0 0 0;
   background:
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--light) 26%, transparent) 0 42px, transparent 42px 110px)
-      calc(var(--d) * -0.4px) 16px / 110px 3px repeat-x,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--light) 22%, transparent) 0 42px, transparent 42px 110px) 0 16px / 110px 3px repeat-x,
     linear-gradient(180deg, color-mix(in srgb, var(--top) 68%, oklch(40% 0.08 235)) 0%, oklch(18% 0.05 250) 100%);
 }
 .rx-trestle {
@@ -497,6 +508,8 @@
   bottom: var(--track-h);
   left: 0;
   width: 480px;
+  contain: layout style;
+  will-change: transform;
   transform: translate3d(calc((var(--x) - var(--d)) * 1px + var(--train-x) - 110px), 0, 0);
 }
 .rx-platform-deck {
@@ -642,7 +655,6 @@
   width: 100%;
   display: block;
   overflow: visible;
-  filter: drop-shadow(0 12px 18px oklch(6% 0.03 340 / 0.52));
 }
 .rx-train.is-moving svg {
   animation: rx-sway 0.42s ease-in-out infinite alternate;
@@ -958,6 +970,7 @@
   height: clamp(205px, 34vh, 330px);
   border-radius: clamp(18px, 2vw, 28px);
   overflow: hidden;
+  contain: layout paint;
   background: var(--panel);
   border: 1.5px solid color-mix(in srgb, var(--accent) 52%, var(--ivory-dim));
   box-shadow:
@@ -1001,12 +1014,12 @@
 /* Smart zero-crop museum-lit matte framing for portrait posters & wide banners */
 .rx-portal .rx-media-echo {
   position: absolute;
-  inset: -18px;
-  width: calc(100% + 36px);
-  height: calc(100% + 36px);
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
   object-fit: cover;
-  filter: blur(26px) saturate(1.3) brightness(0.46);
-  transform: scale(1.08);
+  filter: blur(14px) saturate(1.25) brightness(0.46);
+  transform: translateZ(0) scale(1.06);
   z-index: 0;
 }
 .rx-portal .rx-media-fit {
@@ -1016,7 +1029,6 @@
   height: 100%;
   padding: 10px;
   object-fit: contain;
-  filter: drop-shadow(0 12px 28px oklch(4% 0.02 340 / 0.68));
 }
 .rx-work.is-active .rx-portal .rx-media-cover {
   animation: rx-kenburns 15s ease-in-out infinite alternate;
@@ -1303,14 +1315,13 @@
   left: 14px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mat) 74%, transparent);
+  background: color-mix(in srgb, var(--mat) 84%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 44%, transparent);
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--accent-soft);
-  backdrop-filter: blur(6px);
 }
 
 .rx-portal-play {
@@ -1323,12 +1334,11 @@
   height: 60px;
   border-radius: 50%;
   border: 1.5px solid var(--accent-soft);
-  background: color-mix(in srgb, var(--mat) 68%, transparent);
+  background: color-mix(in srgb, var(--mat) 78%, transparent);
   color: var(--ivory);
   display: grid;
   place-items: center;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 0 32px color-mix(in srgb, var(--accent) 48%, transparent);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 45%, transparent);
   transition: transform 0.25s var(--ease-out), background-color 0.2s;
 }
 .rx-portal:hover .rx-portal-play {
@@ -1406,13 +1416,12 @@
   height: 34px;
   border-radius: 50%;
   border: 1.5px dashed color-mix(in srgb, var(--accent) 68%, transparent);
-  background: color-mix(in srgb, var(--mat) 64%, transparent);
+  background: color-mix(in srgb, var(--mat) 78%, transparent);
   color: var(--accent-soft);
   display: grid;
   place-items: center;
   cursor: pointer;
   transform: rotate(-8deg);
-  backdrop-filter: blur(6px);
   transition: transform 0.3s var(--ease-out), background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
 .rx-stamp-seal:hover {
@@ -1450,13 +1459,12 @@
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
-  background: color-mix(in srgb, var(--mat) 58%, transparent);
+  background: color-mix(in srgb, var(--mat) 76%, transparent);
   color: var(--ivory-dim);
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 700;
   cursor: pointer;
-  backdrop-filter: blur(6px);
   transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
 .rx-mdot:hover {
@@ -1539,14 +1547,13 @@
   padding: 0 15px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
-  background: color-mix(in srgb, var(--mat) 64%, transparent);
+  background: color-mix(in srgb, var(--mat) 78%, transparent);
   color: var(--accent-soft);
   text-decoration: none;
   font-family: var(--font-body);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  backdrop-filter: blur(8px);
   transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
 }
 .rx-link-pill:hover {
@@ -1691,10 +1698,14 @@
 .rx-rail-fill {
   position: relative;
   z-index: 1;
+  width: 100%;
   height: 100%;
   background: linear-gradient(90deg, var(--badge), var(--accent));
   border-radius: 4px;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 52%, transparent);
 }
 .rx-rail-ticks {
   position: absolute;

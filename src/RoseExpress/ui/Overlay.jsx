@@ -63,7 +63,6 @@ function SmartMedia({ media, alt, variant }) {
 
 /**
  * Kinetic milestone number roll-up (e.g. "95,547.25" / "23,107.77" / "26,876.06").
- * Smoothly counts up with exponential ease-out when the train arrives at a milestone.
  */
 function AnimatedHighlight({ text, active }) {
   const parsed = parseHighlightMetric(text);
@@ -102,21 +101,45 @@ function AnimatedHighlight({ text, active }) {
   );
 }
 
+/** Apply continuous rising-work GPU transform & opacity directly to a DOM node (0 React re-renders). */
+function applyWorkMotion(node, flatIdx, continuous) {
+  const m = computeWorkMotion(flatIdx, continuous);
+  if (!m.visible) {
+    node.style.opacity = "0";
+    node.style.visibility = "hidden";
+    return;
+  }
+  node.style.visibility = "visible";
+  node.style.opacity = m.opacity.toFixed(3);
+  node.style.transform = `translate3d(${m.driftX.toFixed(2)}vw, ${m.riseY.toFixed(1)}px, 0) rotateX(${m.pitchX.toFixed(2)}deg) scale(${m.scale.toFixed(4)})`;
+  node.style.setProperty("--drift-x", `${m.driftX.toFixed(2)}vw`);
+  node.style.setProperty("--ease", m.ease.toFixed(3));
+  node.style.setProperty("--title-ease", m.titleEase.toFixed(3));
+  node.style.setProperty("--copy-ease", m.copyEase.toFixed(3));
+}
+
+const preloadedSrcs = new Set();
+
 /**
- * Unified Live-Train + Art-Directed Rising-Works Cinema Overlay.
+ * 60fps Zero-Re-Render-On-Scroll Unified Cinema Overlay.
+ * Subscribes only to discrete state transitions; all continuous scrolling/rising/rail motion
+ * runs directly in a single `journey.onFrame` loop using GPU-composited transforms.
  */
 export function CinemaHud({ lang, setLang }) {
-  const progress = useJourney((s) => s.progress);
-  const continuous = useJourney((s) => s.continuous);
   const activeFlatIdx = useJourney((s) => s.activeFlatIdx);
   const activeStopIdx = useJourney((s) => s.activeStopIdx);
+  const atDeparture = useJourney((s) => s.atDeparture);
   const scenicMode = useJourney((s) => s.scenicMode);
   const autoPlay = useJourney((s) => s.autoPlay);
   const seasonBanner = useJourney((s) => s.seasonBanner);
   const muted = useJourney((s) => s.muted);
   const stamps = useJourney((s) => s.stamps);
   const previewMedia = useJourney((s) => s.previewMedia);
+
   const railTrackRef = useRef(null);
+  const railFillRef = useRef(null);
+  const railTrainRef = useRef(null);
+  const workRefs = useRef(new Map());
 
   const cur = CARRIAGES[activeFlatIdx] ?? CARRIAGES[0];
   const activeStop = cur.stop;
@@ -124,10 +147,56 @@ export function CinemaHud({ lang, setLang }) {
   const stampedCount = Object.keys(stamps).length;
   const bannerSeason = seasonBanner ? SEASONS[seasonBanner.id] : null;
 
-  const visibleWorks = CARRIAGES.map((item) => ({
-    item,
-    motion: computeWorkMotion(item.flatIdx, continuous),
-  })).filter(({ motion }) => motion.visible);
+  // Mount active work + immediate neighbors (±1) so images are already decoded before rising in
+  const mountedWorks = CARRIAGES.filter((c) => Math.abs(c.flatIdx - activeFlatIdx) <= 1);
+
+  // Preload 2 stops ahead/behind in the background so rapid scrolling never hits a decode stutter
+  useEffect(() => {
+    for (const offset of [-2, -1, 1, 2, 3]) {
+      const item = CARRIAGES[activeFlatIdx + offset];
+      const src = item?.event?.media?.type === "image" ? item.event.media.src : null;
+      if (src && !preloadedSrcs.has(src)) {
+        preloadedSrcs.add(src);
+        const img = new Image();
+        img.decoding = "async";
+        img.src = src;
+      }
+    }
+  }, [activeFlatIdx]);
+
+  // Direct 60fps GPU animation loop for rising works & bottom rail (zero React re-renders!)
+  useEffect(() => {
+    let lastPct = -1;
+    const syncAll = (s, continuous) => {
+      workRefs.current.forEach((node, flatIdx) => {
+        applyWorkMotion(node, flatIdx, continuous);
+      });
+      if (railFillRef.current) {
+        railFillRef.current.style.transform = `scaleX(${s.progress.toFixed(4)})`;
+      }
+      if (railTrainRef.current) {
+        railTrainRef.current.style.left = `${(s.progress * 100).toFixed(2)}%`;
+      }
+      const pct = Math.round(s.progress * 100);
+      if (pct !== lastPct && railTrackRef.current) {
+        lastPct = pct;
+        railTrackRef.current.setAttribute("aria-valuenow", String(pct));
+      }
+    };
+
+    const s0 = journey.get();
+    syncAll(s0, s0.continuous);
+    return journey.onFrame((s, _dt, sample) => syncAll(s, sample.continuous));
+  }, [activeFlatIdx, scenicMode]);
+
+  const registerWork = (flatIdx) => (node) => {
+    if (node) {
+      workRefs.current.set(flatIdx, node);
+      applyWorkMotion(node, flatIdx, journey.get().continuous);
+    } else {
+      workRefs.current.delete(flatIdx);
+    }
+  };
 
   // Direct 1:1 drag/click scrubbing along the bottom railway bar
   const scrubFromClientX = (clientX) => {
@@ -264,8 +333,9 @@ export function CinemaHud({ lang, setLang }) {
       ) : (
         <section className="rx-sky-stage" aria-live="polite">
           <div className="rx-works-layer">
-            {visibleWorks.map(({ item, motion }) => {
+            {mountedWorks.map((item) => {
               const { stop, event: ev, variant } = item;
+              const isActive = item.flatIdx === activeFlatIdx;
               const season = SEASONS[stop.season] ?? SEASONS.spring;
               const media = previewMedia[ev.id] ?? ev.media;
               const isStamped = Boolean(stamps[stop.id]);
@@ -276,7 +346,7 @@ export function CinemaHud({ lang, setLang }) {
                   : null;
 
               const onPortalClick = () => {
-                if (!motion.isActive) {
+                if (!isActive) {
                   journey.goToFlat(item.flatIdx);
                   return;
                 }
@@ -294,18 +364,9 @@ export function CinemaHud({ lang, setLang }) {
               return (
                 <article
                   key={ev.id}
-                  className={`rx-work rx-work--${variant} ${motion.isActive ? "is-active" : "is-passing"}`}
-                  style={{
-                    "--drift-x": `${motion.driftX.toFixed(3)}vw`,
-                    "--rise-y": `${motion.riseY.toFixed(1)}px`,
-                    "--scale": motion.scale.toFixed(4),
-                    "--pitch-x": `${motion.pitchX.toFixed(2)}deg`,
-                    "--ease": motion.ease.toFixed(4),
-                    "--title-ease": motion.titleEase.toFixed(4),
-                    "--copy-ease": motion.copyEase.toFixed(4),
-                    opacity: motion.opacity.toFixed(4),
-                    zIndex: motion.isActive ? 8 : 4,
-                  }}
+                  ref={registerWork(item.flatIdx)}
+                  className={`rx-work rx-work--${variant} ${isActive ? "is-active" : "is-passing"}`}
+                  style={{ zIndex: isActive ? 8 : 4 }}
                 >
                   {/* Visual Portal Column */}
                   <div className="rx-portal-col">
@@ -340,7 +401,7 @@ export function CinemaHud({ lang, setLang }) {
                       <div
                         className="rx-portal"
                         role="button"
-                        tabIndex={motion.isActive ? 0 : -1}
+                        tabIndex={isActive ? 0 : -1}
                         onClick={onPortalClick}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
@@ -370,7 +431,7 @@ export function CinemaHud({ lang, setLang }) {
                           {stop.code} · {stop.short[lang]}
                         </span>
 
-                        {motion.isActive && ev.videoId && (
+                        {isActive && ev.videoId && (
                           <span className="rx-portal-play" aria-hidden="true">
                             <IconPlay size={20} />
                           </span>
@@ -456,7 +517,7 @@ export function CinemaHud({ lang, setLang }) {
 
                       <p className="rx-work-summary">
                         {ev.highlight ? (
-                          <AnimatedHighlight text={ev.highlight[lang]} active={motion.isActive} />
+                          <AnimatedHighlight text={ev.highlight[lang]} active={isActive} />
                         ) : null}
                         {ev.summary[lang]}
                       </p>
@@ -537,7 +598,7 @@ export function CinemaHud({ lang, setLang }) {
             <IconChevronRight size={20} />
           </button>
 
-          {progress < 0.015 && !autoPlay && (
+          {atDeparture && !autoPlay && (
             <div className="rx-drive-hint" aria-hidden="true">
               <span>
                 {lang === "th"
@@ -559,15 +620,14 @@ export function CinemaHud({ lang, setLang }) {
           aria-label={lang === "th" ? "เลื่อนขบวนรถไฟตามเส้นทาง 2026" : "Scrub train along 2026 route"}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
+          aria-valuenow={0}
           tabIndex={0}
           onPointerDown={onRailPointerDown}
           onPointerMove={onRailPointerMove}
         >
           <div className="rx-rail-line">
             <div className="rx-rail-spectrum" aria-hidden="true" />
-            <div className="rx-rail-fill" style={{ width: `${progress * 100}%` }} />
-            {/* Event micro-ticks along the track */}
+            <div ref={railFillRef} className="rx-rail-fill" />
             <div className="rx-rail-ticks" aria-hidden="true">
               {CARRIAGES.map((c) => (
                 <span
@@ -577,7 +637,7 @@ export function CinemaHud({ lang, setLang }) {
                 />
               ))}
             </div>
-            <span className="rx-rail-train" style={{ left: `${progress * 100}%` }} aria-hidden="true">
+            <span ref={railTrainRef} className="rx-rail-train" aria-hidden="true">
               <IconMiniTrain />
             </span>
           </div>
