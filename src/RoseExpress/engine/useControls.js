@@ -1,0 +1,110 @@
+import { useEffect } from "react";
+import { journey, CARRIAGES } from "./store.js";
+
+/**
+ * Effortless wheel, pointer-drag, keyboard, and file-drop controls to drive the train.
+ * - Wheel / Swipe / Drag anywhere: continuously drives the Thai Express so works rise & recede
+ * - ArrowLeft / ArrowRight / Space: step smoothly to next/previous work
+ * - H: blow the Thai Express horn · T: toggle pure train scenery · M: mute/unmute
+ * - Drop any .mp4 / image file onto the stage to preview it inside the active rising portal
+ */
+export function useControls() {
+  useEffect(() => {
+    const isTyping = (el) =>
+      el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+
+    const hasModal = () => {
+      const s = journey.get();
+      return Boolean(s.videoModal || s.photoModal || s.passportOpen || s.recapOpen || !s.introDone);
+    };
+
+    const onKey = (e) => {
+      if (isTyping(e.target)) return;
+      if (!journey.get().introDone) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          journey.board(false);
+        }
+        return;
+      }
+      if (e.key === "Escape" && hasModal()) {
+        journey.closeModals();
+        return;
+      }
+      if (hasModal()) return;
+
+      const k = e.key.toLowerCase();
+      if (e.key === "ArrowRight" || e.key === "ArrowDown" || k === "d" || e.key === " ") {
+        if (e.key === " ") e.preventDefault();
+        journey.step(1);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || k === "a") {
+        journey.step(-1);
+      } else if (k === "t") {
+        journey.toggleScenic();
+      } else if (k === "p") {
+        journey.toggleAutoPlay();
+      } else if (k === "k") {
+        journey.togglePassport();
+      } else if (k === "h") {
+        journey.horn();
+      } else if (k === "m") {
+        journey.toggleMute();
+      }
+    };
+
+    const onWheel = (e) => {
+      if (hasModal()) return;
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      journey.scrubBy(delta * 0.0003);
+    };
+
+    // Direct touch/mouse horizontal drag across the sky or train to pull the consist
+    let dragX = null;
+    const onPointerDown = (e) => {
+      if (hasModal()) return;
+      if (e.target.closest?.("button, a, input, .rx-rail-track")) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      dragX = e.clientX;
+    };
+    const onPointerMove = (e) => {
+      if (dragX == null) return;
+      const dx = dragX - e.clientX;
+      if (Math.abs(dx) > 3) {
+        journey.scrubBy(dx * 0.00044);
+        dragX = e.clientX;
+      }
+    };
+    const onPointerUp = () => {
+      dragX = null;
+    };
+
+    const onDragOver = (e) => e.preventDefault();
+    const onDrop = (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith("video/") && !file.type.startsWith("image/")) return;
+      const cur = CARRIAGES[journey.get().activeFlatIdx];
+      if (cur?.event) journey.setPreviewMedia(cur.event.id, file);
+    };
+
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, []);
+}

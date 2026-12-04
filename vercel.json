@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/rose-2026",
+      "destination": "/rose-2026/index.html"
+    },
+    {
+      "source": "/rose-2026/",
+      "destination": "/rose-2026/index.html"
+    },
+    {
       "source": "/og-image.jpg",
       "destination": "/og-image.jpg"
     },
