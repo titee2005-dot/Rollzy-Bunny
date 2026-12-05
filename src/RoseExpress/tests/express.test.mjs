@@ -7,6 +7,7 @@ import { STOPS, STAMP_STOPS, ALL_EVENTS, validateStops } from "../data/stations.
 import { SPANS, POINTS, tunnelAt } from "../data/props.js";
 import {
   buildCarriages,
+  classifyMediaAspect,
   computeWorkMotion,
   dampProgress,
   firstCarriageOfStop,
@@ -83,6 +84,12 @@ test("progress damper converges smoothly toward target", () => {
   assert.equal(ge.prefix, "");
   assert.ok(ge.suffix.includes("คะแนน"));
   assert.equal(parseHighlightMetric("ไม่มีตัวเลขหลักพัน"), null);
+
+  assert.equal(classifyMediaAspect(1080, 1920).kind, "tall");
+  assert.equal(classifyMediaAspect(1080, 1350).kind, "portrait");
+  assert.equal(classifyMediaAspect(1080, 1080).kind, "square");
+  assert.equal(classifyMediaAspect(1920, 1080).kind, "wide");
+  assert.equal(classifyMediaAspect(2560, 1080).kind, "ultra");
 });
 
 test("sky blending, seasonal palettes, and tunnel props", () => {

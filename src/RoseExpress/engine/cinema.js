@@ -192,3 +192,26 @@ export function parseHighlightMetric(text) {
   };
 }
 
+/**
+ * Classify any image/video dimensions into standard idol promo & photo aspect classes:
+ *   tall     : 9:16 / 2:3 vertical posters & stories  (ratio < 0.72)
+ *   portrait : 4:5 IG/BNK48 promo posters & flyers    (0.72 <= ratio < 0.92)
+ *   square   : 1:1 album/event promo graphics         (0.92 <= ratio <= 1.18)
+ *   wide     : 4:3 / 3:2 / 16:9 landscape & MV stills (1.18 < ratio <= 1.95)
+ *   ultra    : 21:9 panoramic header banners          (ratio > 1.95)
+ */
+export function classifyMediaAspect(width, height) {
+  if (!width || !height || width <= 0 || height <= 0) {
+    return { kind: "wide", ratio: 1.5 };
+  }
+  const raw = width / height;
+  const ratio = Math.max(0.56, Math.min(2.25, raw));
+  let kind = "wide";
+  if (raw < 0.72) kind = "tall";
+  else if (raw < 0.92) kind = "portrait";
+  else if (raw <= 1.18) kind = "square";
+  else if (raw > 1.95) kind = "ultra";
+  return { kind, ratio: Number(ratio.toFixed(3)) };
+}
+
+

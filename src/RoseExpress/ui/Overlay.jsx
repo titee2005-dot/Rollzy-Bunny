@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { journey, useJourney, CARRIAGES } from "../engine/store.js";
-import { computeWorkMotion, parseHighlightMetric, stopProgressAt } from "../engine/cinema.js";
+import { classifyMediaAspect, computeWorkMotion, parseHighlightMetric, stopProgressAt } from "../engine/cinema.js";
 import { STOPS, STAMP_STOPS } from "../data/stations.js";
 import { SEASONS } from "../scene/seasons.js";
 import {
@@ -21,44 +21,87 @@ import {
 } from "./Icons.jsx";
 
 /**
- * Smart zero-crop gallery media renderer:
- * Automatically detects when a poster/banner's aspect ratio differs strongly from its portal
- * and frames it cleanly over a softly blurred color-matched ambient echo so zero faces or
- * poster titles ever get awkwardly clipped.
+ * Aspect-adaptive luxury gallery portal.
+ * Automatically detects the natural ratio of ANY idol promo poster or photo
+ * (9:16 story, 2:3 flyer, 4:5 IG promo, 1:1 square, 3:2/16:9 landscape, 21:9 banner)
+ * and morphs the sculpted double-bezel frame to hug the artwork cleanly with zero awkward cropping.
  */
-function SmartMedia({ media, alt, variant }) {
-  const [matte, setMatte] = useState(variant === "arch");
+function AdaptivePortal({ media, alt, variant, stop, lang, isActive, hasVideo, onClick }) {
+  const [aspect, setAspect] = useState({ kind: "wide", ratio: 1.5 });
 
-  if (!media?.src) return null;
-  if (media.type === "video") {
-    return <video src={media.src} autoPlay muted loop playsInline />;
-  }
-
-  const onLoad = (e) => {
-    if (variant === "arch") {
-      setMatte(true);
-      return;
-    }
-    const img = e.currentTarget;
-    if (!img.naturalWidth || !img.naturalHeight) return;
-    const ratio = img.naturalWidth / img.naturalHeight;
-    const isFinale = variant === "finale";
-    const needsMatte = isFinale ? ratio < 1.38 : ratio < 1.26 || ratio > 2.25;
-    setMatte(needsMatte);
+  const handleLoad = (e) => {
+    const el = e.currentTarget;
+    const w = el.naturalWidth || el.videoWidth;
+    const h = el.naturalHeight || el.videoHeight;
+    if (!w || !h) return;
+    setAspect(classifyMediaAspect(w, h));
   };
 
   return (
-    <>
-      {matte && <img src={media.src} alt="" aria-hidden="true" className="rx-media-echo" decoding="async" />}
-      <img
-        src={media.src}
-        alt={alt}
-        decoding="async"
-        onLoad={onLoad}
-        className={matte ? "rx-media-fit" : "rx-media-cover"}
-      />
-    </>
+    <div
+      className="rx-portal"
+      data-aspect={aspect.kind}
+      style={{ "--img-ar": aspect.ratio }}
+      role="button"
+      tabIndex={isActive ? 0 : -1}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      aria-label={alt}
+    >
+      <div className="rx-portal-inner">
+        {media?.type === "video" ? (
+          <video src={media.src} autoPlay muted loop playsInline onLoadedMetadata={handleLoad} />
+        ) : media?.src ? (
+          <img
+            src={media.src}
+            alt={alt}
+            decoding="async"
+            onLoad={handleLoad}
+            className="rx-media-art"
+          />
+        ) : null}
+
+        <div className="rx-portal-gleam" aria-hidden="true" />
+        <div className="rx-portal-flare" aria-hidden="true" />
+
+        {variant !== "polaroid" && (
+          <span className="rx-portal-stamp">
+            {stop.code} · {stop.short[lang]}
+          </span>
+        )}
+
+        {isActive && hasVideo && (
+          <span className="rx-portal-play" aria-hidden="true">
+            <IconPlay size={20} />
+          </span>
+        )}
+      </div>
+
+      {variant === "polaroid" && (
+        <div className="rx-polaroid-chin" aria-hidden="true">
+          <span>{stop.code}</span>
+          <em>{stop.name[lang]}</em>
+        </div>
+      )}
+    </div>
   );
+}
+
+/** Keeps concise Thai phrases (like "สายอยากจะไปกับเธอ") together without orphan trailing syllables. */
+function BalancedTitle({ text }) {
+  const parts = String(text ?? "").split(" · ");
+  if (parts.length <= 1) return text;
+  return parts.map((seg, i) => (
+    <span key={i} className={seg.length <= 24 ? "rx-title-seg" : undefined}>
+      {i > 0 ? " · " : ""}
+      {seg}
+    </span>
+  ));
 }
 
 /**
@@ -408,45 +451,17 @@ export function CinemaHud({ lang, setLang }) {
 
                       {variant === "finale" && <div className="rx-finale-rays" aria-hidden="true" />}
 
-                      <div
-                        className="rx-portal"
-                        role="button"
-                        tabIndex={isActive ? 0 : -1}
+                      <AdaptivePortal
+                        key={media?.src ?? ev.id}
+                        media={media}
+                        alt={ev.title[lang]}
+                        variant={variant}
+                        stop={stop}
+                        lang={lang}
+                        isActive={isActive}
+                        hasVideo={Boolean(ev.videoId)}
                         onClick={onPortalClick}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            onPortalClick();
-                          }
-                        }}
-                        aria-label={ev.title[lang]}
-                      >
-                        <SmartMedia
-                          key={media?.src ?? ev.id}
-                          media={media}
-                          alt={ev.title[lang]}
-                          variant={variant}
-                        />
-
-                        {variant !== "polaroid" && variant !== "arch" && (
-                          <div className="rx-portal-sash" aria-hidden="true">
-                            <i />
-                            <i />
-                          </div>
-                        )}
-                        <div className="rx-portal-gleam" aria-hidden="true" />
-                        <div className="rx-portal-flare" aria-hidden="true" />
-
-                        <span className="rx-portal-stamp">
-                          {stop.code} · {stop.short[lang]}
-                        </span>
-
-                        {isActive && ev.videoId && (
-                          <span className="rx-portal-play" aria-hidden="true">
-                            <IconPlay size={20} />
-                          </span>
-                        )}
-                      </div>
+                      />
                     </div>
 
                     <div className="rx-tether" aria-hidden="true">
@@ -512,7 +527,9 @@ export function CinemaHud({ lang, setLang }) {
                       )}
                     </div>
 
-                    <h1 className="rx-work-title">{ev.title[lang]}</h1>
+                    <h1 className="rx-work-title">
+                      <BalancedTitle text={ev.title[lang]} />
+                    </h1>
 
                     <div className="rx-work-body">
                       <p className="rx-work-meta">
