@@ -1,21 +1,19 @@
 /**
- * 100% Pure-Code Procedural Painterly Sky, Volumetric Cloud & Alpine Valley Engine.
- * Zero generated images — every cloud wisp, sculpted mountain ridge, snow crevice,
- * terraced pine/sakura/maple forest, and twilight reflection is synthesized mathematically:
- *
- *  1. Per-pixel 5-octave Domain-Warped FBM Volumetric Cumulus & Cirrus Clouds with
- *     directional Beer-Lambert self-shadowing (creamy sunlit crowns -> pastel body -> cool undersides).
- *  2. Ridged-Multifractal 2-tier Alpine Mountain Ranges with slope-normal sunlight shading,
- *     crevice snow accumulation, and exponential aerial perspective haze.
- *  3. High-detail Rolling Forested Hills with hundreds of tiny layered conifer/blossom crowns,
- *     delicate Thai-Japanese lakeside skyline silhouettes, and twinkling twilight village lights.
- *  4. Dappled-brushwork Lakeside Hero Groves (Sakura / Emerald / Hydrangea / Maple / Frosted Snow)
- *     + subtle hand-painted gouache paper grain baked into cached offscreen tiles for locked 60fps.
+ * 100% Pure-Code Per-Pixel Painterly Gouache Engine (inspired by waterfall.py's pixel synthesis).
+ * Zero generated images & zero circle/ellipse foliage blobs — every cloud billow, sculpted alpine
+ * peak, forested mountain slope, and hero sakura/maple/snow tree is synthesized pixel-by-pixel
+ * into cached offscreen `ImageData` tiles using FBM density fields, Beer-Lambert directional
+ * self-shadowing, and subtle ordered painterly dithering for crisp 60fps anime-film detail.
  */
 
 export const SCENIC_TILE_W = 1280;
 export const SCENIC_TILE_H = 540;
 export const WATERLINE_Y = 0.72;
+
+// Internal pixel-gouache tile dimensions (2× crisp scale to 1280×540 -> authentic waterfall.py look + fast baking!)
+const PW = 640;
+const PH = 270;
+const P_WATER = Math.round(PH * WATERLINE_Y);
 
 /** Fast deterministic PRNG (Mulberry32). */
 export function mulberry32(seed) {
@@ -29,14 +27,14 @@ export function mulberry32(seed) {
   };
 }
 
-/** Fast 2D integer hash -> [0, 1) for crisp per-pixel value noise & FBM. */
+/** Fast 2D integer hash -> [0, 1). */
 function hash2i(ix, iy, seed) {
   let h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Smooth 2D value noise (periodic along X over `px` when px > 0). */
+/** Smooth 2D value noise (seamlessly periodic along X over `px` when px > 0). */
 export function noise2D(x, y, px = 0, seed = 17) {
   const xi = Math.floor(x);
   const yi = Math.floor(y);
@@ -57,7 +55,7 @@ export function noise2D(x, y, px = 0, seed = 17) {
   return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
 }
 
-/** Multi-octave 2D FBM (seamlessly periodic along X over `px`). */
+/** Multi-octave 2D FBM (periodic along X over `px`). */
 export function fbm2D(x, y, octaves = 4, px = 0, seed = 17) {
   let sum = 0;
   let amp = 0.52;
@@ -70,14 +68,6 @@ export function fbm2D(x, y, octaves = 4, px = 0, seed = 17) {
     freq *= 2;
   }
   return sum / norm;
-}
-
-/** Smooth 1D value noise. */
-export function valueNoise1D(x, seed = 17) {
-  const xi = Math.floor(x);
-  const f = x - xi;
-  const u = f * f * (3 - 2 * f);
-  return hash2i(xi, 0, seed) * (1 - u) + hash2i(xi + 1, 0, seed) * u;
 }
 
 /** Periodic 4-octave FBM guaranteed seamless at x = 0 and x = period. */
@@ -99,7 +89,7 @@ export function periodicFbm(t, period, seed = 17) {
   return sum / norm;
 }
 
-/** Periodic ridged multifractal heightfield for authentic jagged alpine silhouettes. */
+/** Periodic ridged multifractal heightfield for craggy alpine silhouettes. */
 function periodicRidged(x, period, seed) {
   let sum = 0;
   let amp = 0.55;
@@ -120,6 +110,16 @@ function periodicRidged(x, period, seed) {
   return sum / norm;
 }
 
+// 4x4 Bayer ordered dither matrix normalized to [-0.5, 0.5] for crisp hand-painted gouache stepping
+const BAYER4 = [
+  0, 8, 2, 10,
+  12, 4, 14, 6,
+  3, 11, 1, 9,
+  15, 7, 13, 5,
+].map((v) => v / 16 - 0.5);
+
+const bayerAt = (x, y) => BAYER4[((y & 3) << 2) | (x & 3)];
+
 const parseRgb = (hex) => [
   parseInt(hex.slice(1, 3), 16),
   parseInt(hex.slice(3, 5), 16),
@@ -128,7 +128,20 @@ const parseRgb = (hex) => [
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-/** Dreamy pastel Makoto Shinkai seasonal palettes for volumetric clouds, alpine peaks, forests & river. */
+/** Sample a multi-stop RGB palette smoothly with subtle ordered painterly quantization. */
+function sampleRamp(ramp, t, x, y, bands = 5) {
+  const q = clamp01(t + bayerAt(x, y) * (0.55 / bands));
+  const scaled = Math.round(q * (bands - 1)) / (bands - 1);
+  // Mix 65% painterly quantized band + 35% continuous tone -> tactile gouache look without harsh banding!
+  const u = clamp01(lerp(t, scaled, 0.52)) * (ramp.length - 1);
+  const i = Math.min(ramp.length - 2, Math.floor(u));
+  const f = u - i;
+  const A = ramp[i];
+  const B = ramp[i + 1];
+  return [lerp(A[0], B[0], f), lerp(A[1], B[1], f), lerp(A[2], B[2], f)];
+}
+
+/** Curated Makoto Shinkai / Studio Ghibli pastel seasonal palettes. */
 export const SCENIC_PALETTES = {
   spring: {
     id: "spring",
@@ -138,15 +151,12 @@ export const SCENIC_PALETTES = {
     mtnMid: "#9c85b8",
     mtnShade: "#6f598f",
     mtnSnow: "#fff4f9",
-    hillLit: "#9ec996",
-    hillMid: "#6f9c82",
-    hillDark: "#466669",
-    town: "#5f496e",
-    treeBark: "#4a313f",
-    treeShadow: "#b55a80",
-    treeMid: "#f6a2c4",
-    treeLight: "#ffeff5",
-    treeAccent: "#ffd4e6",
+    hillRamp: ["#355259", "#4f7b6e", "#76a87d", "#a6d194", "#dff2c4"],
+    accentRamp: ["#9c446c", "#d66e98", "#f7a6c6", "#ffebf3"],
+    accentDensity: 0.42,
+    town: "#594369",
+    treeBark: ["#2e1c26", "#4d3140", "#6e4b5c"],
+    treeRamp: ["#7a3052", "#b85580", "#f294bb", "#ffd4e6", "#fff5f9"],
     waterTop: "#eeddf4",
     waterMid: "#9ec4e8",
     waterDeep: "#637eab",
@@ -158,7 +168,7 @@ export const SCENIC_PALETTES = {
     cloudMid: "#e8cbe0",
     cloudShade: "#a893c4",
     snowCap: 0.34,
-    fireflies: 0.45,
+    fireflies: 0.48,
     butterflies: 1,
   },
   summer: {
@@ -169,15 +179,12 @@ export const SCENIC_PALETTES = {
     mtnMid: "#679bc2",
     mtnShade: "#437099",
     mtnSnow: "#f7fcff",
-    hillLit: "#92cf7e",
-    hillMid: "#539964",
-    hillDark: "#2d6152",
-    town: "#3e6073",
-    treeBark: "#453129",
-    treeShadow: "#255c44",
-    treeMid: "#4f9e60",
-    treeLight: "#b8e690",
-    treeAccent: "#e0f7b2",
+    hillRamp: ["#204945", "#326e55", "#509c62", "#88c973", "#d4f09e"],
+    accentRamp: ["#295c46", "#458c58", "#7ec472", "#c8eb94"],
+    accentDensity: 0.2,
+    town: "#3b5d70",
+    treeBark: ["#291b16", "#4a3228", "#6e4d3d"],
+    treeRamp: ["#1a4236", "#2c6b4d", "#52a362", "#a2de82", "#e2f7b5"],
     waterTop: "#c4e8fc",
     waterMid: "#6ebae6",
     waterDeep: "#3977a8",
@@ -189,26 +196,23 @@ export const SCENIC_PALETTES = {
     cloudMid: "#c9e6f7",
     cloudShade: "#82aed1",
     snowCap: 0.16,
-    fireflies: 0.24,
+    fireflies: 0.25,
     butterflies: 0.9,
   },
   rain: {
     id: "rain",
     farLit: "#a9c5d6",
     farShade: "#6f8fa6",
-    mtnLit: "#8aaabF",
+    mtnLit: "#8aaabf",
     mtnMid: "#62839c",
     mtnShade: "#3f5d75",
     mtnSnow: "#e4f3f7",
-    hillLit: "#7db0a8",
-    hillMid: "#4d7c82",
-    hillDark: "#2d515e",
-    town: "#365061",
-    treeBark: "#33404c",
-    treeShadow: "#31576e",
-    treeMid: "#6ca1bd",
-    treeLight: "#c2eaf7",
-    treeAccent: "#e3f8ff",
+    hillRamp: ["#203d4a", "#325b66", "#4c8085", "#76ada8", "#b2d9d4"],
+    accentRamp: ["#2d4e66", "#5486a6", "#8bc4de", "#d4f2fc"],
+    accentDensity: 0.35,
+    town: "#344e5e",
+    treeBark: ["#1e2730", "#35434f", "#526575"],
+    treeRamp: ["#213d4f", "#38647a", "#6ba2bd", "#b5e3f2", "#e6f8ff"],
     waterTop: "#bddfe8",
     waterMid: "#79abc0",
     waterDeep: "#426c85",
@@ -231,15 +235,12 @@ export const SCENIC_PALETTES = {
     mtnMid: "#9c6687",
     mtnShade: "#664066",
     mtnSnow: "#fff0e0",
-    hillLit: "#de986f",
-    hillMid: "#ad6054",
-    hillDark: "#633648",
-    town: "#54344d",
-    treeBark: "#452830",
-    treeShadow: "#872a37",
-    treeMid: "#e36846",
-    treeLight: "#ffd67f",
-    treeAccent: "#ffedb8",
+    hillRamp: ["#472438", "#783842", "#b35847", "#de8a59", "#ffd187"],
+    accentRamp: ["#6e1f2e", "#b83a3b", "#eb7544", "#ffe08a"],
+    accentDensity: 0.55,
+    town: "#52314a",
+    treeBark: ["#2b161d", "#4a2830", "#6e4047"],
+    treeRamp: ["#5c1a29", "#9e333c", "#e06843", "#ffbd6b", "#fff0ba"],
     waterTop: "#fce0c8",
     waterMid: "#c78b9e",
     waterDeep: "#694a73",
@@ -251,7 +252,7 @@ export const SCENIC_PALETTES = {
     cloudMid: "#df9ca8",
     cloudShade: "#8a5f8a",
     snowCap: 0.2,
-    fireflies: 0.7,
+    fireflies: 0.72,
     butterflies: 0.25,
   },
   winter: {
@@ -262,15 +263,12 @@ export const SCENIC_PALETTES = {
     mtnMid: "#475287",
     mtnShade: "#262e5c",
     mtnSnow: "#eff6ff",
-    hillLit: "#8aa3cc",
-    hillMid: "#4c618f",
-    hillDark: "#243059",
-    town: "#1f264d",
-    treeBark: "#262d47",
-    treeShadow: "#354773",
-    treeMid: "#829fcc",
-    treeLight: "#f2f8ff",
-    treeAccent: "#ffffff",
+    hillRamp: ["#1a2347", "#2e3f70", "#546ea3", "#98b4de", "#eaf3ff"],
+    accentRamp: ["#3a4c7d", "#7490c2", "#c4dbf7", "#ffffff"],
+    accentDensity: 0.62,
+    town: "#1c234a",
+    treeBark: ["#181d33", "#2b3352", "#47537d"],
+    treeRamp: ["#223059", "#3f5587", "#7c99c7", "#cde0f7", "#ffffff"],
     waterTop: "#8098cc",
     waterMid: "#475a91",
     waterDeep: "#1e2752",
@@ -293,15 +291,12 @@ export const SCENIC_PALETTES = {
     mtnMid: "#ad6c99",
     mtnShade: "#78426e",
     mtnSnow: "#fff3f8",
-    hillLit: "#db90b2",
-    hillMid: "#a35881",
-    hillDark: "#633052",
-    town: "#5c2e4e",
-    treeBark: "#472536",
-    treeShadow: "#a33564",
-    treeMid: "#f58bb5",
-    treeLight: "#ffedf5",
-    treeAccent: "#ffd9e8",
+    hillRamp: ["#4a2240", "#7a3b63", "#b05c89", "#de8fb5", "#ffd1e6"],
+    accentRamp: ["#872550", "#cc4c80", "#fa96be", "#fff0f7"],
+    accentDensity: 0.6,
+    town: "#572b4a",
+    treeBark: ["#2e1522", "#4d2638", "#733f56"],
+    treeRamp: ["#6e1d44", "#b03d70", "#f285b3", "#ffcce2", "#fff5fa"],
     waterTop: "#fbd9ea",
     waterMid: "#cf8ab1",
     waterDeep: "#75416b",
@@ -323,12 +318,11 @@ export function getScenicPalette(seasonId) {
 }
 
 /**
- * Per-pixel 5-octave Domain-Warped Volumetric Cumulus & Cirrus Cloud Bank!
- * Computes directional sunlight self-shadowing (`d(x,y) - d(x - sunDx, y - sunDy)`)
- * so every single billow has Makoto Shinkai creamy lit crowns, pastel midtones & cool shaded valleys.
+ * Per-pixel 5-octave Domain-Warped Volumetric Cumulus & Cirrus Cloud Strip.
+ * Uses Beer-Lambert directional self-shadowing + subtle painterly gouache stepping.
  */
 function buildVolumetricCloudStrip(pal, seed, mode = "cumulus") {
-  const W = mode === "cirrus" ? 640 : 640;
+  const W = 640;
   const H = mode === "cirrus" ? 130 : 210;
   const cv = document.createElement("canvas");
   cv.width = W;
@@ -337,10 +331,12 @@ function buildVolumetricCloudStrip(pal, seed, mode = "cumulus") {
   const img = ctx.createImageData(W, H);
   const data = img.data;
 
-  const rim = parseRgb(pal.cloudRim);
-  const lit = parseRgb(pal.cloudLit);
-  const mid = parseRgb(pal.cloudMid);
-  const shd = parseRgb(pal.cloudShade);
+  const cloudRamp = [
+    parseRgb(pal.cloudShade),
+    parseRgb(pal.cloudMid),
+    parseRgb(pal.cloudLit),
+    parseRgb(pal.cloudRim),
+  ];
 
   const px = mode === "cirrus" ? 6 : 8;
   const sunDx = 0.045;
@@ -348,34 +344,27 @@ function buildVolumetricCloudStrip(pal, seed, mode = "cumulus") {
 
   const sampleDensity = (u, v) => {
     if (mode === "cirrus") {
-      // Sweeping diagonal high-altitude wispy cirrus filaments
       const wx = u * px + v * 1.4;
       const wy = v * 4.5;
       const warp = fbm2D(wx, wy, 3, px, seed + 13) * 0.9;
       const n = fbm2D(wx + warp, wy * 1.8 - warp * 0.4, 4, px, seed);
-      const env = Math.sin(v * Math.PI);
-      return clamp01((n * env - 0.34) * 2.4);
+      return clamp01((n * Math.sin(v * Math.PI) - 0.34) * 2.4);
     }
 
-    // Towering Shinkai Cumulus Thunderheads with organic billowing tops & flat-ish misty bases
     const nx = u * px;
     const ny = v * 4.2;
-    const warpX = (fbm2D(nx, ny, 3, px, seed + 7) - 0.5) * 1.05;
-    const warpY = (fbm2D(nx + 2.3, ny + 1.1, 3, px, seed + 19) - 0.5) * 0.85;
+    const warpX = (fbm2D(nx, ny, 3, px, seed + 7) - 0.5) * 1.08;
+    const warpY = (fbm2D(nx + 2.3, ny + 1.1, 3, px, seed + 19) - 0.5) * 0.88;
     const base = fbm2D(nx + warpX, ny + warpY, 5, px, seed);
 
-    // Sculpt 3 grand Makoto Shinkai cumulus thunderhead domes across the seamless strip
     const dome1 = Math.exp(-Math.pow((u - 0.2) * 4.4, 2)) * 0.48;
     const dome2 = Math.exp(-Math.pow((u - 0.56) * 3.6, 2)) * 0.62;
     const dome3 = Math.exp(-Math.pow((u - 0.87) * 4.8, 2)) * 0.44;
     const domeHeight = 0.24 + dome1 + dome2 + dome3;
 
-    // Vertical profile: soft misty base near v=0.92, billowing sculptural crowns rising high
     const baseFade = clamp01((0.95 - v) / 0.2);
     const topFade = clamp01((v - (0.88 - domeHeight)) / (domeHeight * 0.72));
-    const envelope = baseFade * topFade;
-
-    return clamp01((base * 0.74 + envelope * 0.68 - 0.5) * 3.4);
+    return clamp01((base * 0.74 + baseFade * topFade * 0.68 - 0.5) * 3.4);
   };
 
   for (let y = 0; y < H; y++) {
@@ -387,41 +376,20 @@ function buildVolumetricCloudStrip(pal, seed, mode = "cumulus") {
 
       const idx = (y * W + x) * 4;
       if (mode === "cirrus") {
-        const grain = (hash2i(x, y, 71) - 0.5) * 8;
-        data[idx] = Math.min(255, Math.max(0, lerp(lit[0], rim[0], d) + grain));
-        data[idx + 1] = Math.min(255, Math.max(0, lerp(lit[1], rim[1], d) + grain));
-        data[idx + 2] = Math.min(255, Math.max(0, lerp(lit[2], rim[2], d) + grain));
+        const [r, g, b] = sampleRamp([cloudRamp[2], cloudRamp[3]], d, x, y, 4);
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
         data[idx + 3] = Math.round(d * 145);
         continue;
       }
 
-      // Volumetric Beer-Lambert directional light sampling toward upper-right sun
       const dSun = sampleDensity((u + sunDx + 1) % 1, clamp01(v + sunDy));
-      const directLight = clamp01(0.46 + (d - dSun) * 2.55 + (0.76 - v) * 0.58);
-      // Subtle gouache brushwork paper grain
-      const grain = (hash2i(x, y, 97) - 0.5) * 6;
-
-      let r, g, b;
-      if (directLight > 0.74) {
-        const k = (directLight - 0.74) / 0.26;
-        r = lerp(lit[0], rim[0], k);
-        g = lerp(lit[1], rim[1], k);
-        b = lerp(lit[2], rim[2], k);
-      } else if (directLight > 0.42) {
-        const k = (directLight - 0.42) / 0.32;
-        r = lerp(mid[0], lit[0], k);
-        g = lerp(mid[1], lit[1], k);
-        b = lerp(mid[2], lit[2], k);
-      } else {
-        const k = directLight / 0.42;
-        r = lerp(shd[0], mid[0], k);
-        g = lerp(shd[1], mid[1], k);
-        b = lerp(shd[2], mid[2], k);
-      }
-
-      data[idx] = Math.min(255, Math.max(0, r + grain));
-      data[idx + 1] = Math.min(255, Math.max(0, g + grain));
-      data[idx + 2] = Math.min(255, Math.max(0, b + grain));
+      const directLight = clamp01(0.45 + (d - dSun) * 2.55 + (0.76 - v) * 0.58);
+      const [r, g, b] = sampleRamp(cloudRamp, directLight, x, y, 6);
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
       data[idx + 3] = Math.round(clamp01(Math.pow(d, 0.58)) * 246);
     }
   }
@@ -429,9 +397,7 @@ function buildVolumetricCloudStrip(pal, seed, mode = "cumulus") {
   return cv;
 }
 
-/**
- * Per-pixel Procedural Textured Milky Way Band (rendered once, tinted in nocturnal skies!).
- */
+/** Per-pixel Procedural Textured Milky Way Dust Ribbon. */
 export function buildMilkyWaySprite() {
   const W = 520;
   const H = 160;
@@ -450,7 +416,6 @@ export function buildMilkyWaySprite() {
       const edge = Math.sin(u * Math.PI);
       const n1 = fbm2D(u * 5.5, y / 44, 4, 0, 303);
       const rift = fbm2D(u * 9.5 + 1.7, y / 22, 3, 0, 409);
-      // Dark cosmic dust lane cutting delicately through the luminous core
       const dustLane = 1 - Math.exp(-Math.pow((v + (rift - 0.5) * 0.45) * 4.8, 2)) * 0.62;
       const glow = clamp01((n1 - 0.24) * 1.9) * band * edge * dustLane;
       if (glow <= 0.01) continue;
@@ -467,434 +432,430 @@ export function buildMilkyWaySprite() {
 }
 
 /**
- * Per-pixel Sculpted 2-Tier Ridged-Multifractal Alpine Mountain Panorama!
- * Computes directional sunlit ridges, cool mountain shadow planes, crevice snow dusting,
- * micro-rock grain, and exponential valley mist — 100% pure procedural math!
+ * Per-pixel 2-Tier Ridged-Multifractal Alpine Mountains with slope lighting,
+ * diagonal rock spurs, snow gullies, ordered painterly dithering, and aerial haze.
  */
 function buildAlpineMountainsTile(pal) {
-  const W = SCENIC_TILE_W;
-  const H = SCENIC_TILE_H;
-  const waterY = Math.round(H * WATERLINE_Y);
-
-  // Paint mountain texture at crisp 640×270 internal resolution then upscale smoothly onto 1280×540
-  const sw = 640;
-  const sh = 270;
-  const swWater = Math.round(sh * WATERLINE_Y);
   const tmp = document.createElement("canvas");
-  tmp.width = sw;
-  tmp.height = sh;
+  tmp.width = PW;
+  tmp.height = PH;
   const tctx = tmp.getContext("2d");
-  const img = tctx.createImageData(sw, sh);
+  const img = tctx.createImageData(PW, PH);
   const data = img.data;
 
-  const farLit = parseRgb(pal.farLit);
-  const farShd = parseRgb(pal.farShade);
-  const mLit = parseRgb(pal.mtnLit);
-  const mMid = parseRgb(pal.mtnMid);
-  const mShd = parseRgb(pal.mtnShade);
+  const farRamp = [parseRgb(pal.farShade), parseRgb(pal.farLit)];
+  const midRamp = [parseRgb(pal.mtnShade), parseRgb(pal.mtnMid), parseRgb(pal.mtnLit)];
   const snow = parseRgb(pal.mtnSnow);
   const haze = pal.hazeRgb;
 
-  // Precompute seamless far & mid ridged alpine profiles
-  const farRidge = new Float32Array(sw);
-  const midRidge = new Float32Array(sw);
-  for (let x = 0; x < sw; x++) {
-    const rf = periodicRidged(x, sw, 41);
-    const rm = periodicRidged(x + sw * 0.37, sw, 83);
-    farRidge[x] = swWater - (34 + rf * 78);
-    midRidge[x] = swWater - (18 + rm * 58);
+  const farRidge = new Float32Array(PW);
+  const midRidge = new Float32Array(PW);
+  for (let x = 0; x < PW; x++) {
+    farRidge[x] = P_WATER - (34 + periodicRidged(x, PW, 41) * 78);
+    midRidge[x] = P_WATER - (18 + periodicRidged(x + PW * 0.37, PW, 83) * 58);
   }
 
-  const paintRange = (ridge, litC, midC, shdC, hazeBase, snowThreshold, seed) => {
-    for (let x = 0; x < sw; x++) {
+  const paintRange = (ridge, ramp, hazeBase, snowThreshold, seed) => {
+    for (let x = 0; x < PW; x++) {
       const topY = Math.floor(ridge[x]);
-      const slope = ridge[(x + 2) % sw] - ridge[(x - 2 + sw) % sw];
-      for (let y = Math.max(0, topY); y <= swWater + 1; y++) {
-        const depth = (y - topY) / Math.max(1, swWater - topY);
-        const elev = (swWater - y) / 96;
-        // Diagonal organic alpine ridge spurs & glacial valleys (natural rock relief without vertical striping)
-        const diagX = (x / sw) * 14 + (y - topY) * 0.022;
+      const slope = ridge[(x + 2) % PW] - ridge[(x - 2 + PW) % PW];
+      for (let y = Math.max(0, topY); y <= P_WATER + 1; y++) {
+        const depth = (y - topY) / Math.max(1, P_WATER - topY);
+        const elev = (P_WATER - y) / 96;
+        const diagX = (x / PW) * 14 + (y - topY) * 0.022;
         const spur = fbm2D(diagX, y * 0.055, 4, 14, seed);
         const spurNext = fbm2D(diagX + 0.22, (y - 0.8) * 0.055, 4, 14, seed);
         const facet = clamp01(0.5 + (spur - spurNext) * 4.4 + slope * 0.16);
 
-        let r, g, b;
-        if (facet > 0.55) {
-          const k = (facet - 0.55) / 0.45;
-          r = lerp(midC[0], litC[0], k);
-          g = lerp(midC[1], litC[1], k);
-          b = lerp(midC[2], litC[2], k);
-        } else {
-          const k = facet / 0.55;
-          r = lerp(shdC[0], midC[0], k);
-          g = lerp(shdC[1], midC[1], k);
-          b = lerp(shdC[2], midC[2], k);
-        }
+        let [r, g, b] = sampleRamp(ramp, facet, x, y, 5);
 
-        // Natural snow accumulation on high peaks & sunlit gullies
         if (pal.snowCap > 0.05) {
           const snowMetric = elev + (spur - 0.5) * 0.32 + (facet - 0.5) * 0.22;
           if (snowMetric > snowThreshold) {
-            const sn = clamp01((snowMetric - snowThreshold) * (pal.snowCap >= 0.8 ? 4.2 : 3.2)) * Math.min(1, pal.snowCap * 1.4);
+            const sn =
+              clamp01((snowMetric - snowThreshold) * (pal.snowCap >= 0.8 ? 4.4 : 3.4)) *
+              Math.min(1, pal.snowCap * 1.4);
             r = lerp(r, snow[0], sn);
             g = lerp(g, snow[1], sn);
             b = lerp(b, snow[2], sn);
           }
         }
 
-        // Exponential aerial perspective valley mist toward mountain base
-        const mistK = clamp01(hazeBase + Math.pow(depth, 1.85) * 0.62);
+        const mistK = clamp01(hazeBase + Math.pow(depth, 1.85) * 0.6);
         r = lerp(r, haze[0], mistK);
         g = lerp(g, haze[1], mistK);
         b = lerp(b, haze[2], mistK);
 
-        // Micro gouache brush grain
-        const gr = (hash2i(x, y, seed + 5) - 0.5) * 5.5;
-        const idx = (y * sw + x) * 4;
-        const edgeA = y === topY ? 190 : 255;
-        data[idx] = Math.min(255, Math.max(0, r + gr));
-        data[idx + 1] = Math.min(255, Math.max(0, g + gr));
-        data[idx + 2] = Math.min(255, Math.max(0, b + gr));
-        data[idx + 3] = edgeA;
+        const idx = (y * PW + x) * 4;
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = y === topY ? 205 : 255;
       }
     }
   };
 
-  paintRange(farRidge, farLit, farLit, farShd, 0.24, pal.snowCap >= 0.8 ? 0.32 : 0.62, 131);
-  paintRange(midRidge, mLit, mMid, mShd, 0.08, pal.snowCap >= 0.8 ? 0.26 : 0.72, 241);
-
+  paintRange(farRidge, farRamp, 0.24, pal.snowCap >= 0.8 ? 0.32 : 0.62, 131);
+  paintRange(midRidge, midRamp, 0.08, pal.snowCap >= 0.8 ? 0.26 : 0.72, 241);
   tctx.putImageData(img, 0, 0);
 
   const out = document.createElement("canvas");
-  out.width = W;
-  out.height = H;
+  out.width = SCENIC_TILE_W;
+  out.height = SCENIC_TILE_H;
   const ctx = out.getContext("2d");
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(tmp, 0, 0, W, H);
-
-  // Soft misty atmospheric base feathering at waterline
-  const mist = ctx.createLinearGradient(0, waterY - 46, 0, waterY + 4);
-  mist.addColorStop(0, "rgba(255,255,255,0)");
-  mist.addColorStop(1, pal.mist);
-  ctx.globalAlpha = 0.58;
-  ctx.fillStyle = mist;
-  ctx.fillRect(0, waterY - 46, W, 50);
-  ctx.globalAlpha = 1;
-
+  ctx.drawImage(tmp, 0, 0, SCENIC_TILE_W, SCENIC_TILE_H);
   return out;
 }
 
-/** Paint a tiny crisp distant conifer / pine silhouette for dense hillside forest texture. */
-function paintMiniPine(ctx, x, y, h, col, snowCol) {
-  const w = h * 0.36;
-  ctx.fillStyle = col;
-  ctx.beginPath();
-  ctx.moveTo(x, y - h);
-  ctx.lineTo(x + w * 0.65, y - h * 0.55);
-  ctx.lineTo(x + w * 0.32, y - h * 0.55);
-  ctx.lineTo(x + w, y);
-  ctx.lineTo(x - w, y);
-  ctx.lineTo(x - w * 0.32, y - h * 0.55);
-  ctx.lineTo(x - w * 0.65, y - h * 0.55);
-  ctx.closePath();
-  ctx.fill();
-
-  if (snowCol) {
-    ctx.fillStyle = snowCol;
-    ctx.beginPath();
-    ctx.moveTo(x, y - h);
-    ctx.lineTo(x + w * 0.52, y - h * 0.64);
-    ctx.lineTo(x - w * 0.52, y - h * 0.64);
-    ctx.closePath();
-    ctx.fill();
-  }
-}
-
-/** Paint a rich dappled-brushwork gouache hero tree for the lakeside horizon grove. */
-export function paintGouacheTree(ctx, x, baseY, scale, pal, seed) {
-  const rnd = mulberry32(seed);
-  const trunkH = 50 * scale;
-  const lean = (rnd() - 0.5) * 14 * scale;
-
-  ctx.save();
-  ctx.translate(x, baseY);
-
-  ctx.fillStyle = pal.treeBark;
-  ctx.strokeStyle = pal.treeBark;
-  ctx.lineCap = "round";
-
-  ctx.beginPath();
-  ctx.moveTo(-5.2 * scale, 3 * scale);
-  ctx.quadraticCurveTo(-2.4 * scale + lean * 0.3, -trunkH * 0.48, lean - 1.6 * scale, -trunkH);
-  ctx.lineTo(lean + 1.9 * scale, -trunkH);
-  ctx.quadraticCurveTo(2.8 * scale + lean * 0.3, -trunkH * 0.44, 5.8 * scale, 3 * scale);
-  ctx.closePath();
-  ctx.fill();
-
-  const lobes = [
-    { cx: lean - 32 * scale, cy: -trunkH * 1.05, rx: 25 * scale, ry: 15 * scale },
-    { cx: lean + 29 * scale, cy: -trunkH * 1.02, rx: 23 * scale, ry: 15 * scale },
-    { cx: lean - 14 * scale, cy: -trunkH * 1.38, rx: 28 * scale, ry: 18 * scale },
-    { cx: lean + 15 * scale, cy: -trunkH * 1.34, rx: 25 * scale, ry: 17 * scale },
-    { cx: lean, cy: -trunkH * 1.58, rx: 23 * scale, ry: 15 * scale },
-  ];
-
-  // Deep shadow foliage dabs
-  ctx.fillStyle = pal.treeShadow;
-  for (const lobe of lobes) {
-    for (let i = 0; i < 20; i++) {
-      const a = rnd() * Math.PI * 2;
-      const dist = Math.sqrt(rnd());
-      const dx = lobe.cx + Math.cos(a) * lobe.rx * dist;
-      const dy = lobe.cy + Math.sin(a) * lobe.ry * dist + 3.2 * scale;
-      const r = (2.2 + rnd() * 3.8) * scale;
-      ctx.globalAlpha = 0.62 + rnd() * 0.25;
-      ctx.beginPath();
-      ctx.ellipse(dx, dy, r * 1.2, r * 0.78, rnd() * 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // Exposed dark branching boughs
-  ctx.globalAlpha = 0.85;
-  for (const [bx, by, bw] of [
-    [-27 * scale, -trunkH * 1.08, 2.8 * scale],
-    [25 * scale, -trunkH * 1.04, 2.6 * scale],
-    [-13 * scale, -trunkH * 1.36, 2.1 * scale],
-    [13 * scale, -trunkH * 1.32, 2.0 * scale],
-  ]) {
-    ctx.lineWidth = bw;
-    ctx.beginPath();
-    ctx.moveTo(lean, -trunkH * 0.78);
-    ctx.quadraticCurveTo(lean + bx * 0.45, -trunkH * 1.0, lean + bx, by);
-    ctx.stroke();
-  }
-
-  // Fine seasonal midtone foliage/blossom brushwork
-  ctx.fillStyle = pal.treeMid;
-  for (const lobe of lobes) {
-    for (let i = 0; i < 28; i++) {
-      const a = rnd() * Math.PI * 2;
-      const dist = Math.sqrt(rnd()) * 0.95;
-      const dx = lobe.cx + Math.cos(a) * lobe.rx * dist;
-      const dy = lobe.cy + Math.sin(a) * lobe.ry * dist - 1 * scale;
-      const r = (1.8 + rnd() * 3.2) * scale;
-      ctx.globalAlpha = 0.7 + rnd() * 0.24;
-      ctx.beginPath();
-      ctx.ellipse(dx, dy, r * 1.22, r * 0.76, rnd() * 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // Sunlit crown highlights / snow pillows
-  ctx.fillStyle = pal.treeLight;
-  for (const lobe of lobes) {
-    for (let i = 0; i < 18; i++) {
-      const a = -Math.PI * (0.08 + rnd() * 0.86);
-      const dist = 0.2 + rnd() * 0.72;
-      const dx = lobe.cx + Math.cos(a) * lobe.rx * dist - 2 * scale;
-      const dy = lobe.cy + Math.sin(a) * lobe.ry * dist - 3 * scale;
-      const r = (1.5 + rnd() * 2.6) * scale;
-      ctx.globalAlpha = pal.snowCap >= 0.8 ? 0.9 : 0.74;
-      ctx.beginPath();
-      ctx.ellipse(dx, dy, r * 1.28, r * 0.72, -0.2 + rnd() * 0.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // Sparkling blossom buds / snow flecks
-  ctx.fillStyle = pal.treeAccent;
-  for (let i = 0; i < 32; i++) {
-    const lobe = lobes[i % lobes.length];
-    const a = rnd() * Math.PI * 2;
-    const dx = lobe.cx + Math.cos(a) * lobe.rx * (0.65 + rnd() * 0.44);
-    const dy = lobe.cy + Math.sin(a) * lobe.ry * (0.65 + rnd() * 0.44);
-    const r = (0.9 + rnd() * 1.4) * scale;
-    ctx.globalAlpha = 0.65 + rnd() * 0.3;
-    ctx.beginPath();
-    ctx.arc(dx, dy, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.globalAlpha = 1;
-  ctx.restore();
-}
-
 /**
- * Pre-bake all cached seamless 1280×540 procedural layers for a season (100% pure math):
- *  - `cumulus`: Per-pixel 5-octave domain-warped volumetric Shinkai cloud bank
- *  - `cirrus`: Per-pixel wispy high-altitude cirrus cloud ribbon
- *  - `mountains`: Per-pixel 2-tier sculpted ridged-multifractal alpine peaks with slope lighting & snow
- *  - `hills`: Layered wooded foothills carpeted with hundreds of tiny conifers/blossoms + riverside town
- *  - `grove`: Delicate lakeside gouache trees & grassy shore banks
+ * 100% Per-Pixel Forested Foothills (ZERO circles/ellipses!).
+ * Computes a jagged conifer/blossom treeline + per-pixel FBM volumetric foliage canopy with
+ * Beer-Lambert directional sunlight self-shadowing + seasonal blossom/maple/snow patches!
  */
-export function buildSeasonBackdrop(seasonId) {
-  const pal = getScenicPalette(seasonId);
-  const W = SCENIC_TILE_W;
-  const H = SCENIC_TILE_H;
-  const waterY = Math.round(H * WATERLINE_Y);
+function buildForestedHillsTile(pal) {
+  const tmp = document.createElement("canvas");
+  tmp.width = PW;
+  tmp.height = PH;
+  const tctx = tmp.getContext("2d");
+  const img = tctx.createImageData(PW, PH);
+  const data = img.data;
 
-  const cumulus = buildVolumetricCloudStrip(pal, 601, "cumulus");
-  const cirrus = buildVolumetricCloudStrip(pal, 739, "cirrus");
-  const mountains = buildAlpineMountainsTile(pal);
+  const hillRamp = pal.hillRamp.map(parseRgb);
+  const accentRamp = pal.accentRamp.map(parseRgb);
+  const haze = pal.hazeRgb;
 
-  // ---- ROLLING FORESTED HILLS + HUNDRED-TREE TREELINE + THAI-JAPANESE RIVERSIDE ----
-  const hills = document.createElement("canvas");
-  hills.width = W;
-  hills.height = H;
-  const h = hills.getContext("2d");
-  const hRnd = mulberry32(211);
-
-  const hillRidge = new Float32Array(W + 1);
-  for (let x = 0; x <= W; x++) {
-    const wave = periodicFbm(x, W, 53);
-    hillRidge[x] = waterY - (20 + wave * 58);
+  // Two interlocking forest ridge tiers for authentic parallax depth within the hills
+  const ridgeA = new Float32Array(PW);
+  const ridgeB = new Float32Array(PW);
+  for (let x = 0; x < PW; x++) {
+    // Jagged micro-treeline silhouette (tiny conifer spires & rounded tree crowns per pixel!)
+    const spikeA = Math.pow(noise2D((x / PW) * 140, 1.3, 140, 501), 1.6) * 5.5;
+    const spikeB = Math.pow(noise2D((x / PW) * 120, 4.7, 120, 613), 1.4) * 6.5;
+    ridgeA[x] = P_WATER - (14 + periodicFbm(x, PW, 53) * 32 + spikeA);
+    ridgeB[x] = P_WATER - (6 + periodicFbm(x + PW * 0.42, PW, 79) * 22 + spikeB);
   }
 
-  // Far misty treeline crowning the hill ridge
-  for (let x = 2; x < W; x += 6) {
-    const ty = hillRidge[x] + 2;
-    const th = 9 + hRnd() * 11;
-    if (hRnd() > 0.38) {
-      paintMiniPine(h, x, ty + 4, th, pal.hillMid, pal.snowCap >= 0.8 ? pal.mtnSnow : null);
-    } else {
-      h.fillStyle = hRnd() > 0.4 ? pal.treeMid : pal.hillLit;
-      h.globalAlpha = 0.72;
-      h.beginPath();
-      h.arc(x, ty, 4 + hRnd() * 5, 0, Math.PI * 2);
-      h.fill();
+  const paintForestTier = (ridge, scaleX, scaleY, depthMist, seed) => {
+    for (let x = 0; x < PW; x++) {
+      const topY = Math.floor(ridge[x]);
+      for (let y = Math.max(0, topY); y <= P_WATER + 2; y++) {
+        const depth = (y - topY) / Math.max(1, P_WATER - topY);
+        const u = (x / PW) * scaleX;
+        const v = y * scaleY;
+
+        // Per-pixel canopy clump density + directional sunlight self-shadowing!
+        const c0 = fbm2D(u, v, 4, scaleX, seed);
+        const cSun = fbm2D(u + 0.24, v - 0.26, 3, scaleX, seed);
+        const microLeaf = hash2i(x, y, seed + 19) * 0.14 - 0.07;
+        const lit = clamp01(0.46 + (c0 - cSun) * 3.2 + (0.65 - depth) * 0.34 + microLeaf);
+
+        // Seasonal blossom / autumn maple / frosted snow cluster map across the hillside
+        const patch = fbm2D((x / PW) * 16, y * 0.08, 3, 16, seed + 77);
+        const isAccent = patch > 1 - pal.accentDensity * 0.72;
+        const ramp = isAccent ? accentRamp : hillRamp;
+
+        let [r, g, b] = sampleRamp(ramp, lit, x, y, 5);
+        // Subtle aerial perspective mist on the farther forest tier
+        if (depthMist > 0) {
+          const mk = clamp01(depthMist + (1 - depth) * 0.05);
+          r = lerp(r, haze[0], mk);
+          g = lerp(g, haze[1], mk);
+          b = lerp(b, haze[2], mk);
+        }
+
+        const idx = (y * PW + x) * 4;
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = y === topY ? 210 : 255;
+      }
     }
-  }
-  h.globalAlpha = 1;
-
-  // Main rolling hill body
-  h.save();
-  h.beginPath();
-  h.moveTo(0, waterY + 4);
-  for (let x = 0; x <= W; x += 4) h.lineTo(x, hillRidge[x]);
-  h.lineTo(W, waterY + 4);
-  h.closePath();
-  h.clip();
-
-  const hGrd = h.createLinearGradient(0, waterY - 82, 0, waterY + 4);
-  hGrd.addColorStop(0, pal.hillLit);
-  hGrd.addColorStop(0.5, pal.hillMid);
-  hGrd.addColorStop(1, pal.hillDark);
-  h.fillStyle = hGrd;
-  h.fillRect(0, waterY - 88, W, 94);
-
-  // Fine dappled hillside forest canopy brushwork (340 small layered dabs)
-  for (let i = 0; i < 340; i++) {
-    const gx = hRnd() * W;
-    const topY = hillRidge[Math.min(W, Math.round(gx))];
-    const gy = topY + hRnd() * (waterY - topY);
-    const roll = hRnd();
-    h.fillStyle =
-      roll < 0.25
-        ? pal.hillLit
-        : roll < 0.55
-          ? pal.treeMid
-          : roll < 0.72
-            ? pal.treeLight
-            : pal.hillDark;
-    h.globalAlpha = 0.22 + hRnd() * 0.28;
-    h.beginPath();
-    h.ellipse(gx, gy, 5 + hRnd() * 12, 2.5 + hRnd() * 5, (hRnd() - 0.5) * 0.4, 0, Math.PI * 2);
-    h.fill();
-  }
-  h.restore();
-
-  // Delicate Thai-Japanese riverside silhouette nestled quietly along the far shoreline
-  h.fillStyle = pal.town;
-  h.globalAlpha = 0.68;
-  const drawSpire = (cx) => {
-    h.beginPath();
-    h.moveTo(cx - 14, waterY + 2);
-    h.lineTo(cx - 14, waterY - 18);
-    h.lineTo(cx, waterY - 30);
-    h.lineTo(cx + 14, waterY - 18);
-    h.lineTo(cx + 14, waterY + 2);
-    h.closePath();
-    h.fill();
-    h.beginPath();
-    h.moveTo(cx - 4, waterY - 28);
-    h.lineTo(cx, waterY - 52);
-    h.lineTo(cx + 4, waterY - 28);
-    h.closePath();
-    h.fill();
   };
-  drawSpire(286);
-  drawSpire(940);
+
+  paintForestTier(ridgeA, 64, 0.22, 0.14, 311);
+  paintForestTier(ridgeB, 48, 0.19, 0.02, 419);
+  tctx.putImageData(img, 0, 0);
+
+  // Delicate pixel-crisp Thai-Japanese riverside silhouette nestled along the far shore
+  tctx.fillStyle = pal.town;
+  tctx.globalAlpha = 0.74;
+  const drawSpire = (cx) => {
+    tctx.beginPath();
+    tctx.moveTo(cx - 7, P_WATER + 1);
+    tctx.lineTo(cx - 7, P_WATER - 9);
+    tctx.lineTo(cx, P_WATER - 15);
+    tctx.lineTo(cx + 7, P_WATER - 9);
+    tctx.lineTo(cx + 7, P_WATER + 1);
+    tctx.closePath();
+    tctx.fill();
+    tctx.beginPath();
+    tctx.moveTo(cx - 2, P_WATER - 14);
+    tctx.lineTo(cx, P_WATER - 26);
+    tctx.lineTo(cx + 2, P_WATER - 14);
+    tctx.closePath();
+    tctx.fill();
+  };
+  drawSpire(143);
+  drawSpire(470);
 
   // Cable-stayed bridge pylon
-  const bx = 615;
-  h.fillRect(bx - 3, waterY - 58, 6, 60);
-  h.strokeStyle = pal.town;
-  h.lineWidth = 1.1;
+  const bx = 307;
+  tctx.fillRect(bx - 1.5, P_WATER - 29, 3, 30);
+  tctx.strokeStyle = pal.town;
+  tctx.lineWidth = 0.8;
   for (let k = 1; k <= 3; k++) {
-    h.beginPath();
-    h.moveTo(bx, waterY - 52 + k * 7);
-    h.lineTo(bx - 22 * k, waterY - 4);
-    h.moveTo(bx, waterY - 52 + k * 7);
-    h.lineTo(bx + 22 * k, waterY - 4);
-    h.stroke();
+    tctx.beginPath();
+    tctx.moveTo(bx, P_WATER - 26 + k * 3.5);
+    tctx.lineTo(bx - 11 * k, P_WATER - 2);
+    tctx.moveTo(bx, P_WATER - 26 + k * 3.5);
+    tctx.lineTo(bx + 11 * k, P_WATER - 2);
+    tctx.stroke();
   }
 
   for (const [hx, hw, hh] of [
-    [220, 22, 18], [248, 28, 14], [312, 26, 16], [344, 20, 12],
-    [872, 24, 16], [902, 20, 13], [964, 30, 18], [1002, 22, 14],
+    [110, 11, 9], [124, 14, 7], [156, 13, 8], [172, 10, 6],
+    [436, 12, 8], [451, 10, 6], [482, 15, 9], [501, 11, 7],
   ]) {
-    h.fillRect(hx, waterY - hh, hw, hh + 2);
-    h.beginPath();
-    h.moveTo(hx - 2, waterY - hh);
-    h.lineTo(hx + hw * 0.5, waterY - hh - 7);
-    h.lineTo(hx + hw + 2, waterY - hh);
-    h.closePath();
-    h.fill();
+    tctx.fillRect(hx, P_WATER - hh, hw, hh + 1);
+    tctx.beginPath();
+    tctx.moveTo(hx - 1, P_WATER - hh);
+    tctx.lineTo(hx + hw * 0.5, P_WATER - hh - 3.5);
+    tctx.lineTo(hx + hw + 1, P_WATER - hh);
+    tctx.closePath();
+    tctx.fill();
   }
-  h.globalAlpha = 1;
+  tctx.globalAlpha = 1;
 
-  // ---- SPARSE LOW PAINTERLY LAKESIDE GROVE ----
-  const grove = document.createElement("canvas");
-  grove.width = W;
-  grove.height = H;
-  const g = grove.getContext("2d");
-  const bankY = Math.round(H * 0.85);
+  const out = document.createElement("canvas");
+  out.width = SCENIC_TILE_W;
+  out.height = SCENIC_TILE_H;
+  const ctx = out.getContext("2d");
+  ctx.imageSmoothingEnabled = false; // preserve crisp waterfall.py pixel-gouache texture!
+  ctx.drawImage(tmp, 0, 0, SCENIC_TILE_W, SCENIC_TILE_H);
+  return out;
+}
 
-  const drawBank = (cx, halfW, peakH) => {
-    g.save();
-    g.beginPath();
-    g.moveTo(cx - halfW, bankY + 12);
-    for (let dx = -halfW; dx <= halfW; dx += 6) {
-      const u = Math.cos((dx / halfW) * Math.PI * 0.5);
-      const py = bankY - u * u * peakH;
-      g.lineTo(cx + dx, py);
+/**
+ * Paint a 100% Per-Pixel Gouache Hero Tree directly into an `ImageData` pixel buffer
+ * (ZERO `ctx.ellipse` or `ctx.arc` blobs! Exact pixel-art / waterfall.py organic foliage!).
+ */
+function paintPixelTreeToBuffer(data, bw, bh, cx, baseY, scale, pal, seed) {
+  const rnd = mulberry32(seed);
+  const barkRamp = pal.treeBark.map(parseRgb);
+  const leafRamp = pal.treeRamp.map(parseRgb);
+
+  const putPx = (px, py, rgb, alpha = 255) => {
+    const ix = Math.round(px);
+    const iy = Math.round(py);
+    if (iy < 0 || iy >= bh) return;
+    const wx = ((ix % bw) + bw) % bw;
+    const idx = (iy * bw + wx) * 4;
+    if (alpha >= 250 || data[idx + 3] === 0) {
+      data[idx] = rgb[0];
+      data[idx + 1] = rgb[1];
+      data[idx + 2] = rgb[2];
+      data[idx + 3] = alpha;
+    } else {
+      const a = alpha / 255;
+      data[idx] = lerp(data[idx], rgb[0], a);
+      data[idx + 1] = lerp(data[idx + 1], rgb[1], a);
+      data[idx + 2] = lerp(data[idx + 2], rgb[2], a);
+      data[idx + 3] = Math.min(255, data[idx + 3] + alpha);
     }
-    g.lineTo(cx + halfW, bankY + 12);
-    g.closePath();
-    const bg = g.createLinearGradient(0, bankY - peakH, 0, bankY + 12);
-    bg.addColorStop(0, pal.hillLit);
-    bg.addColorStop(1, pal.hillDark);
-    g.fillStyle = bg;
-    g.fill();
-    g.restore();
   };
 
-  drawBank(150, 175, 21);
-  drawBank(790, 165, 19);
-  drawBank(1240, 150, 19);
-  drawBank(-40, 150, 19);
+  // Recursive pixel-rasterized gnarled trunk & branching twigs (collects branch tips for foliage!)
+  const tips = [];
+  const drawBranch = (x0, y0, angle, len, thick, depth) => {
+    const steps = Math.max(4, Math.ceil(len * 1.4));
+    let x = x0;
+    let y = y0;
+    const curve = (rnd() - 0.5) * 0.04;
+    for (let s = 0; s <= steps; s++) {
+      const f = s / steps;
+      const r = Math.max(0.55, thick * (1 - f * 0.45));
+      const a = angle + curve * s;
+      x += Math.cos(a) * (len / steps);
+      y += Math.sin(a) * (len / steps);
+      const ir = Math.ceil(r);
+      for (let oy = -ir; oy <= ir; oy++) {
+        for (let ox = -ir; ox <= ir; ox++) {
+          if (ox * ox + oy * oy <= r * r + 0.25) {
+            const barkShade = ox < 0 ? barkRamp[2] : ox === 0 ? barkRamp[1] : barkRamp[0];
+            putPx(x + ox, y + oy, barkShade, 255);
+          }
+        }
+      }
+    }
+    if (depth <= 0) {
+      tips.push({ x, y, r: (10 + rnd() * 5.5) * scale });
+      return;
+    }
+    if (depth <= 1) {
+      tips.push({ x, y, r: (9 + rnd() * 4.5) * scale });
+    }
+    const spread = 0.42 + rnd() * 0.26;
+    drawBranch(x, y, angle - spread, len * (0.68 + rnd() * 0.14), thick * 0.64, depth - 1);
+    drawBranch(x, y, angle + spread, len * (0.68 + rnd() * 0.14), thick * 0.64, depth - 1);
+    if (depth === 2 && rnd() > 0.35) {
+      drawBranch(x, y, angle + (rnd() - 0.5) * 0.22, len * 0.72, thick * 0.58, depth - 1);
+    }
+  };
 
-  for (const t of [
-    { x: 118, y: bankY - 11, scale: 0.94, seed: 701 },
-    { x: 196, y: bankY - 7, scale: 0.66, seed: 719 },
-    { x: 760, y: bankY - 9, scale: 0.86, seed: 733 },
-    { x: 832, y: bankY - 6, scale: 0.62, seed: 751 },
-    { x: 1218, y: bankY - 9, scale: 0.88, seed: 769 },
-    { x: -62, y: bankY - 9, scale: 0.88, seed: 769 },
-  ]) {
-    paintGouacheTree(g, t.x, t.y, t.scale, pal, t.seed);
+  const lean = (rnd() - 0.5) * 0.18;
+  drawBranch(cx, baseY + 1, -Math.PI * 0.5 + lean, 16 * scale, 2.8 * scale, 2);
+
+  // Per-pixel organic crown density field around the fractal branch tips!
+  let minX = bw;
+  let maxX = 0;
+  let minY = bh;
+  let maxY = 0;
+  for (const tp of tips) {
+    const pad = tp.r * 1.55;
+    minX = Math.min(minX, Math.floor(tp.x - pad));
+    maxX = Math.max(maxX, Math.ceil(tp.x + pad));
+    minY = Math.min(minY, Math.floor(tp.y - pad * 0.95));
+    maxY = Math.max(maxY, Math.ceil(tp.y + pad * 0.85));
   }
 
-  return { cumulus, cirrus, mountains, hills, grove, pal };
+  const sampleCrown = (px, py) => {
+    let field = 0;
+    for (let i = 0; i < tips.length; i++) {
+      const tp = tips[i];
+      const dx = (px - tp.x) / (tp.r * 1.25);
+      const dy = (py - tp.y) / (tp.r * 0.88);
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 1.8) {
+        const contrib = Math.max(0, 1 - d2 * 0.68);
+        if (contrib > field) field = contrib;
+      }
+    }
+    if (field <= 0.02) return 0;
+    // Fine per-pixel leaf cluster noise creates authentic feathery edges & natural sky-holes!
+    const leaf = fbm2D(px * 0.24, py * 0.24, 3, 0, seed + 53);
+    const grain = hash2i(px, py, seed + 91) * 0.18;
+    return field * 0.78 + leaf * 0.44 + grain - 0.54;
+  };
+
+  const crownHeight = Math.max(1, maxY - minY);
+  for (let py = Math.max(0, minY); py <= Math.min(bh - 1, maxY); py++) {
+    const heightNorm = 1 - (py - minY) / crownHeight;
+    for (let px = minX; px <= maxX; px++) {
+      const dens = sampleCrown(px, py);
+      if (dens <= 0) continue;
+
+      // Leave occasional tiny sky-gaps in inner lower crown so gnarled dark branches peek through!
+      const holeNoise = noise2D(px * 0.32, py * 0.32, 0, seed + 131);
+      if (dens < 0.14 && holeNoise < 0.34) continue;
+
+      // Volumetric Beer-Lambert leaf lighting toward upper-left sunlight
+      const dSun = sampleCrown(px - 2.2, py - 2.4);
+      const lit = clamp01(0.28 + heightNorm * 0.48 + (dens - dSun) * 1.55 + (hash2i(px, py, seed + 7) - 0.5) * 0.22);
+      const rgb = sampleRamp(leafRamp, lit, px, py, 5);
+      putPx(px, py, rgb, 255);
+    }
+  }
+}
+
+/**
+ * 100% Per-Pixel Lakeside Shore Banks & Fractal Pixel-Gouache Hero Trees (ZERO ellipses!).
+ */
+function buildLakesideGroveTile(pal) {
+  const tmp = document.createElement("canvas");
+  tmp.width = PW;
+  tmp.height = PH;
+  const tctx = tmp.getContext("2d");
+  const img = tctx.createImageData(PW, PH);
+  const data = img.data;
+
+  const bankY = Math.round(PH * 0.855);
+  const hillRamp = pal.hillRamp.map(parseRgb);
+  const leafRamp = pal.treeRamp.map(parseRgb);
+
+  // Per-pixel grassy/snowy shoreline peninsulas with grass-blade micro-texture & fallen petals
+  const spits = [
+    [76, 86, 11],
+    [396, 82, 10],
+    [620, 74, 10],
+    [-20, 74, 10],
+  ];
+
+  for (let x = 0; x < PW; x++) {
+    let bestH = 0;
+    for (const [cx, hw, ph] of spits) {
+      const dx = Math.abs(x - cx);
+      if (dx < hw) {
+        const u = Math.cos((dx / hw) * Math.PI * 0.5);
+        const blade = hash2i(x, 0, 811) * 1.8;
+        bestH = Math.max(bestH, u * u * ph + blade * u);
+      }
+    }
+    if (bestH <= 0.4) continue;
+    const topY = Math.floor(bankY - bestH);
+    for (let y = topY; y <= Math.min(PH - 1, bankY + 6); y++) {
+      const depth = (y - topY) / Math.max(1, bankY + 6 - topY);
+      const grassTex = fbm2D((x / PW) * 48, y * 0.35, 3, 48, 827);
+      const lit = clamp01(0.75 - depth * 0.62 + (grassTex - 0.5) * 0.32);
+      // Occasional tiny fallen cherry blossom / leaf pixel on the grass
+      const isPetal = depth < 0.65 && hash2i(x, y, 907) > 0.94;
+      const rgb = isPetal ? leafRamp[3] : sampleRamp(hillRamp, lit, x, y, 5);
+      const idx = (y * PW + x) * 4;
+      data[idx] = rgb[0];
+      data[idx + 1] = rgb[1];
+      data[idx + 2] = rgb[2];
+      data[idx + 3] = 255;
+    }
+  }
+
+  // Paint 5 seamless per-pixel fractal gouache hero trees along the shoreline peninsulas
+  const trees = [
+    { x: 60, y: bankY - 6, scale: 1.02, seed: 701 },
+    { x: 102, y: bankY - 4, scale: 0.72, seed: 719 },
+    { x: 382, y: bankY - 5, scale: 0.94, seed: 733 },
+    { x: 422, y: bankY - 3, scale: 0.66, seed: 751 },
+    { x: 610, y: bankY - 5, scale: 0.96, seed: 769 },
+  ];
+  for (const t of trees) {
+    paintPixelTreeToBuffer(data, PW, PH, t.x, t.y, t.scale, pal, t.seed);
+  }
+
+  tctx.putImageData(img, 0, 0);
+
+  // Tiny pixel-crisp wooden bench overlooking the river
+  const bx = 128;
+  const by = bankY - 5;
+  tctx.fillStyle = pal.treeBark[1];
+  tctx.fillRect(bx - 7, by - 5, 14, 1.5);
+  tctx.fillRect(bx - 7, by - 2.5, 14, 1.5);
+  tctx.fillRect(bx - 6, by - 6, 1.4, 8);
+  tctx.fillRect(bx + 4.6, by - 6, 1.4, 8);
+
+  const out = document.createElement("canvas");
+  out.width = SCENIC_TILE_W;
+  out.height = SCENIC_TILE_H;
+  const ctx = out.getContext("2d");
+  ctx.imageSmoothingEnabled = false; // crisp waterfall.py pixel-gouache aesthetic!
+  ctx.drawImage(tmp, 0, 0, SCENIC_TILE_W, SCENIC_TILE_H);
+  return out;
+}
+
+/**
+ * Pre-bake all cached 100% per-pixel procedural layers for a season:
+ *  - `cumulus`: Per-pixel 5-octave volumetric FBM cumulus thunderhead cloud bank
+ *  - `cirrus`: Per-pixel wispy high-altitude cirrus cloud ribbon
+ *  - `mountains`: Per-pixel 2-tier ridged-multifractal alpine peaks with slope lighting & snow
+ *  - `hills`: Per-pixel self-shadowed volumetric forest slopes & lakeside skyline
+ *  - `grove`: Per-pixel fractal-branched gouache hero trees & shoreline meadow
+ */
+export function buildSeasonBackdrop(seasonId) {
+  const pal = getScenicPalette(seasonId);
+  return {
+    cumulus: buildVolumetricCloudStrip(pal, 601, "cumulus"),
+    cirrus: buildVolumetricCloudStrip(pal, 739, "cirrus"),
+    mountains: buildAlpineMountainsTile(pal),
+    hills: buildForestedHillsTile(pal),
+    grove: buildLakesideGroveTile(pal),
+    pal,
+  };
 }

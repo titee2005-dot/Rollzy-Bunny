@@ -377,8 +377,13 @@ export default function ScenicCanvas() {
       }
 
       if (night > 0.08) {
-        ctx.fillStyle = `rgba(18, 24, 58, ${(night * 0.26).toFixed(3)})`;
-        ctx.fillRect(0, waterlineY - 165 * tileScale, W, 168 * tileScale);
+        const glazeTop = waterlineY - 190 * tileScale;
+        const nGlaze = ctx.createLinearGradient(0, glazeTop, 0, waterlineY);
+        nGlaze.addColorStop(0, "rgba(18, 24, 58, 0)");
+        nGlaze.addColorStop(0.45, `rgba(18, 24, 58, ${(night * 0.22).toFixed(3)})`);
+        nGlaze.addColorStop(1, `rgba(18, 24, 58, ${(night * 0.28).toFixed(3)})`);
+        ctx.fillStyle = nGlaze;
+        ctx.fillRect(0, glazeTop, W, waterlineY - glazeTop + 2);
       }
 
       // 8. TRUE SCANLINE WAVE-RIPPLED MIRROR RIVER (waterfall.py `pool()` technique!)
@@ -444,8 +449,31 @@ export default function ScenicCanvas() {
       }
       ctx.globalAlpha = 1;
 
-      // 9. SPARSE LOW PAINTERLY LAKESIDE GROVE (PARALLAX 0.145×)
-      drawWrapped(ctx, bdA.grove, bdB?.grove, blendT, groveOffset, tileDestY, tileW, tileH);
+      // 9. SPARSE PER-PIXEL LAKESIDE GROVE WITH LIVE WIND-SWAYING CANOPY ROWS (`foliage()` in waterfall.py!)
+      const groveTopY = tileDestY + SCENIC_TILE_H * 0.52 * tileScale;
+      const groveBotY = tileDestY + SCENIC_TILE_H * 0.9 * tileScale;
+      const groveSlices = 18;
+      const srcSliceH = (SCENIC_TILE_H * 0.38) / groveSlices;
+      const dstSliceH = (groveBotY - groveTopY) / groveSlices;
+      for (let i = 0; i < groveSlices; i++) {
+        // Upper foliage sways gently in the wind; trunk base near shore stays firmly rooted (frac = 0 at bottom)
+        const crownFactor = Math.max(0, 1 - i / (groveSlices * 0.82));
+        const swayPx = reduce
+          ? 0
+          : Math.sin(t * 1.9 + i * 0.28) * crownFactor * crownFactor * 2.4 * tileScale;
+        const wrapG = (((groveOffset - swayPx) % tileW) + tileW) % tileW;
+        const sy = SCENIC_TILE_H * 0.52 + i * srcSliceH;
+        const dy = groveTopY + i * dstSliceH;
+        for (let x = -wrapG; x < W; x += tileW) {
+          ctx.globalAlpha = 1;
+          ctx.drawImage(bdA.grove, 0, sy, SCENIC_TILE_W, srcSliceH, x, dy, tileW, dstSliceH + 0.6);
+          if (bdB && blendT > 0.01) {
+            ctx.globalAlpha = blendT;
+            ctx.drawImage(bdB.grove, 0, sy, SCENIC_TILE_W, srcSliceH, x, dy, tileW, dstSliceH + 0.6);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
 
       // 10. PULSING GLOWING FIREFLIES WITH WATER REFLECTIONS
       const fireflyAmt = Math.max(night * 0.95, pal.fireflies * (night > 0.1 ? 0.9 : 0.18));
