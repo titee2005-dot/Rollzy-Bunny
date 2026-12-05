@@ -1,34 +1,14 @@
 import { useEffect, useState } from "react";
-import { journey, useJourney, CARRIAGES } from "../engine/store.js";
-import { STOPS, STAMP_STOPS } from "../data/stations.js";
+import { journey, useJourney } from "../engine/store.js";
+import { STAMP_STOPS } from "../data/stations.js";
 import { SEASONS } from "../scene/seasons.js";
-import { IconPlay, IconRose, IconTicket, StampIcon } from "./Icons.jsx";
-
-const MONTHS = STOPS.filter((s) => s.kind === "month");
-
-/** Smooth count-up for Wrapped numbers. */
-function CountUp({ to, decimals = 0, delay = 0, run }) {
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    if (!run) return;
-    let raf = 0;
-    let start = 0;
-    const dur = 1300;
-    const tick = (now) => {
-      if (!start) start = now + delay;
-      const t = Math.max(0, Math.min(1, (now - start) / dur));
-      setV(to * (1 - Math.pow(1 - t, 4)));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [run, to, delay]);
-  return (
-    <>
-      {v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
-    </>
-  );
-}
+import { IconDownload, IconFirework, IconPlay, IconRose, IconTicket, StampIcon } from "./Icons.jsx";
+import {
+  RECAP_GALLERY,
+  RECAP_MILESTONES,
+  RECAP_THEMES,
+  exportRecapPoster,
+} from "../utils/exportRecapPoster.js";
 
 /**
  * Cinematic opening title sequence: letterbox bars, staggered kinetic title,
@@ -107,19 +87,23 @@ export function IntroCurtain({ lang }) {
 }
 
 /**
- * Year-in-review "Wrapped" finale: animated count-up stats, season ribbon,
- * a month-by-month poster wall and the collected stamp line.
+ * Collector's Edition Saveable 2026 Recap Poster Modal:
+ *  - Curated 6-photo 2026 visual filmstrip collage + editorial milestone story (NO vote numbers!)
+ *  - 3 live selectable seasonal poster themes (Sakura Dawn, Starlit Winter, Rose Bloom)
+ *  - Interactive toggleable/removable 13-station stamp strip
+ *  - One-click 1080×1350 PNG Poster download ready to save & share!
  */
 export function RecapFinale({ lang }) {
   const open = useJourney((s) => s.recapOpen);
   const stamps = useJourney((s) => s.stamps);
+  const [themeId, setThemeId] = useState("spring");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
   if (!open) return null;
 
-  const eventCount = CARRIAGES.length;
+  const theme = RECAP_THEMES[themeId] ?? RECAP_THEMES.spring;
   const stampCount = Object.keys(stamps).length;
-  const wall = MONTHS.map((m) => ({ stop: m, media: m.events.find((e) => e.media?.src)?.media })).filter(
-    (w) => w.media,
-  );
   const seasonOrder = [
     { id: "spring", stopId: "jan" },
     { id: "summer", stopId: "mar" },
@@ -129,128 +113,237 @@ export function RecapFinale({ lang }) {
     { id: "bloom", stopId: "bloom" },
   ];
 
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    setSaved(false);
+    try {
+      const ok = await exportRecapPoster({
+        themeId,
+        lang,
+        stamps,
+        stampStops: STAMP_STOPS,
+      });
+      if (ok) {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2600);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
-    <div className="rx-recap" role="dialog" aria-modal="true" aria-label="Rose 2026 Recap">
-      <div className="rx-recap-wall" aria-hidden="true">
-        {wall.concat(wall).map((w, i) => (
-          <img key={i} src={w.media.src} alt="" decoding="async" style={{ "--i": i }} />
-        ))}
-      </div>
+    <div
+      className="rx-recap"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Rose 2026 Recap"
+      onClick={journey.closeRecap}
+    >
+      <div
+        className="rx-recap-backdrop-img"
+        style={{ backgroundImage: `url(${theme.bg})` }}
+        aria-hidden="true"
+      />
       <div className="rx-recap-veil" aria-hidden="true" />
 
-      <div className="rx-recap-card">
+      <div
+        className={`rx-recap-poster rx-recap-poster--${themeId}`}
+        style={{
+          "--recap-accent": theme.accent,
+          "--recap-soft": theme.accentSoft,
+          "--recap-gold": theme.gold,
+          "--recap-border": theme.border,
+          "--recap-bg": `url(${theme.bg})`,
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button type="button" className="rx-recap-close" onClick={journey.closeRecap} aria-label="Close">
           ✕
         </button>
 
-        <span className="rx-recap-kicker">ROSE EXPRESS · 2026 WRAPPED</span>
-        <h2 className="rx-recap-title">
-          {lang === "th" ? "ปีที่เราเดินทางไปด้วยกัน" : "The year we rode together"}
-        </h2>
+        {/* Top Bar: Commemorative Serial + Theme Switcher */}
+        <div className="rx-recap-top">
+          <span className="rx-recap-kicker">
+            <IconRose size={13} />
+            ROSE EXPRESS · 2026 RECAP
+          </span>
 
-        <div className="rx-recap-stats">
-          <div className="rx-recap-stat" style={{ "--d": "0.15s" }}>
-            <b>
-              <CountUp to={eventCount} run delay={150} />
-            </b>
-            <span>{lang === "th" ? "ความทรงจำ" : "memories"}</span>
-          </div>
-          <div className="rx-recap-stat" style={{ "--d": "0.3s" }}>
-            <b>
-              <CountUp to={12} run delay={300} />
-            </b>
-            <span>{lang === "th" ? "เดือน" : "months"}</span>
-          </div>
-          <div className="rx-recap-stat rx-recap-stat--hero" style={{ "--d": "0.45s" }}>
-            <b>
-              <CountUp to={95547.25} decimals={2} run delay={450} />
-            </b>
-            <span>{lang === "th" ? "คะแนน GE 2026 · อันดับ 2" : "GE 2026 votes · Rank #2"}</span>
-          </div>
-          <div className="rx-recap-stat" style={{ "--d": "0.6s" }}>
-            <b>
-              #<CountUp to={1} run delay={600} />
-            </b>
-            <span>{lang === "th" ? "ผลด่วนรอบแรก" : "First prelim"}</span>
-          </div>
-        </div>
-
-        <div className="rx-recap-seasons" aria-label="Seasons">
-          {seasonOrder.map(({ id, stopId }, i) => {
-            const s = SEASONS[id];
-            return (
+          <div className="rx-recap-themes" role="radiogroup" aria-label={lang === "th" ? "ธีมโปสเตอร์" : "Poster theme"}>
+            {Object.values(RECAP_THEMES).map((th) => (
               <button
-                key={id}
+                key={th.id}
                 type="button"
-                style={{ "--c": s.accent, "--d": `${0.75 + i * 0.08}s` }}
-                onClick={() => {
-                  journey.closeRecap();
-                  journey.goToStopId(stopId);
-                }}
-                title={lang === "th" ? `ไปชมช่วง${s.label.th}` : `Jump to ${s.label.en}`}
+                role="radio"
+                aria-checked={themeId === th.id}
+                className={`rx-theme-chip ${themeId === th.id ? "is-active" : ""}`}
+                style={{ "--chip-c": th.accent }}
+                onClick={() => setThemeId(th.id)}
               >
                 <i />
-                {s.label[lang]}
+                <span>{th.label[lang]}</span>
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
 
-        <div className="rx-recap-stamps">
-          {STAMP_STOPS.map((s, i) => {
-            const isOn = Boolean(stamps[s.id]);
-            return (
-              <button
-                key={s.id}
-                type="button"
-                className={isOn ? "is-on" : ""}
-                style={{ "--d": `${1.1 + i * 0.05}s` }}
-                title={
-                  isOn
+        {/* Main 2-Column Collector's Poster Spread */}
+        <div className="rx-recap-spread">
+          {/* Left: Curated 6-Photo 2026 Visual Memory Collage */}
+          <div className="rx-recap-mosaic">
+            {RECAP_GALLERY.map((item, idx) => (
+              <figure key={item.code} className="rx-recap-tile" style={{ "--i": idx }}>
+                <img src={item.src} alt={`${item.code} ${item.label[lang]}`} decoding="async" />
+                <figcaption>
+                  <span>{item.code}</span>
+                  <em>{item.label[lang]}</em>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+
+          {/* Right: Editorial Story, Clean Milestones (Zero Votes), Seasons & Toggleable Stamps */}
+          <div className="rx-recap-story">
+            <h2 className="rx-recap-title">
+              {lang === "th" ? "สายอยากจะไปกับเธอ" : "The Come-With-Me Line"}
+            </h2>
+            <p className="rx-recap-sub">
+              {lang === "th"
+                ? "บันทึก 12 เดือนแห่งความทรงจำของ Rose BNK48 ตลอดปี 2026"
+                : "Twelve unforgettable months on the rails with Rose BNK48"}
+            </p>
+
+            <div className="rx-recap-milestones">
+              {RECAP_MILESTONES.map((m, idx) => (
+                <div
+                  key={m.key}
+                  className={`rx-recap-ms ${m.key === "kami7" ? "is-hero" : ""}`}
+                  style={{ "--d": `${0.12 + idx * 0.08}s` }}
+                >
+                  <b>{m.value[lang]}</b>
+                  <span>{m.caption[lang]}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="rx-recap-seasons" aria-label="Seasons">
+              {seasonOrder.map(({ id, stopId }, i) => {
+                const s = SEASONS[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    style={{ "--c": s.accent, "--d": `${0.45 + i * 0.05}s` }}
+                    onClick={() => {
+                      journey.closeRecap();
+                      journey.goToStopId(stopId);
+                    }}
+                    title={lang === "th" ? `ไปชมช่วง${s.label.th}` : `Jump to ${s.label.en}`}
+                  >
+                    <i />
+                    {s.label[lang]}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Interactive 13-Station Stamp Strip (click any stamp to toggle ON or OFF!) */}
+            <div className="rx-recap-stamp-box">
+              <div className="rx-recap-stamp-head">
+                <small>
+                  {lang === "th"
+                    ? `ตราประทับ ${stampCount}/${STAMP_STOPS.length} สถานี (กดเพื่อประทับหรือเอาออก)`
+                    : `Station Seals ${stampCount}/${STAMP_STOPS.length} (click to toggle)`}
+                </small>
+                {stampCount > 0 && (
+                  <button type="button" className="rx-recap-clear-btn" onClick={journey.clearStamps}>
+                    {lang === "th" ? "ล้างทั้งหมด" : "Clear all"}
+                  </button>
+                )}
+              </div>
+              <div className="rx-recap-stamps">
+                {STAMP_STOPS.map((s, i) => {
+                  const isOn = Boolean(stamps[s.id]);
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={isOn ? "is-on" : ""}
+                      style={{ "--d": `${0.6 + i * 0.03}s` }}
+                      aria-pressed={isOn}
+                      title={
+                        isOn
+                          ? lang === "th"
+                            ? `กดเพื่อเอาตราประทับ ${s.name.th} ออก`
+                            : `Click to remove ${s.name.en} stamp`
+                          : lang === "th"
+                            ? `กดเพื่อประทับตรา ${s.name.th}`
+                            : `Click to stamp ${s.name.en}`
+                      }
+                      onClick={(e) => journey.toggleStamp(s.id, e.clientX, e.clientY)}
+                    >
+                      <StampIcon name={s.stamp.icon} size={14} />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="rx-recap-perf" aria-hidden="true" />
+
+        {/* Footer Actions: Save 1080×1350 PNG Poster + Ride Again + Fireworks */}
+        <footer className="rx-recap-footer">
+          <div className="rx-recap-actions">
+            <button
+              type="button"
+              className="rx-link-pill rx-link-pill--save"
+              onClick={handleSave}
+              disabled={saving}
+            >
+              <IconDownload size={15} />
+              <span>
+                {saving
+                  ? lang === "th"
+                    ? "กำลังสร้างโปสเตอร์..."
+                    : "Rendering poster..."
+                  : saved
                     ? lang === "th"
-                      ? `เดินทางไปสถานี ${s.name.th}`
-                      : `Travel to ${s.name.en}`
+                      ? "บันทึกรูปภาพแล้ว!"
+                      : "Poster Saved!"
                     : lang === "th"
-                      ? `กดเพื่อประทับตรา ${s.name.th}`
-                      : `Stamp ${s.name.en}`
-                }
-                onClick={(e) => {
-                  if (!isOn) {
-                    journey.stampStop(s.id, e.clientX, e.clientY);
-                  } else {
-                    journey.closeRecap();
-                    journey.goToStopId(s.id);
-                  }
-                }}
-              >
-                <StampIcon name={s.stamp.icon} size={15} />
-              </button>
-            );
-          })}
-          <small>
-            {lang === "th" ? `ตราประทับ ${stampCount}/${STAMP_STOPS.length}` : `Stamps ${stampCount}/${STAMP_STOPS.length}`}
-          </small>
-        </div>
+                      ? "บันทึกรูปภาพ (.png)"
+                      : "Save Poster (.png)"}
+              </span>
+            </button>
 
-        <div className="rx-recap-actions">
-          <button
-            type="button"
-            className="rx-link-pill rx-link-pill--primary"
-            onClick={() => {
-              journey.closeRecap();
-              journey.goToFlat(0);
-              setTimeout(() => journey.toggleAutoPlay(), 700);
-            }}
-          >
-            <IconPlay size={13} />
-            <span>{lang === "th" ? "นั่งรถไฟอีกรอบ" : "Ride again"}</span>
-          </button>
-          <button type="button" className="rx-link-pill" onClick={journey.celebrate}>
-            <span>{lang === "th" ? "จุดพลุ 2027" : "Fireworks 2027"}</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              className="rx-link-pill"
+              onClick={() => {
+                journey.closeRecap();
+                journey.goToFlat(0);
+                setTimeout(() => journey.toggleAutoPlay(), 700);
+              }}
+            >
+              <IconPlay size={13} />
+              <span>{lang === "th" ? "นั่งรถไฟอีกรอบ" : "Ride again"}</span>
+            </button>
 
-        <p className="rx-recap-foot">{lang === "th" ? "แล้วพบกันที่สถานีถัดไป · 2027" : "See you at the next station · 2027"}</p>
+            <button type="button" className="rx-link-pill" onClick={journey.celebrate}>
+              <IconFirework size={14} />
+              <span>{lang === "th" ? "จุดพลุ 2027" : "Fireworks 2027"}</span>
+            </button>
+          </div>
+
+          <p className="rx-recap-foot">
+            {lang === "th"
+              ? "NO. RS-2026 · แล้วพบกันที่สถานีถัดไป 2027"
+              : "NO. RS-2026 · SEE YOU AT THE NEXT STATION 2027"}
+          </p>
+        </footer>
       </div>
     </div>
   );

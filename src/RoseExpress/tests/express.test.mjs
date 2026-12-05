@@ -20,6 +20,7 @@ import { mixSky } from "../scene/skies.js";
 import { SEASONS, mixSeason } from "../scene/seasons.js";
 import { PAINTER_THEMES, mulberry32, periodicFbm } from "../scene/painter.js";
 import { SEASON_3D, SEASON_BG_URLS, SCENERY_FRAG } from "../scene/shaders3d.js";
+import { RECAP_GALLERY, RECAP_MILESTONES, RECAP_THEMES } from "../utils/exportRecapPoster.js";
 
 const publicDir = fileURLToPath(new URL("../../../public/", import.meta.url));
 
@@ -117,4 +118,13 @@ test("sky blending, seasonal palettes, and tunnel props", () => {
   const rA = mulberry32(42);
   const rB = mulberry32(42);
   assert.equal(rA(), rB());
+
+  // 2026 Recap poster gallery assets exist & contain ZERO vote numbers
+  assert.equal(RECAP_GALLERY.length, 6);
+  for (const item of RECAP_GALLERY) {
+    assert.ok(existsSync(path.join(publicDir, item.src)), `missing recap gallery photo: ${item.src}`);
+  }
+  assert.ok(Object.keys(RECAP_THEMES).length >= 3);
+  const recapCopy = RECAP_MILESTONES.map((m) => `${m.value.th} ${m.caption.th} ${m.value.en} ${m.caption.en}`).join(" ");
+  assert.ok(!/95,?547|26,?876|23,?107|คะแนน|votes/i.test(recapCopy), "Recap milestones must not include vote counts");
 });

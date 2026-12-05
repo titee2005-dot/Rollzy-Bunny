@@ -138,14 +138,48 @@ const ART = {
   ),
   lantern: ({ seed }) => (
     <div className="rx-lantern" style={{ "--sway": `${(seed % 3) - 1}deg` }}>
-      <svg viewBox="0 0 44 128" aria-hidden="true">
-        <line x1="22" y1="0" x2="22" y2="52" stroke="var(--near)" strokeWidth="1.5" />
-        <rect x="15" y="50" width="14" height="4" rx="1.5" fill="#f7c454" />
-        <ellipse cx="22" cy="74" rx="15" ry="20" fill="#e84a70" />
-        <ellipse cx="22" cy="74" rx="10" ry="18" fill="#ff9eb8" opacity="0.5" />
-        <path d="M8 68 Q22 72 36 68 M8 80 Q22 84 36 80" stroke="#992040" strokeWidth="1" fill="none" opacity="0.6" />
-        <rect x="16" y="92" width="12" height="3.5" rx="1.5" fill="#f7c454" />
-        <path d="M22 96 V114 M19 96 L17 110 M25 96 L27 110" stroke="#f7c454" strokeWidth="1.3" strokeLinecap="round" />
+      <svg viewBox="0 0 68 188" aria-hidden="true">
+        {/* Planted vintage dark-iron & timber festival lantern post with stone plinth */}
+        <path d="M16 188 L19 168 H29 L32 188 Z" fill="#322536" />
+        <rect x="22" y="22" width="4" height="148" fill="#2d2031" />
+        <rect x="22" y="22" width="1.4" height="148" fill="#6b556e" opacity="0.45" />
+        {/* Graceful curved scroll bracket arm supporting the lantern */}
+        <path
+          d="M24 28 C28 16 44 16 49 28"
+          stroke="#2d2031"
+          strokeWidth="3"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path
+          d="M24 44 C32 42 38 35 41 25"
+          stroke="#59425e"
+          strokeWidth="1.6"
+          fill="none"
+        />
+        <circle cx="24" cy="20" r="3.2" fill="#e8b86d" />
+
+        {/* Swaying traditional rose-crimson chochin lantern suspended cleanly from the arm hook */}
+        <g className="rx-lantern-body" style={{ transformOrigin: "48px 28px" }}>
+          <line x1="48" y1="28" x2="48" y2="38" stroke="#c99c52" strokeWidth="1.5" />
+          <rect x="41" y="37" width="14" height="3.5" rx="1.5" fill="#f0bf59" />
+          <ellipse cx="48" cy="59" rx="13.5" ry="19" fill="#e04368" />
+          <ellipse cx="48" cy="59" rx="8.5" ry="16.5" fill="#ff9cb6" opacity="0.52" />
+          <path
+            d="M35.5 52 Q48 56 60.5 52 M35.5 64 Q48 68 60.5 64"
+            stroke="#8f1c3a"
+            strokeWidth="1"
+            fill="none"
+            opacity="0.6"
+          />
+          <rect x="42" y="76" width="12" height="3.2" rx="1.5" fill="#f0bf59" />
+          <path
+            d="M48 79 V94 M45.5 79 L44 91 M50.5 79 L52 91"
+            stroke="#f0bf59"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        </g>
       </svg>
       <i className="rx-glow" />
     </div>

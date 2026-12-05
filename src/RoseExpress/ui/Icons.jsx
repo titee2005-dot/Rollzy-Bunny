@@ -161,6 +161,13 @@ export const IconExternal = ({ size = 14 }) => (
   </svg>
 );
 
+export const IconDownload = ({ size = 15 }) => (
+  <svg width={size} height={size} {...base}>
+    <path d="M12 4.5v10.5M7.8 11.2 12 15.4l4.2-4.2" />
+    <path d="M4.5 16.5v1.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-1.5" />
+  </svg>
+);
+
 const STAMP_PATHS = {
   sunrise: (
     <>

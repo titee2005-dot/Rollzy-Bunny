@@ -272,6 +272,25 @@ export const journey = {
     savePrefs();
     fire("stamp", { stopId, x, y });
   },
+  unStampStop(stopId) {
+    if (!state.stamps[stopId]) return;
+    const next = { ...state.stamps };
+    delete next[stopId];
+    set({ stamps: next });
+    savePrefs();
+  },
+  toggleStamp(stopId, x, y) {
+    if (state.stamps[stopId]) {
+      journey.unStampStop(stopId);
+    } else {
+      journey.stampStop(stopId, x, y);
+    }
+  },
+  clearStamps() {
+    if (Object.keys(state.stamps).length === 0) return;
+    set({ stamps: {} });
+    savePrefs();
+  },
   stampAll() {
     const all = {};
     STAMP_STOPS.forEach((s) => {

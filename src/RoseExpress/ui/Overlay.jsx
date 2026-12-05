@@ -510,13 +510,18 @@ export function CinemaHud({ lang, setLang }) {
                           className={`rx-stamp-seal ${isStamped ? "is-stamped" : ""}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            journey.stampStop(stop.id, e.clientX, e.clientY);
+                            journey.toggleStamp(stop.id, e.clientX, e.clientY);
                           }}
                           title={
-                            lang === "th"
-                              ? `ประทับตราประจำสถานี ${stop.name.th}`
-                              : `Stamp ${stop.name.en} seal`
+                            isStamped
+                              ? lang === "th"
+                                ? `กดอีกครั้งเพื่อเอาตราประทับ ${stop.name.th} ออก`
+                                : `Click again to remove ${stop.name.en} seal`
+                              : lang === "th"
+                                ? `ประทับตราประจำสถานี ${stop.name.th}`
+                                : `Stamp ${stop.name.en} seal`
                           }
+                          aria-pressed={isStamped}
                           aria-label={stop.stamp.label?.[lang] ?? stop.name[lang]}
                         >
                           <StampIcon name={stop.stamp.icon} size={17} />
@@ -760,6 +765,11 @@ export function PassportModal({ lang }) {
             </p>
           </div>
           <div className="rx-ticket-actions">
+            {collected > 0 && (
+              <button type="button" className="rx-ticket-clear" onClick={journey.clearStamps}>
+                {lang === "th" ? "ล้างทั้งหมด" : "Clear All"}
+              </button>
+            )}
             {collected < STAMP_STOPS.length && (
               <button type="button" className="rx-ticket-all" onClick={journey.stampAll}>
                 {lang === "th" ? "ประทับตราทั้งหมด" : "Stamp All"}
@@ -773,7 +783,7 @@ export function PassportModal({ lang }) {
                 journey.openRecap();
               }}
             >
-              {lang === "th" ? "สรุปปี 2026" : "2026 Wrapped"}
+              {lang === "th" ? "สรุปปี 2026" : "2026 Recap"}
             </button>
             <button type="button" className="rx-ticket-close" onClick={journey.closePassport} aria-label="Close">
               ✕
@@ -789,35 +799,50 @@ export function PassportModal({ lang }) {
             const stopIdx = STOPS.findIndex((s) => s.id === stop.id);
             const season = SEASONS[stop.season] ?? SEASONS.spring;
             return (
-              <button
-                key={stop.id}
-                type="button"
-                className={`rx-stamp-cell ${isStamped ? "is-stamped" : ""}`}
-                style={{ "--cell-accent": season.badge }}
-                onClick={(e) => {
-                  if (!isStamped) {
-                    journey.stampStop(stop.id, e.clientX, e.clientY);
-                  } else {
-                    journey.goToStop(stopIdx);
-                    journey.closePassport();
+              <div key={stop.id} className="rx-stamp-slot">
+                <button
+                  type="button"
+                  className={`rx-stamp-cell ${isStamped ? "is-stamped" : ""}`}
+                  style={{ "--cell-accent": season.badge }}
+                  onClick={(e) => {
+                    if (!isStamped) {
+                      journey.stampStop(stop.id, e.clientX, e.clientY);
+                    } else {
+                      journey.goToStop(stopIdx);
+                      journey.closePassport();
+                    }
+                  }}
+                  title={
+                    isStamped
+                      ? lang === "th"
+                        ? `เดินทางไปสถานี ${stop.name.th}`
+                        : `Travel to ${stop.name.en}`
+                      : lang === "th"
+                        ? `กดเพื่อประทับตรา ${stop.name.th}`
+                        : `Click to stamp ${stop.name.en}`
                   }
-                }}
-                title={
-                  isStamped
-                    ? lang === "th"
-                      ? `เดินทางไปสถานี ${stop.name.th}`
-                      : `Travel to ${stop.name.en}`
-                    : lang === "th"
-                      ? `กดเพื่อประทับตรา ${stop.name.th}`
-                      : `Click to stamp ${stop.name.en}`
-                }
-              >
-                <span className="rx-stamp-ring">
-                  <StampIcon name={stop.stamp.icon} size={22} />
-                </span>
-                <small>{stop.code}</small>
-                <strong>{stop.short[lang]}</strong>
-              </button>
+                >
+                  <span className="rx-stamp-ring">
+                    <StampIcon name={stop.stamp.icon} size={22} />
+                  </span>
+                  <small>{stop.code}</small>
+                  <strong>{stop.short[lang]}</strong>
+                </button>
+                {isStamped && (
+                  <button
+                    type="button"
+                    className="rx-stamp-remove"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      journey.unStampStop(stop.id);
+                    }}
+                    title={lang === "th" ? `เอาตราประทับ ${stop.name.th} ออก` : `Remove ${stop.name.en} stamp`}
+                    aria-label={lang === "th" ? `เอาตราประทับ ${stop.name.th} ออก` : `Remove ${stop.name.en} stamp`}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
