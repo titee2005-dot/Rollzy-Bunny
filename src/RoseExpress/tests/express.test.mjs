@@ -18,7 +18,8 @@ import {
 } from "../engine/cinema.js";
 import { mixSky } from "../scene/skies.js";
 import { SEASONS, mixSeason } from "../scene/seasons.js";
-import { SCENIC_PALETTES, periodicFbm } from "../scene/painterly.js";
+import { PAINTER_THEMES, mulberry32, periodicFbm } from "../scene/painter.js";
+import { SEASON_3D, SEASON_BG_URLS, SCENERY_FRAG } from "../scene/shaders3d.js";
 
 const publicDir = fileURLToPath(new URL("../../../public/", import.meta.url));
 
@@ -95,11 +96,7 @@ test("progress damper converges smoothly toward target", () => {
 
 test("sky blending, seasonal palettes, and tunnel props", () => {
   assert.match(mixSky("dawn", "night", 0.5).top, /^#[0-9a-f]{6}$/);
-  for (const s of STOPS) {
-    assert.ok(SEASONS[s.season], `invalid season on ${s.id}`);
-    assert.ok(SCENIC_PALETTES[s.season], `missing painterly palette for ${s.season}`);
-  }
-  assert.ok(Math.abs(periodicFbm(0, 1280, 33) - periodicFbm(1280, 1280, 33)) < 1e-6);
+  for (const s of STOPS) assert.ok(SEASONS[s.season], `invalid season on ${s.id}`);
   const mid = mixSeason("summer", "rain", 0.5);
   assert.match(mid.accent, /^#[0-9a-f]{6}$/);
   assert.match(mid.mat, /^#[0-9a-f]{6}$/);
@@ -107,4 +104,17 @@ test("sky blending, seasonal palettes, and tunnel props", () => {
   assert.equal(tunnelAt(0.1), 0);
   assert.equal(tunnelAt(0.5), 1);
   assert.equal(tunnelAt(0.9), 0);
+
+  // Painterly & WebGL painted seasonal backdrops exist on disk + shader is intact
+  for (const s of STOPS) {
+    assert.ok(PAINTER_THEMES[s.season], `missing painter theme for ${s.season}`);
+    assert.ok(SEASON_3D[s.season], `missing 3D shader theme for ${s.season}`);
+    const bgUrl = SEASON_BG_URLS[s.season];
+    assert.ok(bgUrl && existsSync(path.join(publicDir, bgUrl)), `missing seasonal background: ${bgUrl}`);
+  }
+  assert.ok(SCENERY_FRAG.includes("gl_FragColor") && SCENERY_FRAG.includes("uTexA"));
+  assert.ok(Math.abs(periodicFbm(0, 1600, 4, 7) - periodicFbm(1600, 1600, 4, 7)) < 1e-6);
+  const rA = mulberry32(42);
+  const rB = mulberry32(42);
+  assert.equal(rA(), rB());
 });

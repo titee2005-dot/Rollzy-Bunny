@@ -9,44 +9,115 @@ import { PROJECT } from "../data/project.js";
 const W = PROJECT.worldLength;
 
 const TREE_PALETTES = {
-  sakura: { deep: "#cf6c91", mid: "#f9aec9", light: "#ffeaf2", bark: "#523544" },
-  green: { deep: "#2e6152", mid: "#569676", light: "#a8d9a6", bark: "#44322f" },
-  gold: { deep: "#bd7430", mid: "#f0b654", light: "#ffe8a3", bark: "#4e3028" },
-  maple: { deep: "#942d37", mid: "#dc6048", light: "#faa96b", bark: "#42242c" },
+  sakura: {
+    deep: "#9c4d72",
+    mid: "#e58fb4",
+    bright: "#ffc2db",
+    light: "#fff2f7",
+    bark: "#4a2e3d",
+    barkLit: "#734c5e",
+  },
+  green: {
+    deep: "#245247",
+    mid: "#428065",
+    bright: "#7bb57e",
+    light: "#c8ebae",
+    bark: "#422f2c",
+    barkLit: "#694d44",
+  },
+  gold: {
+    deep: "#8f4e27",
+    mid: "#d4893b",
+    bright: "#f7c259",
+    light: "#fff0b5",
+    bark: "#4a2c24",
+    barkLit: "#704639",
+  },
+  maple: {
+    deep: "#6e1f2c",
+    mid: "#bd3e3b",
+    bright: "#ee7b52",
+    light: "#ffc88c",
+    bark: "#3d2028",
+    barkLit: "#633842",
+  },
+  frost: {
+    deep: "#3d4c7a",
+    mid: "#758cc2",
+    bright: "#bdd1f5",
+    light: "#f2f7ff",
+    bark: "#2b2e4a",
+    barkLit: "#535b82",
+  },
 };
+
+/* Layered painterly foliage/blossom puff coordinates for lush Ghibli-style tree canopies */
+const CANOPY_BACK = [
+  [36, 92, 22], [62, 72, 26], [96, 66, 28], [126, 86, 22], [116, 108, 20], [54, 106, 22], [84, 96, 26],
+];
+const CANOPY_MID = [
+  [30, 84, 15], [48, 66, 18], [72, 52, 20], [98, 54, 21], [120, 72, 18], [132, 92, 14],
+  [108, 98, 17], [78, 88, 20], [50, 94, 16], [88, 74, 18], [62, 76, 17],
+];
+const CANOPY_BRIGHT = [
+  [44, 58, 12], [66, 44, 14], [90, 44, 15], [114, 60, 12], [126, 82, 10],
+  [58, 66, 11], [82, 62, 13], [104, 78, 11], [36, 76, 10], [72, 80, 11],
+];
+const CANOPY_SPARKS = [
+  [54, 42, 6.5], [76, 36, 7.5], [98, 40, 6.8], [118, 56, 5.8], [40, 62, 5.5],
+  [84, 56, 5.2], [64, 54, 4.8], [108, 70, 4.6], [28, 78, 4.2], [134, 86, 4.2],
+  [92, 84, 4.2], [46, 86, 4.0],
+];
 
 const ART = {
   tree: ({ variant = "green", seed }) => {
     const p = TREE_PALETTES[variant] ?? TREE_PALETTES.green;
-    const s = 0.84 + (seed % 5) * 0.1;
+    const s = 0.86 + (seed % 5) * 0.11;
     const flip = seed % 2 === 0 ? 1 : -1;
+    const swayDelay = `${-((seed % 7) * 0.7).toFixed(1)}s`;
     return (
       <svg
-        viewBox="0 0 150 180"
-        style={{ width: 138 * s, transform: `translateY(10px) scaleX(${flip})` }}
+        viewBox="0 0 168 196"
+        style={{ width: 158 * s, transform: `translateY(12px) scaleX(${flip})` }}
         aria-hidden="true"
       >
+        {/* Sculpted gnarled trunk with spreading limbs & sunlit left bark edge */}
         <path
-          d="M71 180 C72 146 70 124 67 104 C62 94 52 84 44 78 M79 180 C77 146 78 122 83 102 C89 90 98 82 108 76 M75 112 V80"
-          stroke={p.bark}
-          strokeWidth="6.5"
+          d="M74 196 C78 168 79 144 76 122 C70 106 54 96 42 86 L46 81 C58 90 72 98 80 112 C82 96 81 82 78 68 L84 68 C87 82 88 96 88 110 C98 96 112 88 124 80 L127 86 C114 96 100 106 92 124 C90 148 92 170 98 196 Z"
+          fill={p.bark}
+        />
+        <path
+          d="M78 196 C80 168 81 144 78 122 C73 108 60 98 48 88"
+          stroke={p.barkLit}
+          strokeWidth="2.4"
           strokeLinecap="round"
           fill="none"
+          opacity="0.72"
         />
-        <path d="M68 180 L72 114 L78 114 L83 180 Z" fill={p.bark} />
         <path
-          d="M28 96 C18 76 32 54 54 52 C62 30 94 28 106 48 C128 50 138 74 124 94 C112 108 88 110 74 104 C56 112 36 108 28 96 Z"
-          fill={p.deep}
+          d="M84 114 C94 102 106 94 118 86"
+          stroke={p.barkLit}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.55"
         />
-        <circle cx="50" cy="72" r="24" fill={p.mid} />
-        <circle cx="78" cy="54" r="27" fill={p.mid} />
-        <circle cx="104" cy="74" r="22" fill={p.mid} />
-        <circle cx="74" cy="82" r="24" fill={p.mid} />
-        <ellipse cx="66" cy="40" rx="18" ry="11" fill={p.light} opacity="0.78" />
-        <ellipse cx="94" cy="54" rx="15" ry="9" fill={p.light} opacity="0.68" />
-        <ellipse cx="44" cy="58" rx="13" ry="8" fill={p.light} opacity="0.62" />
-        <circle cx="80" cy="64" r="5" fill={p.light} opacity="0.54" />
-        <circle cx="56" cy="74" r="4" fill={p.light} opacity="0.48" />
+
+        {/* Multi-tone gouache canopy with gentle wind sway */}
+        <g className="rx-tree-canopy" style={{ animationDelay: swayDelay }}>
+          {CANOPY_BACK.map(([cx, cy, r], idx) => (
+            <circle key={`b${idx}`} cx={cx} cy={cy} r={r} fill={p.deep} opacity="0.92" />
+          ))}
+          {CANOPY_MID.map(([cx, cy, r], idx) => (
+            <circle key={`m${idx}`} cx={cx} cy={cy} r={r} fill={p.mid} opacity="0.94" />
+          ))}
+          {CANOPY_BRIGHT.map(([cx, cy, r], idx) => (
+            <circle key={`l${idx}`} cx={cx} cy={cy} r={r} fill={p.bright} opacity="0.88" />
+          ))}
+          {CANOPY_SPARKS.map(([cx, cy, r], idx) => (
+            <circle key={`s${idx}`} cx={cx} cy={cy} r={r} fill={p.light} opacity="0.84" />
+          ))}
+        </g>
       </svg>
     );
   },
@@ -99,6 +170,124 @@ const ART = {
   ),
 };
 
+/** Heritage stone-masonry railway tunnel portal (cut-stone voussoir arch, keystone plaque, moss, signal & warm interior sconce). */
+function TunnelPortal({ side }) {
+  const isOut = side === "out";
+  return (
+    <div className={`rx-tunnel-portal rx-tunnel-portal--${side}`} aria-hidden="true">
+      <svg
+        viewBox="0 0 132 216"
+        style={isOut ? { transform: "scaleX(-1)" } : undefined}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`tp-stone-${side}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#8a7c87" />
+            <stop offset="48%" stopColor="#635663" />
+            <stop offset="100%" stopColor="#3c323f" />
+          </linearGradient>
+          <linearGradient id={`tp-trim-${side}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#aba0a8" />
+            <stop offset="100%" stopColor="#584b59" />
+          </linearGradient>
+          <radialGradient id={`tp-bore-${side}`} cx="58%" cy="62%" r="62%">
+            <stop offset="0%" stopColor="#261a24" />
+            <stop offset="55%" stopColor="#120c14" />
+            <stop offset="100%" stopColor="#07040a" />
+          </radialGradient>
+          <radialGradient id={`tp-sconce-${side}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ffe59e" stopOpacity="0.95" />
+            <stop offset="45%" stopColor="#f5a856" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="#f5a856" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {/* Heavy battered stone retaining headwall & side buttress */}
+        <path
+          d="M14 216 L18 32 L114 32 L118 216 Z"
+          fill={`url(#tp-stone-${side})`}
+        />
+        {/* Cut-stone ashlar masonry courses & subtle mortar joints */}
+        <g stroke="#2a202c" strokeWidth="1.2" opacity="0.52" fill="none">
+          <path d="M17 58 H115 M17 82 H115 M16 106 H116 M16 130 H116 M15 154 H117 M15 178 H117 M14 202 H118" />
+          <path d="M40 32 V58 M72 32 V58 M96 32 V58 M28 58 V82 M104 58 V82 M36 82 V106 M96 82 V106 M26 106 V130 M106 106 V130 M32 130 V154 M100 130 V154 M24 154 V178 M108 154 V178 M32 178 V202 M100 178 V202" />
+        </g>
+        {/* Subtle sunlit top-left stone facets */}
+        <g fill="#d8ccd6" opacity="0.16">
+          <rect x="20" y="36" width="18" height="19" rx="1" />
+          <rect x="44" y="36" width="25" height="19" rx="1" />
+          <rect x="19" y="61" width="14" height="18" rx="1" />
+          <rect x="18" y="109" width="12" height="18" rx="1" />
+          <rect x="17" y="157" width="11" height="18" rx="1" />
+        </g>
+
+        {/* Projecting stone coping cornice & capstone molding */}
+        <rect x="10" y="22" width="112" height="11" rx="2.5" fill={`url(#tp-trim-${side})`} stroke="#2a202c" strokeWidth="1.2" />
+        <rect x="14" y="33" width="104" height="4" fill="#2b202e" opacity="0.55" />
+        <line x1="12" y1="24" x2="120" y2="24" stroke="#efe6ec" strokeWidth="1.2" opacity="0.45" />
+
+        {/* Deep horseshoe tunnel bore */}
+        <path
+          d="M32 216 V114 C32 78 52 60 66 60 C80 60 100 78 100 114 V216 Z"
+          fill={`url(#tp-bore-${side})`}
+        />
+        {/* Recessed inner brick lining rim giving true 3D tunnel depth */}
+        <path
+          d="M37 216 V116 C37 85 54 68 66 68 C78 68 95 85 95 116 V216"
+          fill="none"
+          stroke="#4d3d4a"
+          strokeWidth="4.5"
+          opacity="0.55"
+        />
+
+        {/* Sculpted radial voussoir stone arch ring */}
+        <path
+          d="M27 216 V113 C27 72 48 53 66 53 C84 53 105 72 105 113 V216"
+          fill="none"
+          stroke={`url(#tp-trim-${side})`}
+          strokeWidth="10"
+        />
+        <path
+          d="M27 216 V113 C27 72 48 53 66 53 C84 53 105 72 105 113 V216"
+          fill="none"
+          stroke="#261d29"
+          strokeWidth="1.4"
+          strokeDasharray="11 11"
+          opacity="0.65"
+        />
+
+        {/* Carved trapezoidal keystone + heritage brass plaque "RS-26" */}
+        <polygon points="58,45 74,45 71,62 61,62" fill="#b4a7b0" stroke="#2c222e" strokeWidth="1.2" />
+        <rect x="46" y="36" width="40" height="10" rx="2" fill="#3a2a38" stroke="#e4b96c" strokeWidth="1" />
+        <line x1="53" y1="41" x2="79" y2="41" stroke="#f5d598" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.85" />
+
+        {/* Warm interior tunnel sconce light casting amber glow on the inner stone arch */}
+        <circle cx="84" cy="112" r="24" fill={`url(#tp-sconce-${side})`} />
+        <circle cx="84" cy="112" r="3.2" fill="#fff6d4" />
+
+        {/* Organic moss & creeping fern clusters draped along the weathered cornice */}
+        <g fill="#3f6b58" opacity="0.9">
+          <path d="M12 24 C18 14 30 13 38 22 C44 15 54 16 58 23 C46 27 24 27 12 24 Z" />
+          <path d="M76 23 C84 14 96 14 104 21 C111 16 119 18 122 25 C109 28 88 27 76 23 Z" />
+        </g>
+        <g fill="#6fa37b" opacity="0.72">
+          <ellipse cx="26" cy="20" rx="9" ry="4" />
+          <ellipse cx="48" cy="21" rx="7" ry="3.2" />
+          <ellipse cx="95" cy="19" rx="10" ry="4" />
+          <circle cx="20" cy="28" r="2.8" />
+          <circle cx="109" cy="27" r="2.6" />
+        </g>
+
+        {/* Vintage railway portal signal light mounted on the outer left buttress */}
+        <rect x="5" y="102" width="11" height="24" rx="4" fill="#29212e" stroke="#857885" strokeWidth="1" />
+        <circle cx="10.5" cy="109" r="3" fill="#63e6be" />
+        <circle cx="10.5" cy="109" r="7" fill="#63e6be" opacity="0.28" />
+        <circle cx="10.5" cy="119" r="2.6" fill="#4f2c38" />
+      </svg>
+    </div>
+  );
+}
+
 const SPAN_ART = {
   bridge: ({ len }) => (
     <div className="rx-bridge" style={{ width: len }}>
@@ -109,9 +298,13 @@ const SPAN_ART = {
   ),
   tunnel: ({ len }) => (
     <div className="rx-tunnel" style={{ width: len }}>
-      <div className="rx-mountain" />
-      <div className="rx-tunnel-arch rx-tunnel-arch--in" />
-      <div className="rx-tunnel-arch rx-tunnel-arch--out" />
+      <div className="rx-tunnel-hill">
+        <div className="rx-tunnel-strata" aria-hidden="true" />
+        <div className="rx-tunnel-foliage" aria-hidden="true" />
+      </div>
+      <div className="rx-tunnel-sconces" aria-hidden="true" />
+      <TunnelPortal side="in" />
+      <TunnelPortal side="out" />
     </div>
   ),
   roseField: ({ len }) => <div className="rx-rosefield" style={{ width: len }} />,
@@ -128,8 +321,7 @@ function Props() {
           </div>
         );
       })}
-      {POINTS.map((p, i) => {
-        if (p.type === "tree") return null; // Replaced by richer gouache trees in ScenicCanvas
+      {POINTS.filter((p) => p.type !== "tree" && p.type !== "windmill").map((p, i) => {
         const C = ART[p.type];
         return (
           <div

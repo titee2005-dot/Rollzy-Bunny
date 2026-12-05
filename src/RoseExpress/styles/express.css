@@ -95,33 +95,23 @@
   inset: 0;
 }
 
-.rx-scenic-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Feather-light top contrast veil: lets the painterly waterfall canyon, trees & moon shine vividly
-   while keeping the whisper-quiet top header crisp and readable */
+/* Airy pastel sky veil: lets bright pastel anime skies & clouds glow vividly
+   while softly grounding the top navigation bar */
 .rx-sky-veil {
   position: absolute;
-  inset: 0 0 58% 0;
+  inset: 0 0 42% 0;
   z-index: 3;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--mat) 44%, transparent) 0%,
-    color-mix(in srgb, var(--grade-b) 14%, transparent) 44%,
+    color-mix(in srgb, var(--mat) 58%, transparent) 0%,
+    color-mix(in srgb, var(--grade-b) 26%, transparent) 38%,
     transparent 100%
   );
   transition: opacity 0.6s var(--ease-out);
 }
 .rx-world.is-scenic .rx-sky-veil {
-  opacity: 0.14;
+  opacity: 0.24;
 }
 
 .rx-spotlight {
@@ -163,8 +153,17 @@
 }
 
 /* ============================================================
-   SKY, DRIFTING CLOUDS, BIRDS, FIREFLIES, TRACK & TRAIN
+   PAINTERLY SCENERY CANVAS, TRACK, TREES & TRAIN
    ============================================================ */
+.rx-scenery-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
 .rx-sky {
   position: absolute;
   inset: 0;
@@ -327,6 +326,7 @@
 }
 .rx-layer--poles {
   bottom: calc(var(--track-h) - 2%);
+  opacity: 0.24 !important;
 }
 .rx-layer--bushes {
   bottom: 0;
@@ -336,6 +336,8 @@
   pointer-events: none;
 }
 
+/* Cinema-grade multi-layer railway trackbed: crushed-stone ballast, beveled timber sleepers
+   with steel tie-plates, gleaming twin-profile steel rail & concrete retaining embankment */
 .rx-track {
   position: absolute;
   left: 0;
@@ -344,19 +346,71 @@
   height: var(--track-h);
   overflow: hidden;
   background:
-    linear-gradient(180deg, oklch(96% 0.02 75 / 0.85) 0 1.5px, oklch(76% 0.03 68) 1.5px 4px, oklch(44% 0.04 340) 4px 7px, transparent 7px) 0 8px / 100% 100% no-repeat,
-    radial-gradient(circle 1px at 8px 26px, oklch(85% 0.02 70 / 0.14), transparent 1.5px) 0 0 / 22px 14px repeat,
-    linear-gradient(180deg, color-mix(in srgb, var(--near) 42%, var(--mat)) 0%, var(--mat) 54%, var(--mat) 100%);
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--near) 38%, oklch(24% 0.03 335)) 0px,
+      color-mix(in srgb, var(--near) 28%, oklch(18% 0.025 338)) 26px,
+      color-mix(in srgb, var(--mat) 94%, oklch(12% 0.02 340)) 54px,
+      var(--mat) 100%
+    );
+  box-shadow: inset 0 1px 0 oklch(96% 0.015 72 / 0.14);
 }
+/* GPU-translated crushed-stone gravel ballast bed (seamless SVG stone mosaic) */
+.rx-ballast {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: calc(100% + 160px);
+  height: 36px;
+  pointer-events: none;
+  will-change: transform;
+  background:
+    linear-gradient(180deg, transparent 0%, oklch(10% 0.02 340 / 0.58) 88%, oklch(8% 0.02 340 / 0.92) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='36' viewBox='0 0 160 36'%3E%3Cg fill='%23c8bcc4' opacity='0.26'%3E%3Cpolygon points='4,14 11,11 16,15 10,18'/%3E%3Cpolygon points='24,9 32,7 36,12 28,14'/%3E%3Cpolygon points='46,16 55,13 60,18 50,20'/%3E%3Cpolygon points='72,10 80,8 85,13 77,15'/%3E%3Cpolygon points='96,15 104,12 110,17 101,19'/%3E%3Cpolygon points='122,9 130,7 136,12 127,14'/%3E%3Cpolygon points='144,15 153,12 158,17 148,19'/%3E%3Cpolygon points='14,24 23,21 28,26 18,28'/%3E%3Cpolygon points='62,25 71,22 76,27 66,29'/%3E%3Cpolygon points='112,24 121,21 126,26 116,28'/%3E%3C/g%3E%3Cg fill='%23564857' opacity='0.52'%3E%3Cpolygon points='16,12 23,10 26,15 19,17'/%3E%3Cpolygon points='38,18 46,16 49,21 41,23'/%3E%3Cpolygon points='84,18 92,15 96,21 88,23'/%3E%3Cpolygon points='136,18 144,15 148,21 140,23'/%3E%3Cpolygon points='32,26 42,23 47,29 36,30'/%3E%3Cpolygon points='88,26 98,24 103,29 92,31'/%3E%3Cpolygon points='138,26 149,23 154,29 143,31'/%3E%3C/g%3E%3Cg fill='%23f5e8dc' opacity='0.18'%3E%3Crect x='9' y='12' width='4' height='1.6' rx='0.8'/%3E%3Crect x='51' y='14' width='5' height='1.6' rx='0.8'/%3E%3Crect x='101' y='13' width='4' height='1.6' rx='0.8'/%3E%3Crect x='149' y='13' width='4' height='1.6' rx='0.8'/%3E%3Crect x='20' y='22' width='4' height='1.5' rx='0.7'/%3E%3Crect x='68' y='23' width='4' height='1.5' rx='0.7'/%3E%3Crect x='118' y='22' width='4' height='1.5' rx='0.7'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 36px repeat-x;
+}
+/* GPU-translated beveled timber crossties with metallic rail-tie fishplates & bolts */
 .rx-sleepers {
   position: absolute;
-  top: 13px;
+  top: 10px;
   left: 0;
-  width: calc(100% + 54px);
-  height: 10px;
-  background: repeating-linear-gradient(90deg, oklch(34% 0.04 30) 0 14px, transparent 14px 54px);
-  will-change: transform;
+  width: calc(100% + 56px);
+  height: 18px;
   pointer-events: none;
+  will-change: transform;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='18' viewBox='0 0 56 18'%3E%3Crect x='9' y='5' width='18' height='10' rx='1.8' fill='%23120b14' opacity='0.62'/%3E%3Crect x='7' y='3' width='18' height='9.5' rx='1.5' fill='%23563a35'/%3E%3Crect x='7' y='3' width='18' height='2.6' rx='1' fill='%238a6558'/%3E%3Crect x='7' y='9.8' width='18' height='2.7' rx='1' fill='%23332022'/%3E%3Crect x='10' y='1' width='12' height='3.5' rx='0.8' fill='%23706773'/%3E%3Ccircle cx='12.2' cy='2.7' r='0.9' fill='%23dfd2c6'/%3E%3Ccircle cx='19.8' cy='2.7' r='0.9' fill='%23dfd2c6'/%3E%3C/svg%3E") 0 0 / 56px 18px repeat-x;
+}
+/* Gleaming multi-profile steel rail catching sky & locomotive headlight reflections */
+.rx-rail-steel {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: 9px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    oklch(98% 0.018 80 / 0.95) 0px,
+    oklch(88% 0.025 74) 1.5px,
+    oklch(62% 0.025 320) 3.5px,
+    oklch(38% 0.03 335) 5.5px,
+    oklch(52% 0.035 45) 7px,
+    oklch(12% 0.02 340 / 0.85) 8.5px
+  );
+  box-shadow: 0 2px 5px oklch(4% 0.02 340 / 0.65);
+}
+/* Subtle sloped ballast shoulder curb separating trackbed from lower shadow */
+.rx-track-curb {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    oklch(82% 0.02 72 / 0.14) 0%,
+    oklch(8% 0.02 340 / 0.65) 100%
+  );
 }
 
 .rx-props {
@@ -378,11 +432,15 @@
 }
 .rx-prop--tree svg {
   display: block;
-  transform: translateY(8px);
-  filter: brightness(calc(1 - var(--night) * 0.44));
+  opacity: 0.78;
+  transform: translateY(18px) scale(0.76);
+  transform-origin: bottom center;
+  filter: saturate(0.84) brightness(calc(0.96 - var(--night) * 0.42)) drop-shadow(0 6px 12px oklch(8% 0.03 340 / 0.24));
 }
-.rx-season--winter .rx-prop--tree svg {
-  filter: saturate(0.45) brightness(calc(1.08 - var(--night) * 0.36)) hue-rotate(15deg);
+.rx-tree-canopy {
+  transform-box: fill-box;
+  transform-origin: 50% 88%;
+  animation: rx-tree-sway 5.2s ease-in-out infinite alternate;
 }
 .rx-prop--windmill {
   bottom: calc(var(--track-h) + 2%);
@@ -491,35 +549,99 @@
   background-size: 104px 46px;
   background-repeat: repeat-x;
 }
+/* Heritage Stone-Masonry Mountain Tunnel (Khun Tan / Japanese countryside style) */
 .rx-prop--tunnel {
   bottom: var(--track-h);
+  z-index: 5;
 }
 .rx-tunnel {
   position: relative;
-  height: 34vh;
+  height: clamp(230px, 34vh, 330px);
 }
-.rx-mountain {
+.rx-tunnel-hill {
   position: absolute;
-  inset: 0 -40px 0 -40px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--near) 60%, var(--plum)) 0%, var(--mat) 100%);
-  border-radius: 48% 52% 0 0 / 65% 70% 0 0;
+  inset: 0 -32px 0 -32px;
+  overflow: hidden;
+  /* Organic asymmetric forested mountain ridge silhouette instead of a flat geometric oval */
+  clip-path: polygon(
+    0% 100%,
+    1.5% 58%,
+    6% 36%,
+    14% 22%,
+    25% 12%,
+    38% 6%,
+    52% 4%,
+    67% 8%,
+    80% 16%,
+    90% 29%,
+    97% 50%,
+    100% 100%
+  );
+  background:
+    radial-gradient(ellipse 64% 46% at 32% 18%, color-mix(in srgb, var(--grade-a) 22%, transparent) 0%, transparent 66%),
+    radial-gradient(ellipse 46% 52% at 74% 38%, oklch(10% 0.02 250 / 0.42) 0%, transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--near) 56%, oklch(34% 0.06 178)) 0%,
+      color-mix(in srgb, var(--panel) 84%, oklch(20% 0.035 245)) 48%,
+      color-mix(in srgb, var(--mat) 96%, oklch(11% 0.02 340)) 100%
+    );
 }
-.rx-tunnel-arch {
+/* Soft painterly rock shelves & misty slope depth (zero geometric diagonal stripes) */
+.rx-tunnel-strata {
   position: absolute;
-  bottom: 0;
-  width: 68px;
-  height: 178px;
-  border-radius: 36px 36px 0 0;
-  background: radial-gradient(ellipse at 50% 60%, oklch(18% 0.03 50 / 0.9) 0%, oklch(8% 0.02 340) 72%);
-  border: 7px solid oklch(46% 0.04 42);
-  border-bottom: 0;
-  box-shadow: inset 0 6px 18px oklch(4% 0.02 340 / 0.85), 0 0 18px oklch(6% 0.02 340 / 0.6);
+  inset: 0;
+  opacity: 0.52;
+  background:
+    radial-gradient(ellipse 32% 24% at 24% 46%, oklch(78% 0.03 185 / 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 38% 26% at 54% 34%, oklch(72% 0.04 175 / 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 34% 28% at 78% 52%, oklch(8% 0.02 340 / 0.36) 0%, transparent 74%),
+    radial-gradient(ellipse 44% 22% at 42% 72%, oklch(8% 0.02 340 / 0.48) 0%, transparent 76%);
 }
-.rx-tunnel-arch--in {
-  left: -18px;
+/* Feathered woodland & moss canopy silhouettes softening the upper ridge */
+.rx-tunnel-foliage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 76px;
+  opacity: 0.78;
+  background:
+    radial-gradient(ellipse 42px 26px at 14% 42%, color-mix(in srgb, var(--near) 48%, oklch(36% 0.07 158)) 48%, transparent 74%),
+    radial-gradient(ellipse 56px 30px at 31% 28%, color-mix(in srgb, var(--near) 44%, oklch(40% 0.08 155)) 48%, transparent 74%),
+    radial-gradient(ellipse 52px 28px at 50% 22%, color-mix(in srgb, var(--near) 46%, oklch(35% 0.07 162)) 48%, transparent 74%),
+    radial-gradient(ellipse 54px 30px at 69% 30%, color-mix(in srgb, var(--near) 44%, oklch(38% 0.08 156)) 48%, transparent 74%),
+    radial-gradient(ellipse 44px 26px at 86% 44%, color-mix(in srgb, var(--near) 50%, oklch(32% 0.06 165)) 48%, transparent 74%);
 }
-.rx-tunnel-arch--out {
-  right: -18px;
+/* Warm amber interior tunnel sconces glowing along the mountain span */
+.rx-tunnel-sconces {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  bottom: 92px;
+  height: 44px;
+  opacity: 0.34;
+  background:
+    radial-gradient(circle 18px at 50% 50%, oklch(88% 0.14 78 / 0.65) 0%, transparent 72%) 0 0 / 160px 44px repeat-x;
+}
+.rx-tunnel-portal {
+  position: absolute;
+  bottom: -2px;
+  width: 118px;
+  height: 194px;
+  z-index: 3;
+  filter: drop-shadow(0 8px 18px oklch(4% 0.02 340 / 0.68));
+}
+.rx-tunnel-portal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.rx-tunnel-portal--in {
+  left: -42px;
+}
+.rx-tunnel-portal--out {
+  right: -42px;
 }
 .rx-tunnel-dark {
   position: absolute;
@@ -1808,22 +1930,8 @@
   padding: 24px clamp(20px, 3.4vw, 44px);
 }
 .rx-scenic-copy {
-  position: relative;
   max-width: 560px;
   animation: rx-copy-in 0.45s var(--ease-out);
-}
-.rx-scenic-copy::before {
-  content: "";
-  position: absolute;
-  inset: -44px -68px -44px -52px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    closest-side at 42% 50%,
-    color-mix(in srgb, var(--mat) 56%, transparent) 0%,
-    color-mix(in srgb, var(--mat) 24%, transparent) 54%,
-    transparent 100%
-  );
 }
 .rx-scenic-copy h1 {
   margin: 6px 0 4px;
@@ -2322,6 +2430,10 @@
 }
 @keyframes rx-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
 @keyframes rx-lantern-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes rx-tree-sway {
+  from { transform: rotate(-1.6deg) translateX(-1px); }
+  to { transform: rotate(1.6deg) translateX(1.5px); }
+}
 @keyframes rx-fall { to { transform: translate(-28vw, 118vh) rotate(520deg); } }
 @keyframes rx-twinkle { from { opacity: 0.2; } to { opacity: 1; } }
 @keyframes rx-copy-in { from { opacity: 0; transform: translateY(10px); } }
@@ -2382,6 +2494,15 @@
     width: 530px;
     bottom: calc(var(--track-h) - 9px);
   }
+  .rx-tunnel {
+    height: clamp(168px, 26dvh, 230px);
+  }
+  .rx-tunnel-portal {
+    width: 86px;
+    height: 144px;
+  }
+  .rx-tunnel-portal--in { left: -28px; }
+  .rx-tunnel-portal--out { right: -28px; }
   .rx-platform {
     width: 340px;
     transform: translate3d(calc((var(--x) - var(--d)) * 1px + 50vw - 170px), 0, 0);
@@ -2611,6 +2732,7 @@
   .rx-wheel,
   .rx-blades,
   .rx-lantern svg,
+  .rx-tree-canopy,
   .rx-heart,
   .rx-drive-hint,
   .rx-arch-halo,

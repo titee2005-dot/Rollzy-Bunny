@@ -6,20 +6,21 @@ import { PROJECT } from "../data/project.js";
 import { tunnelAt } from "../data/props.js";
 import { mixSky } from "./skies.js";
 import { mixSeason } from "./seasons.js";
-import { LAYERS } from "./layers.js";
 import { frame } from "./frame.js";
-import ScenicCanvas from "./ScenicCanvas.jsx";
+import Scenery3D from "./Scenery3D.jsx";
 import Train from "./Train.jsx";
 import Weather from "./Weather.jsx";
 import Props from "./Props.jsx";
 import FxCanvas from "../fx/FxCanvas.jsx";
 
+/* Keep the painted Makoto Shinkai / Ghibli landscape completely pure and uncluttered. */
+const OVERLAY_LAYERS = [];
+
 /**
- * GPU-Composited 60fps Seasonal Painterly Railway World.
- * - `ScenicCanvas` paints the living gouache valley (waterfalls, mirror river, hero trees,
- *   sunbeams, glowing full moon, twinkling stars, fireflies, butterflies) at locked 60fps.
- * - Foreground catenary poles, grass silhouettes, and railway sleepers move purely via `translate3d`.
- * - Seasonal & sky CSS variables are quantized to avoid 60fps root style thrashing.
+ * GPU-Composited 60fps Seasonal Railway World.
+ * - `SceneryCanvas` renders painterly multi-tone gouache sky, mountains, forests, valley river, town & meadow.
+ * - Foreground poles, bushes & railway sleepers move via GPU `translate3d()` with zero mask/bg repaints.
+ * - Seasonal & sky CSS variables are quantized and skipped within identical seasons (zero root style thrashing).
  */
 const tileWidthOf = (tile) => parseFloat(tile) || 1200;
 
@@ -43,15 +44,10 @@ const Layer = ({ l, register }) => {
   );
 };
 
-const BIRDS = [
-  { id: "b1", top: "22%", delay: -4, dur: 26, scale: 1 },
-  { id: "b2", top: "25%", delay: -5.4, dur: 26, scale: 0.82 },
-  { id: "b3", top: "20%", delay: -6.2, dur: 26, scale: 0.72 },
-];
-
 export default function World({ lang }) {
   const ref = useRef(null);
   const sleepersRef = useRef(null);
+  const ballastRef = useRef(null);
   const layerRefs = useRef(new Map());
   const activeFlatIdx = useJourney((s) => s.activeFlatIdx);
   const activeStopIdx = useJourney((s) => s.activeStopIdx);
@@ -73,13 +69,12 @@ export default function World({ lang }) {
       if (!el) return;
       const shell = el.closest(".rx-shell") ?? el;
 
-      // 1. GPU-only translate3d foreground parallax layers & sleepers
+      // 1. GPU-only translate3d foreground poles/bushes & railway sleepers
       const d = s.distance;
-      frame.distance = d;
       if (Math.abs(d - lastD) >= 0.15) {
         lastD = d;
         el.style.setProperty("--d", d.toFixed(1));
-        for (const l of LAYERS) {
+        for (const l of OVERLAY_LAYERS) {
           const node = layerRefs.current.get(l.id);
           if (!node) continue;
           const tw = tileWidthOf(l.tile);
@@ -87,8 +82,12 @@ export default function World({ lang }) {
           node.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
         }
         if (sleepersRef.current) {
-          const sx = -(((d % 54) + 54) % 54);
+          const sx = -(((d % 56) + 56) % 56);
           sleepersRef.current.style.transform = `translate3d(${sx.toFixed(1)}px, 0, 0)`;
+        }
+        if (ballastRef.current) {
+          const bx = -(((d % 160) + 160) % 160);
+          ballastRef.current.style.transform = `translate3d(${bx.toFixed(1)}px, 0, 0)`;
         }
       }
 
@@ -110,18 +109,13 @@ export default function World({ lang }) {
         el.style.setProperty("--night", Math.max(frame.night, tun).toFixed(2));
       }
 
-      // 3. Smooth sky & season sync for ScenicCanvas + quantized CSS variables for DOM chrome
-      frame.seasonFrom = sample.from.season;
-      frame.seasonTo = sample.to.season;
-      frame.seasonT = sample.from.season === sample.to.season ? 0 : sample.localT;
-
+      // 3. Quantized Sky blending (zero writes while inside the same sky!)
       const sameSky = sample.from.sky === sample.to.sky;
-      const skyStep = sameSky ? 0 : Math.round(sample.localT * 24) / 24;
+      const skyStep = sameSky ? 0 : Math.round(sample.localT * 20) / 20;
       const skyKey = `${sample.from.sky}:${sample.to.sky}:${skyStep}`;
       if (skyKey !== lastSkyKey) {
         lastSkyKey = skyKey;
         const sky = mixSky(sample.from.sky, sample.to.sky, skyStep);
-        frame.sky = sky;
         frame.night = Math.max(0, Math.min(1, (0.3 - sky.sun) / 0.9));
         const st = el.style;
         st.setProperty("--night", Math.max(frame.night, tun).toFixed(2));
@@ -129,6 +123,7 @@ export default function World({ lang }) {
         st.setProperty("--sun", sky.sun.toFixed(2));
       }
 
+      // 4. Quantized Root Season Palette (avoids 60fps root style recalc across entire document!)
       const sameSeason = sample.from.season === sample.to.season;
       const seasonStep = sameSeason ? 0 : Math.round(sample.localT * 16) / 16;
       const seasonKey = `${sample.from.season}:${sample.to.season}:${seasonStep}`;
@@ -160,35 +155,19 @@ export default function World({ lang }) {
       className={`rx-world rx-season--${activeStop.season} ${scenicMode ? "is-scenic" : "is-rising"}`}
       ref={ref}
     >
-      {/* Always-live painterly valley + Thai Express railway world */}
+      {/* Always-live animated Thai Express railway world */}
       <div className="rx-stage">
-        <ScenicCanvas />
-
-        {/* Soaring daytime/sunset bird silhouettes */}
-        <div className="rx-birds" aria-hidden="true">
-          {BIRDS.map((b) => (
-            <svg
-              key={b.id}
-              className="rx-bird"
-              viewBox="0 0 28 12"
-              style={{
-                top: b.top,
-                animationDuration: `${b.dur}s`,
-                animationDelay: `${b.delay}s`,
-                "--bs": b.scale,
-              }}
-            >
-              <path d="M1 9 Q7 1 14 7 Q21 1 27 9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-          ))}
-        </div>
-
+        <Scenery3D scenicMode={scenicMode} />
         <Weather kind={weather} />
-        {LAYERS.filter((l) => !l.front).map((l) => (
+        {OVERLAY_LAYERS.filter((l) => !l.front).map((l) => (
           <Layer key={l.id} l={l} register={registerLayer(l.id)} />
         ))}
+        <div className="rx-horizon-mist" aria-hidden="true" />
         <div className="rx-track">
+          <div ref={ballastRef} className="rx-ballast" aria-hidden="true" />
           <div ref={sleepersRef} className="rx-sleepers" aria-hidden="true" />
+          <div className="rx-rail-steel" aria-hidden="true" />
+          <div className="rx-track-curb" aria-hidden="true" />
         </div>
         <Props />
         <div className="rx-platforms">
@@ -213,14 +192,13 @@ export default function World({ lang }) {
           ))}
         </div>
         <Train />
-        {LAYERS.filter((l) => l.front).map((l) => (
+        {OVERLAY_LAYERS.filter((l) => l.front).map((l) => (
           <Layer key={l.id} l={l} register={registerLayer(l.id)} />
         ))}
-
         <div className="rx-tunnel-dark" />
       </div>
 
-      {/* Whisper-subtle top-edge contrast veil + cursor spotlight + live seasonal FX canvas */}
+      {/* Subtle atmospheric zenith readability veil + cursor spotlight + live seasonal FX canvas */}
       <div className="rx-sky-veil" aria-hidden="true" />
       <div className="rx-spotlight" aria-hidden="true" />
       <FxCanvas />
