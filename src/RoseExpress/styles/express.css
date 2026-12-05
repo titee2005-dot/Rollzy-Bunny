@@ -498,56 +498,71 @@
   background: radial-gradient(circle, color-mix(in srgb, var(--rose) 55%, var(--brass)) 0%, transparent 70%);
   opacity: calc(0.35 + var(--night) * 0.65);
 }
+/* Heritage Riveted Steel Truss & Stone-Pier Railway Viaduct (River Kwai / Japanese scenic bridge) */
 .rx-prop--bridge {
   bottom: 0;
   height: var(--track-h);
+  z-index: 2;
 }
 .rx-bridge {
   position: relative;
   height: 100%;
 }
-/* Kanchanaburi-style overhead Warren steel truss girders rising above the bridge */
+/* Precision seamless Warren-Pratt riveted steel truss SVG — every joint & gusset plate aligns cleanly */
 .rx-bridge-truss {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 100%;
-  height: 76px;
+  bottom: calc(100% - 4px);
+  height: 88px;
   pointer-events: none;
-  border-top: 5px solid color-mix(in srgb, var(--plum-mid) 88%, var(--near));
-  border-bottom: 4px solid var(--rose-deep);
-  background:
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--plum-mid) 85%, var(--near)) 0 6px, transparent 6px 110px),
-    repeating-linear-gradient(60deg, transparent 0 48px, color-mix(in srgb, var(--plum-mid) 72%, var(--near)) 48px 53px, transparent 53px 110px),
-    repeating-linear-gradient(-60deg, transparent 0 48px, color-mix(in srgb, var(--plum-mid) 72%, var(--near)) 48px 53px, transparent 53px 110px);
+  filter: drop-shadow(0 6px 12px oklch(5% 0.02 340 / 0.42));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='88' viewBox='0 0 160 88'%3E%3Cdefs%3E%3ClinearGradient id='st' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%236c6273'/%3E%3Cstop offset='50%25' stop-color='%23473e4f'/%3E%3Cstop offset='100%25' stop-color='%232e2636'/%3E%3C/linearGradient%3E%3C/defs%3E%3C!-- Diagonal Warren web girders --%3E%3Cpath d='M0 84 L80 12 L160 84' fill='none' stroke='%233d3446' stroke-width='6.5' stroke-linejoin='round'/%3E%3Cpath d='M0 84 L80 12 L160 84' fill='none' stroke='%237e7387' stroke-width='1.4' opacity='0.55'/%3E%3C!-- Secondary X-bracing & vertical H-posts --%3E%3Crect x='-3' y='10' width='6' height='76' fill='url(%23st)'/%3E%3Crect x='157' y='10' width='6' height='76' fill='url(%23st)'/%3E%3Crect x='77.5' y='12' width='5' height='74' fill='url(%23st)'/%3E%3Cline x1='80' y1='14' x2='80' y2='84' stroke='%239b8fa3' stroke-width='1' opacity='0.35'/%3E%3C!-- Subtle lower pedestrian safety handrail --%3E%3Cline x1='0' y1='64' x2='160' y2='64' stroke='%236b5f73' stroke-width='1.5' opacity='0.75'/%3E%3Cline x1='0' y1='74' x2='160' y2='74' stroke='%234d4257' stroke-width='1.2' opacity='0.65'/%3E%3C!-- Top chord box girder with sunlit metallic flange --%3E%3Crect x='0' y='6' width='160' height='8' fill='url(%23st)'/%3E%3Crect x='0' y='6' width='160' height='1.8' fill='%23c4bac9' opacity='0.55'/%3E%3Crect x='0' y='13.5' width='160' height='1.6' fill='%231d1624' opacity='0.75'/%3E%3C!-- Riveted steel gusset plates at every node --%3E%3Cpolygon points='70,12 90,12 86,23 74,23' fill='%23564c60' stroke='%23231b2b' stroke-width='1'/%3E%3Cpolygon points='0,72 14,84 0,84' fill='%23564c60'/%3E%3Cpolygon points='160,72 146,84 160,84' fill='%23564c60'/%3E%3Ccircle cx='76' cy='16' r='1.1' fill='%23c8bec9' opacity='0.7'/%3E%3Ccircle cx='84' cy='16' r='1.1' fill='%23c8bec9' opacity='0.7'/%3E%3Ccircle cx='80' cy='20' r='1.1' fill='%23c8bec9' opacity='0.7'/%3E%3C!-- Lower chord flange --%3E%3Crect x='0' y='82' width='160' height='6' fill='%232e2536'/%3E%3C/svg%3E") 0 100% / 160px 88px repeat-x;
 }
+/* Shimmering painterly river reflecting seasonal sky & gentle water ripples (no harsh dashed stripes) */
 .rx-river {
   position: absolute;
-  inset: 20px 0 0 0;
+  inset: 22px 0 0 0;
   background:
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--light) 22%, transparent) 0 42px, transparent 42px 110px) 0 16px / 110px 3px repeat-x,
-    linear-gradient(180deg, color-mix(in srgb, var(--top) 68%, oklch(40% 0.08 235)) 0%, oklch(18% 0.05 250) 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='64' viewBox='0 0 220 64'%3E%3Cg fill='%23fff8ee' opacity='0.18'%3E%3Cellipse cx='34' cy='14' rx='22' ry='1.3'/%3E%3Cellipse cx='124' cy='10' rx='30' ry='1.2'/%3E%3Cellipse cx='192' cy='18' rx='18' ry='1.1'/%3E%3Cellipse cx='76' cy='27' rx='28' ry='1.4'/%3E%3Cellipse cx='164' cy='32' rx='24' ry='1.2'/%3E%3Cellipse cx='24' cy='42' rx='26' ry='1.4'/%3E%3Cellipse cx='116' cy='46' rx='34' ry='1.5'/%3E%3C/g%3E%3Cg fill='%230c1424' opacity='0.22'%3E%3Cellipse cx='88' cy='18' rx='26' ry='1.4'/%3E%3Cellipse cx='178' cy='26' rx='22' ry='1.2'/%3E%3Cellipse cx='48' cy='35' rx='30' ry='1.4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 220px 64px repeat,
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--mid) 62%, oklch(42% 0.08 232)) 0%,
+      color-mix(in srgb, var(--top) 52%, oklch(32% 0.07 242)) 48%,
+      color-mix(in srgb, var(--mat) 82%, oklch(16% 0.04 252)) 100%
+    );
+  box-shadow: inset 0 6px 14px oklch(8% 0.03 260 / 0.45);
 }
+/* Cut-stone masonry bridge piers & arched steel bracing descending into the river with water reflections */
 .rx-trestle {
   position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(90deg, var(--plum-mid) 0 12px, transparent 12px 150px),
-    repeating-linear-gradient(135deg, transparent 0 30px, color-mix(in srgb, var(--plum) 85%, transparent) 30px 36px, transparent 36px 68px) 0 0 / 150px 46px repeat-x;
-  border-top: 7px solid var(--rose-deep);
+  inset: 14px 0 0 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' viewBox='0 0 160 120'%3E%3Cdefs%3E%3ClinearGradient id='pr' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23887b87'/%3E%3Cstop offset='52%25' stop-color='%235d5160'/%3E%3Cstop offset='100%25' stop-color='%23362d3c'/%3E%3C/linearGradient%3E%3C/defs%3E%3C!-- Graceful steel arch springing cleanly from stone pier shoulders to midspan crown --%3E%3Cpath d='M0 10 Q38 12 69 36 M91 36 Q122 12 160 10' fill='none' stroke='%233b3244' stroke-width='5'/%3E%3Cpath d='M0 10 Q38 12 69 36 M91 36 Q122 12 160 10' fill='none' stroke='%2382768c' stroke-width='1.2' opacity='0.5'/%3E%3C!-- Battered cut-stone masonry pier --%3E%3Cpolygon points='70,12 90,12 94,120 66,120' fill='url(%23pr)'/%3E%3C!-- Stone pier cap & corbel --%3E%3Crect x='66' y='6' width='28' height='7' rx='1.5' fill='%23998c96' stroke='%2329202e' stroke-width='1'/%3E%3Cline x1='68' y1='8' x2='92' y2='8' stroke='%23dfd4dc' stroke-width='1' opacity='0.5'/%3E%3C!-- Ashlar stone courses --%3E%3Cg stroke='%23281f2e' stroke-width='1' opacity='0.48'%3E%3Cline x1='69' y1='26' x2='91' y2='26'/%3E%3Cline x1='69' y1='42' x2='91' y2='42'/%3E%3Cline x1='68' y1='58' x2='92' y2='58'/%3E%3Cline x1='68' y1='74' x2='92' y2='74'/%3E%3Cline x1='67' y1='90' x2='93' y2='90'/%3E%3C/g%3E%3C!-- Soft water shimmer ring around pier base --%3E%3Cellipse cx='80' cy='106' rx='20' ry='3.5' fill='%23fff6eb' opacity='0.14'/%3E%3C/svg%3E") 0 0 / 160px 100% repeat-x;
 }
+/* Heavy riveted steel plate-girder deck carrying the railway across the span */
+.rx-bridge-deck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22' viewBox='0 0 40 22'%3E%3Crect x='0' y='4' width='40' height='13' fill='%23574352'/%3E%3Crect x='0' y='4' width='40' height='2.2' fill='%23c9a79d' opacity='0.55'/%3E%3Crect x='0' y='15.5' width='40' height='2.5' fill='%23261a24'/%3E%3Crect x='19' y='4' width='2' height='13' fill='%23332430' opacity='0.75'/%3E%3Ccircle cx='8' cy='10.5' r='1.1' fill='%23a88d94' opacity='0.7'/%3E%3Ccircle cx='32' cy='10.5' r='1.1' fill='%23a88d94' opacity='0.7'/%3E%3C/svg%3E") 0 0 / 40px 22px repeat-x;
+  box-shadow: 0 5px 12px oklch(5% 0.02 340 / 0.55);
+}
+
+/* Painterly multi-layered botanical Rose Garden meadow along the Bloom route (organic leaves + sculpted roses) */
 .rx-prop--roseField {
-  bottom: calc(var(--track-h) - 1%);
+  bottom: calc(var(--track-h) - 3px);
+  z-index: 2;
 }
 .rx-rosefield {
-  height: 46px;
-  background:
-    radial-gradient(circle 6px at 14px 18px, oklch(62% 0.2 10) 98%, transparent),
-    radial-gradient(circle 5.5px at 38px 25px, oklch(76% 0.16 5) 98%, transparent),
-    radial-gradient(circle 7px at 64px 16px, oklch(54% 0.2 12) 98%, transparent),
-    linear-gradient(180deg, transparent 35%, oklch(36% 0.09 145) 45%, oklch(24% 0.06 145) 100%);
-  background-size: 104px 46px;
-  background-repeat: repeat-x;
+  height: 58px;
+  pointer-events: none;
+  filter: brightness(calc(0.96 - var(--night) * 0.34)) drop-shadow(0 4px 8px oklch(6% 0.02 340 / 0.35));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='58' viewBox='0 0 260 58'%3E%3C!-- Rolling dark foliage hedges (organic scalloped mound, zero flat straight bar!) --%3E%3Cpath d='M0 58 V38 C16 24 38 22 54 32 C68 20 96 18 114 30 C134 16 164 18 182 32 C198 20 226 19 242 31 C250 26 256 30 260 38 V58 Z' fill='%231d3d35'/%3E%3C!-- Midtone leafy bush layers --%3E%3Cpath d='M0 58 V42 C18 32 42 30 62 39 C82 28 108 29 126 40 C148 27 174 28 194 40 C216 29 240 31 260 42 V58 Z' fill='%232e5b48'/%3E%3C!-- Delicate sunlit grass & botanical rose-leaf sprigs --%3E%3Cg stroke='%234b8061' stroke-width='1.5' stroke-linecap='round' fill='none' opacity='0.82'%3E%3Cpath d='M18 54 Q14 38 10 30 M32 54 Q34 36 40 28 M76 54 Q72 36 66 26 M102 54 Q106 38 112 31 M148 54 Q144 34 138 24 M174 54 Q178 36 186 28 M218 54 Q214 34 208 25 M244 54 Q248 38 253 31'/%3E%3C/g%3E%3Cg fill='%23598c66' opacity='0.78'%3E%3Cellipse cx='24' cy='38' rx='7' ry='3' transform='rotate(-22 24 38)'/%3E%3Cellipse cx='56' cy='42' rx='6' ry='2.8' transform='rotate(18 56 42)'/%3E%3Cellipse cx='92' cy='36' rx='7' ry='3' transform='rotate(-16 92 36)'/%3E%3Cellipse cx='132' cy='40' rx='7' ry='3' transform='rotate(20 132 40)'/%3E%3Cellipse cx='164' cy='34' rx='7' ry='3' transform='rotate(-20 164 34)'/%3E%3Cellipse cx='204' cy='41' rx='6.5' ry='2.8' transform='rotate(15 204 41)'/%3E%3Cellipse cx='236' cy='36' rx='7' ry='3' transform='rotate(-18 236 36)'/%3E%3C/g%3E%3C!-- Sculpted multi-petal blooming roses (outer crimson, mid rose-pink, sunlit blush curl) --%3E%3Cg%3E%3Ccircle cx='34' cy='34' r='5.8' fill='%23b82d57'/%3E%3Ccircle cx='33.2' cy='33.2' r='4.2' fill='%23e85c87'/%3E%3Cpath d='M31 33.5 Q33.5 30.5 36 33 Q33.5 35.5 31.8 33' fill='%23ffc4d8'/%3E%3Ccircle cx='82' cy='29' r='6.5' fill='%23a6244b'/%3E%3Ccircle cx='81' cy='28.2' r='4.8' fill='%23f26b96'/%3E%3Cpath d='M78.5 28.5 Q81.5 25 84 28 Q81.5 31 79.5 28' fill='%23ffd4e3'/%3E%3Ccircle cx='116' cy='38' r='4.8' fill='%23d44572'/%3E%3Ccircle cx='115.2' cy='37.3' r='3.3' fill='%23ff9ab9'/%3E%3Ccircle cx='114.6' cy='36.8' r='1.6' fill='%23ffe6ef'/%3E%3Ccircle cx='152' cy='28' r='6.2' fill='%23bd2d59'/%3E%3Ccircle cx='151.2' cy='27.2' r='4.5' fill='%23f06590'/%3E%3Cpath d='M148.8 27.5 Q151.5 24.4 154 27.2 Q151.5 30 149.6 27.2' fill='%23ffd1e0'/%3E%3Ccircle cx='192' cy='37' r='5.4' fill='%23a8264e'/%3E%3Ccircle cx='191.2' cy='36.3' r='3.8' fill='%23ea608c'/%3E%3Ccircle cx='190.5' cy='35.7' r='1.8' fill='%23ffd2e2'/%3E%3Ccircle cx='226' cy='30' r='6.0' fill='%23c43360'/%3E%3Ccircle cx='225.2' cy='29.2' r='4.3' fill='%23f77ba3'/%3E%3Cpath d='M223 29.5 Q225.5 26.5 228 29.2 Q225.5 31.8 223.8 29.2' fill='%23ffe0eb'/%3E%3C!-- Tiny delicate rosebuds --%3E%3Cellipse cx='56' cy='35' rx='3' ry='4' transform='rotate(-15 56 35)' fill='%23f07098'/%3E%3Cellipse cx='134' cy='33' rx='2.8' ry='3.8' transform='rotate(14 134 33)' fill='%23ff99ba'/%3E%3Cellipse cx='248' cy='38' rx='2.8' ry='3.8' transform='rotate(-12 248 38)' fill='%23e85a86'/%3E%3C/g%3E%3C/svg%3E") 0 100% / 260px 58px repeat-x;
 }
 /* Heritage Stone-Masonry Mountain Tunnel (Khun Tan / Japanese countryside style) */
 .rx-prop--tunnel {

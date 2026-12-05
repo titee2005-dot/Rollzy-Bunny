@@ -292,8 +292,9 @@ const SPAN_ART = {
   bridge: ({ len }) => (
     <div className="rx-bridge" style={{ width: len }}>
       <div className="rx-bridge-truss" aria-hidden="true" />
-      <div className="rx-river" />
-      <div className="rx-trestle" />
+      <div className="rx-river" aria-hidden="true" />
+      <div className="rx-trestle" aria-hidden="true" />
+      <div className="rx-bridge-deck" aria-hidden="true" />
     </div>
   ),
   tunnel: ({ len }) => (
@@ -307,7 +308,7 @@ const SPAN_ART = {
       <TunnelPortal side="out" />
     </div>
   ),
-  roseField: ({ len }) => <div className="rx-rosefield" style={{ width: len }} />,
+  roseField: ({ len }) => <div className="rx-rosefield" style={{ width: len }} aria-hidden="true" />,
 };
 
 function Props() {
