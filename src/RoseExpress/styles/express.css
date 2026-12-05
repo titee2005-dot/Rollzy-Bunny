@@ -765,8 +765,10 @@
   transform: rotate(calc(var(--tilt) * -0.45deg));
   transition: transform 0.22s var(--ease-out);
 }
-.rx-train.is-honking svg {
-  animation: rx-horn-pop 0.42s var(--ease-out);
+.rx-train-body {
+  position: relative;
+  width: 100%;
+  transform-origin: 65% bottom;
 }
 /* Per-coach warm golden window reflections spilling onto sleepers & gleaming rails */
 .rx-train-underlight {
@@ -794,54 +796,73 @@
 }
 .rx-taillight-halo {
   position: absolute;
-  left: -14px;
-  bottom: 24%;
-  width: 44px;
-  height: 44px;
+  left: 0.8%;
+  top: 70.2%;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(circle, oklch(66% 0.24 14 / 0.78) 0%, transparent 70%);
   opacity: calc(0.35 + var(--night) * 0.65);
 }
+/* Anamorphic warm headlight flare pinned precisely to the SVG twin headlights (96.85%, 60.2%) */
 .rx-headlight-flare {
   position: absolute;
-  left: 88.2%;
-  top: 56%;
-  width: 110px;
-  height: 16px;
-  transform: translate(-45%, -50%);
+  left: 96.85%;
+  top: 60.2%;
+  width: 96px;
+  height: 24px;
+  z-index: 2;
+  transform: translate(-50%, -50%);
   pointer-events: none;
-  background: radial-gradient(ellipse 50% 35% at 50% 50%, oklch(98% 0.08 82 / 0.95) 0%, oklch(92% 0.14 78 / 0.32) 45%, transparent 78%);
-  opacity: calc(0.28 + var(--night) * 0.72);
-  transition: transform 0.25s var(--ease-out), opacity 0.25s;
+  background:
+    radial-gradient(circle at 50% 50%, oklch(99% 0.05 84 / 0.96) 0%, oklch(95% 0.12 80 / 0.5) 26%, transparent 60%),
+    radial-gradient(ellipse 50% 24% at 50% 50%, oklch(98% 0.08 82 / 0.85) 0%, oklch(92% 0.14 78 / 0.28) 50%, transparent 82%);
+  opacity: calc(0.34 + var(--night) * 0.66);
+  transition: transform 0.22s var(--ease-out), opacity 0.22s;
 }
 .rx-train.is-honking .rx-headlight-flare {
   opacity: 1;
-  transform: translate(-45%, -50%) scale(1.65, 1.35);
+  transform: translate(-50%, -50%) scale(1.42, 1.32);
 }
 .rx-train svg {
+  position: relative;
+  z-index: 1;
   width: 100%;
   display: block;
   overflow: visible;
 }
-.rx-train.is-moving svg {
+.rx-train.is-moving .rx-train-body {
   animation: rx-sway 0.42s ease-in-out infinite alternate;
 }
+.rx-train.is-honking .rx-train-body {
+  animation: rx-horn-pop 0.42s var(--ease-out);
+}
+/* Volumetric headlight cone pinned at the exact locomotive nose lamp (origin: 0% 50% so horn flare expands outward cleanly!) */
 .rx-beam {
   position: absolute;
-  left: 88.5%;
-  top: 22%;
-  width: 390px;
-  height: 122px;
+  left: 96.7%;
+  top: 60.2%;
+  width: clamp(220px, 30vw, 400px);
+  height: clamp(86px, 12vw, 134px);
+  z-index: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, oklch(96% 0.09 85 / 0.82) 0%, oklch(96% 0.06 85 / 0.22) 55%, transparent 100%);
-  clip-path: polygon(0 44%, 100% 0, 100% 100%, 0 56%);
-  opacity: calc(0.16 + var(--night) * 0.84);
-  transition: opacity 0.25s, transform 0.25s var(--ease-out);
+  transform-origin: 0% 50%;
+  transform: translate3d(0, -50%, 0);
+  background: linear-gradient(
+    90deg,
+    oklch(97% 0.09 84 / 0.82) 0%,
+    oklch(96% 0.06 84 / 0.28) 48%,
+    transparent 100%
+  );
+  clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%);
+  opacity: calc(0.18 + var(--night) * 0.82);
+  transition: opacity 0.22s, transform 0.22s var(--ease-out);
 }
 .rx-train.is-honking .rx-beam {
-  opacity: 1;
-  transform: scaleX(1.16) scaleY(1.12);
+  opacity: 0.96;
+  transform: translate3d(0, -50%, 0) scale(1.16, 1.12);
 }
 .rx-window {
   fill: color-mix(in srgb, var(--light) 82%, var(--paper));

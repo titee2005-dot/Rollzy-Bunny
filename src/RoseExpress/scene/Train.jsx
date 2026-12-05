@@ -184,9 +184,9 @@ export default function Train() {
         <i />
       </div>
       <div className="rx-taillight-halo" aria-hidden="true" />
-      <div className="rx-headlight-flare" aria-hidden="true" />
-      <div className="rx-beam" />
-      <svg viewBox="0 0 1160 205" role="img" aria-label="Rose Express">
+      <div className="rx-train-body">
+        <div className="rx-beam" aria-hidden="true" />
+        <svg viewBox="0 0 1160 205" role="img" aria-label="Rose Express">
         <defs>
           <linearGradient id="rxCream" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#fff8ee" />
@@ -329,6 +329,8 @@ export default function Train() {
           <LocoBogie x={232} sparkWheel />
         </g>
       </svg>
+        <div className="rx-headlight-flare" aria-hidden="true" />
+      </div>
     </div>
   );
 }
