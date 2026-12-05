@@ -18,6 +18,7 @@ import {
 } from "../engine/cinema.js";
 import { mixSky } from "../scene/skies.js";
 import { SEASONS, mixSeason } from "../scene/seasons.js";
+import { SCENIC_PALETTES, periodicFbm } from "../scene/painterly.js";
 
 const publicDir = fileURLToPath(new URL("../../../public/", import.meta.url));
 
@@ -94,7 +95,11 @@ test("progress damper converges smoothly toward target", () => {
 
 test("sky blending, seasonal palettes, and tunnel props", () => {
   assert.match(mixSky("dawn", "night", 0.5).top, /^#[0-9a-f]{6}$/);
-  for (const s of STOPS) assert.ok(SEASONS[s.season], `invalid season on ${s.id}`);
+  for (const s of STOPS) {
+    assert.ok(SEASONS[s.season], `invalid season on ${s.id}`);
+    assert.ok(SCENIC_PALETTES[s.season], `missing painterly palette for ${s.season}`);
+  }
+  assert.ok(Math.abs(periodicFbm(0, 1280, 33) - periodicFbm(1280, 1280, 33)) < 1e-6);
   const mid = mixSeason("summer", "rain", 0.5);
   assert.match(mid.accent, /^#[0-9a-f]{6}$/);
   assert.match(mid.mat, /^#[0-9a-f]{6}$/);

@@ -129,6 +129,7 @@ function Props() {
         );
       })}
       {POINTS.map((p, i) => {
+        if (p.type === "tree") return null; // Replaced by richer gouache trees in ScenicCanvas
         const C = ART[p.type];
         return (
           <div
