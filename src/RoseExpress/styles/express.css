@@ -5,21 +5,22 @@
  */
 
 .rx-shell {
-  --top: #f6c6b8;
-  --bottom: #fde9d4;
-  --far: #d9a7a8;
-  --near: #9c6f7a;
-  --light: #fff3df;
+  --top: #a7b6e8;
+  --mid: #f5c2d9;
+  --bottom: #fff1e4;
+  --far: #b29ec7;
+  --near: #7d6185;
+  --light: #fff7ec;
 
-  /* Live seasonal variables written per frame by World.jsx */
-  --mat: #16101c;
-  --panel: #211728;
-  --accent: #f7a8c4;
-  --accent-soft: #ffe0ec;
-  --badge: #d94f7d;
-  --grade-a: #e694b5;
-  --grade-b: #2a1830;
-  --flare: #ffd2e3;
+  /* Live seasonal variables written by World.jsx */
+  --mat: #22192d;
+  --panel: #312340;
+  --accent: #ffb8d2;
+  --accent-soft: #ffe8f2;
+  --badge: #e26391;
+  --grade-a: #f5b8d2;
+  --grade-b: #47345e;
+  --flare: #ffe0ee;
 
   --ivory: oklch(97% 0.012 72);
   --ivory-dim: oklch(84% 0.016 70);
@@ -53,6 +54,8 @@
 
   position: fixed;
   inset: 0;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--mat);
   color: var(--ivory);
   font-family: var(--font-body);
@@ -92,26 +95,23 @@
   inset: 0;
 }
 
-/* Upper-sky atmospheric zenith veil: preserves vibrant horizon & crisp train below
-   while ensuring effortless ivory typography contrast across all 6 seasons */
+/* Airy pastel sky veil: lets bright pastel anime skies & clouds glow vividly
+   while softly grounding the top navigation bar */
 .rx-sky-veil {
   position: absolute;
-  inset: 0 0 26% 0;
+  inset: 0 0 42% 0;
   z-index: 3;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 84% 66% at 52% 28%, color-mix(in srgb, var(--grade-b) 58%, transparent) 0%, transparent 76%),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--mat) 86%, transparent) 0%,
-      color-mix(in srgb, var(--grade-b) 64%, transparent) 50%,
-      color-mix(in srgb, var(--mat) 30%, transparent) 78%,
-      transparent 100%
-    );
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--mat) 58%, transparent) 0%,
+    color-mix(in srgb, var(--grade-b) 26%, transparent) 38%,
+    transparent 100%
+  );
   transition: opacity 0.6s var(--ease-out);
 }
 .rx-world.is-scenic .rx-sky-veil {
-  opacity: 0.22;
+  opacity: 0.14;
 }
 
 .rx-spotlight {
@@ -158,7 +158,7 @@
 .rx-sky {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--top) 0%, var(--bottom) 82%);
+  background: linear-gradient(180deg, var(--top) 0%, var(--mid) 54%, var(--bottom) 86%);
 }
 /* Sweeping Makoto Shinkai Milky Way nebula band shimmering across winter & dusk skies */
 .rx-milkyway {
@@ -308,6 +308,10 @@
   will-change: transform;
   pointer-events: none;
 }
+.rx-layer--mountains-rim {
+  mix-blend-mode: screen;
+  opacity: clamp(0.12, calc(0.32 + var(--sun) * 0.28), 0.52) !important;
+}
 .rx-layer--citylights {
   opacity: calc(var(--night) * 0.92) !important;
 }
@@ -330,8 +334,9 @@
   height: var(--track-h);
   overflow: hidden;
   background:
-    linear-gradient(180deg, oklch(86% 0.03 70) 0 3px, oklch(52% 0.04 340) 3px 6px, transparent 6px) 0 8px / 100% 100% no-repeat,
-    linear-gradient(180deg, color-mix(in srgb, var(--near) 48%, var(--mat)) 0%, var(--mat) 58%, var(--mat) 100%);
+    linear-gradient(180deg, oklch(96% 0.02 75 / 0.85) 0 1.5px, oklch(76% 0.03 68) 1.5px 4px, oklch(44% 0.04 340) 4px 7px, transparent 7px) 0 8px / 100% 100% no-repeat,
+    radial-gradient(circle 1px at 8px 26px, oklch(85% 0.02 70 / 0.14), transparent 1.5px) 0 0 / 22px 14px repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--near) 42%, var(--mat)) 0%, var(--mat) 54%, var(--mat) 100%);
 }
 .rx-sleepers {
   position: absolute;
@@ -429,6 +434,21 @@
 .rx-bridge {
   position: relative;
   height: 100%;
+}
+/* Kanchanaburi-style overhead Warren steel truss girders rising above the bridge */
+.rx-bridge-truss {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 76px;
+  pointer-events: none;
+  border-top: 5px solid color-mix(in srgb, var(--plum-mid) 88%, var(--near));
+  border-bottom: 4px solid var(--rose-deep);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--plum-mid) 85%, var(--near)) 0 6px, transparent 6px 110px),
+    repeating-linear-gradient(60deg, transparent 0 48px, color-mix(in srgb, var(--plum-mid) 72%, var(--near)) 48px 53px, transparent 53px 110px),
+    repeating-linear-gradient(-60deg, transparent 0 48px, color-mix(in srgb, var(--plum-mid) 72%, var(--near)) 48px 53px, transparent 53px 110px);
 }
 .rx-river {
   position: absolute;
@@ -543,6 +563,21 @@
 }
 .rx-eave-lamp--l { left: 48px; }
 .rx-eave-lamp--r { right: 48px; }
+/* Vintage wooden Thai railway platform bench silhouette */
+.rx-platform-bench {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 68px;
+  height: 16px;
+  transform: translateX(-50%);
+  border-top: 3px solid color-mix(in srgb, var(--trunk) 85%, var(--paper-deep));
+  border-bottom: 3px solid color-mix(in srgb, var(--trunk) 85%, var(--paper-deep));
+  background:
+    linear-gradient(90deg, var(--plum-mid) 0 4px, transparent 4px) 8px 0 / 100% 100% no-repeat,
+    linear-gradient(90deg, var(--plum-mid) 0 4px, transparent 4px) calc(100% - 8px) 0 / 100% 100% no-repeat;
+  opacity: 0.78;
+}
 .rx-sign {
   position: absolute;
   bottom: 106px;
@@ -762,17 +797,22 @@
 .rx-hud {
   position: absolute;
   inset: 0;
+  width: 100%;
+  max-width: 100%;
   z-index: 10;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   pointer-events: none;
 }
 
 .rx-top {
+  min-width: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(14px, 2vw, 24px) clamp(20px, 3.4vw, 44px) 0;
+  padding: calc(clamp(12px, 1.8vw, 22px) + env(safe-area-inset-top, 0px)) clamp(14px, 3.2vw, 44px) 0;
   pointer-events: auto;
 }
 
@@ -906,6 +946,7 @@
 .rx-sky-stage {
   position: relative;
   width: 100%;
+  min-width: 0;
   min-height: 0;
   padding-bottom: clamp(148px, 24vh, 215px);
   display: grid;
@@ -1381,6 +1422,39 @@
   position: relative;
   text-align: left;
 }
+/* Localized feathered atmospheric halo directly behind text so pastel daylight skies stay bright
+   while Thai typography keeps crisp, effortless legibility with zero hard box borders */
+.rx-work-copy::before {
+  content: "";
+  position: absolute;
+  inset: -44px -52px -40px -52px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 64% 62% at 46% 50%,
+    color-mix(in srgb, var(--mat) 64%, transparent) 0%,
+    color-mix(in srgb, var(--mat) 34%, transparent) 42%,
+    transparent 68%
+  );
+  opacity: var(--copy-ease);
+}
+.rx-work--mirrored .rx-work-copy::before {
+  background: radial-gradient(
+    ellipse 64% 62% at 54% 50%,
+    color-mix(in srgb, var(--mat) 64%, transparent) 0%,
+    color-mix(in srgb, var(--mat) 34%, transparent) 42%,
+    transparent 68%
+  );
+}
+.rx-work--finale .rx-work-copy::before {
+  inset: -32px -56px -32px -56px;
+  background: radial-gradient(
+    ellipse 64% 62% at 50% 50%,
+    color-mix(in srgb, var(--mat) 68%, transparent) 0%,
+    color-mix(in srgb, var(--mat) 36%, transparent) 44%,
+    transparent 68%
+  );
+}
 
 /* Oversized translucent chapter watermark for Awwwards editorial depth */
 .rx-chapter-bg {
@@ -1661,8 +1735,11 @@
    BOTTOM: DIRECT-DRAG SEASONAL RAILWAY SCRUBBER
    ============================================================ */
 .rx-rail {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   pointer-events: auto;
-  padding: 4px clamp(18px, 3.4vw, 44px) clamp(8px, 1.4vh, 14px);
+  padding: 4px clamp(14px, 3.2vw, 44px) calc(clamp(8px, 1.4vh, 14px) + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--mat) 88%, transparent) 38%, var(--mat) 100%);
 }
 
@@ -2152,39 +2229,125 @@
 
 @media (max-width: 860px) {
   .rx-shell {
-    --track-h: 15%;
-    --train-x: 78vw;
+    --track-h: 16.5%;
+    --train-x: 84vw;
+  }
+  .rx-top {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .rx-top-left {
+    gap: 6px;
+    min-width: 0;
+  }
+  .rx-brand {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .rx-brand small {
+    font-size: 9px;
+  }
+  .rx-stamp-tally {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
+  .rx-top-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .rx-quiet-btn,
+  .rx-quiet-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .rx-quiet-btn span {
+    display: none;
   }
   .rx-train {
-    left: calc(var(--train-x) - 520px);
-    width: 600px;
+    left: calc(var(--train-x) - 438px);
+    width: 530px;
+    bottom: calc(var(--track-h) - 9px);
+  }
+  .rx-platform {
+    width: 340px;
+    transform: translate3d(calc((var(--x) - var(--d)) * 1px + 50vw - 170px), 0, 0);
+  }
+  .rx-canopy {
+    left: 42px;
+    right: 42px;
+    height: 76px;
+  }
+  .rx-sign {
+    bottom: 84px;
+    min-width: 132px;
+    padding: 5px 12px;
+  }
+  .rx-sign strong {
+    font-size: 13.5px;
   }
   .rx-sky-stage {
-    padding-bottom: clamp(130px, 21vh, 180px);
+    padding: 6px 14px clamp(168px, 27dvh, 225px);
   }
   .rx-work,
   .rx-work--mirrored,
-  .rx-work--arch {
+  .rx-work--arch,
+  .rx-work--finale {
     grid-template-columns: 1fr;
-    gap: 14px;
-    width: min(88vw, 520px);
+    gap: 10px;
+    width: min(90vw, 440px);
+    margin-top: 0;
   }
   .rx-work--mirrored .rx-portal-col,
   .rx-work--mirrored .rx-work-copy {
     order: initial;
   }
+  .rx-work--arch .rx-portal-shell {
+    width: min(72vw, 245px);
+  }
+  .rx-arch-halo {
+    width: 240px;
+    height: 240px;
+  }
+  .rx-work--polaroid .rx-portal-shell {
+    width: min(82vw, 310px);
+  }
+  .rx-work--finale .rx-portal-shell {
+    width: min(88vw, 370px);
+  }
   .rx-portal,
-  .rx-work--arch .rx-portal,
-  .rx-work--polaroid .rx-portal {
-    height: clamp(175px, 27vh, 245px);
+  .rx-work--polaroid .rx-portal,
+  .rx-work--finale .rx-portal {
+    height: clamp(150px, 24dvh, 220px);
+  }
+  .rx-work--arch .rx-portal {
+    height: clamp(172px, 27dvh, 238px);
+  }
+  .rx-work--arch .rx-portal .rx-media-fit {
+    padding: 24px 18px 34px;
   }
   .rx-vinyl-disc,
-  .rx-tether {
+  .rx-tether,
+  .rx-chapter-bg {
     display: none;
   }
   .rx-work-copy,
   .rx-work--mirrored .rx-work-copy {
     text-align: center;
+  }
+  .rx-work-copy::before,
+  .rx-work--mirrored .rx-work-copy::before {
+    inset: -32px -34px -32px -34px;
+    background: radial-gradient(
+      ellipse 64% 62% at 50% 50%,
+      color-mix(in srgb, var(--mat) 68%, transparent) 0%,
+      color-mix(in srgb, var(--mat) 36%, transparent) 44%,
+      transparent 68%
+    );
   }
   .rx-work-kicker-row,
   .rx-work-meta,
@@ -2194,23 +2357,125 @@
   .rx-work--mirrored .rx-work-links {
     justify-content: center;
   }
-  .rx-work-summary,
-  .rx-work--mirrored .rx-work-summary {
-    margin-inline: auto;
+  .rx-kicker {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
   }
-  .rx-edge-nav,
+  .rx-work-title {
+    margin-top: 6px;
+    font-size: clamp(20px, 5.4vw, 28px);
+  }
+  .rx-work-meta {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .rx-work-summary {
+    margin: 6px auto 0;
+    font-size: 13px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .rx-work-links {
+    margin-top: 10px;
+  }
+  .rx-link-pill {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+  .rx-edge-nav {
+    top: 28%;
+    width: 36px;
+    height: 36px;
+  }
+  .rx-edge-nav--prev { left: 6px; }
+  .rx-edge-nav--next { right: 6px; }
   .rx-drive-hint {
     display: none;
   }
-  .rx-quiet-btn span {
-    display: none;
+  .rx-season-toast {
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    font-size: 11px;
   }
   .rx-rail-months {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
-    grid-template-columns: repeat(15, minmax(44px, 1fr));
+    scrollbar-width: none;
+    grid-template-columns: repeat(15, minmax(46px, 1fr));
+    padding-bottom: 2px;
+  }
+  .rx-video-backdrop,
+  .rx-recap {
+    padding: 12px;
+  }
+  .rx-ticket-modal,
+  .rx-recap-card,
+  .rx-photo-box,
+  .rx-video-box {
+    width: 100%;
+  }
+  .rx-rail-months::-webkit-scrollbar {
+    display: none;
+  }
+  .rx-mbtn {
+    min-height: 36px;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .rx-mtip {
+    display: none;
+  }
+  .rx-ticket-head {
+    flex-direction: column;
+    padding: 18px 18px 14px;
+    gap: 12px;
+  }
+  .rx-ticket-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
   .rx-stamp-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 16px 16px;
+  }
+  .rx-ticket-foot {
+    padding: 10px 16px 16px;
+    font-size: 10px;
+  }
+  .rx-intro-title {
+    white-space: normal;
+    font-size: clamp(34px, 11vw, 56px);
+  }
+  .rx-intro-route {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+  }
+  .rx-intro-board {
+    height: 54px;
+    max-width: 90vw;
+  }
+  .rx-intro-board-main {
+    padding: 0 12px;
+  }
+  .rx-intro-board-main b {
+    font-size: 13.5px;
+  }
+  .rx-recap-card {
+    padding: 22px 16px;
+    border-radius: 22px;
+  }
+  .rx-recap-title {
+    margin: 8px 0 18px;
+    font-size: clamp(22px, 6.2vw, 32px);
+  }
+  .rx-recap-stat {
+    padding: 12px 8px;
   }
 }
 
@@ -2730,10 +2995,12 @@
 }
 
 @media (max-width: 860px) {
+  .rx-recap { padding: 12px; }
+  .rx-recap-card { width: 100%; padding: 22px 16px; border-radius: 22px; }
   .rx-recap-stats { grid-template-columns: 1fr 1fr; }
   .rx-recap-stat--hero { grid-column: 1 / -1; order: -1; }
   .rx-recap-wall { grid-template-columns: repeat(4, 1fr); }
-  .rx-intro-title { font-size: clamp(36px, 11vw, 64px); }
+  .rx-intro-title { white-space: normal; font-size: clamp(34px, 11vw, 56px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

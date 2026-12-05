@@ -3,16 +3,16 @@ import { SPANS, POINTS } from "../data/props.js";
 import { PROJECT } from "../data/project.js";
 
 /**
- * Handcrafted botanical & architectural route props.
- * Positioned purely via CSS `translate3d((x - d) * k + train-x)` so nothing re-renders per frame.
+ * Handcrafted realistic botanical & architectural route props.
+ * Positioned purely via CSS `translate3d((x - d) * k + train-x)` for 60fps GPU rendering.
  */
 const W = PROJECT.worldLength;
 
 const TREE_PALETTES = {
-  sakura: { deep: "#d46a8c", mid: "#f7a4be", light: "#ffe1ec", bark: "#4d303c" },
-  green: { deep: "#2f5e4e", mid: "#4e8a6b", light: "#98cc96", bark: "#3f2e2b" },
-  gold: { deep: "#b86b28", mid: "#e8a846", light: "#ffe18c", bark: "#4a2c24" },
-  maple: { deep: "#8f2930", mid: "#d4543d", light: "#f79c5c", bark: "#3d2028" },
+  sakura: { deep: "#cf6c91", mid: "#f9aec9", light: "#ffeaf2", bark: "#523544" },
+  green: { deep: "#2e6152", mid: "#569676", light: "#a8d9a6", bark: "#44322f" },
+  gold: { deep: "#bd7430", mid: "#f0b654", light: "#ffe8a3", bark: "#4e3028" },
+  maple: { deep: "#942d37", mid: "#dc6048", light: "#faa96b", bark: "#42242c" },
 };
 
 const ART = {
@@ -26,7 +26,6 @@ const ART = {
         style={{ width: 138 * s, transform: `translateY(10px) scaleX(${flip})` }}
         aria-hidden="true"
       >
-        {/* Sculpted organic trunk & graceful forked limbs */}
         <path
           d="M71 180 C72 146 70 124 67 104 C62 94 52 84 44 78 M79 180 C77 146 78 122 83 102 C89 90 98 82 108 76 M75 112 V80"
           stroke={p.bark}
@@ -35,29 +34,25 @@ const ART = {
           fill="none"
         />
         <path d="M68 180 L72 114 L78 114 L83 180 Z" fill={p.bark} />
-        {/* Deep shadow foliage clusters */}
         <path
           d="M28 96 C18 76 32 54 54 52 C62 30 94 28 106 48 C128 50 138 74 124 94 C112 108 88 110 74 104 C56 112 36 108 28 96 Z"
           fill={p.deep}
         />
-        {/* Mid-tone layered botanical canopy */}
         <circle cx="50" cy="72" r="24" fill={p.mid} />
         <circle cx="78" cy="54" r="27" fill={p.mid} />
         <circle cx="104" cy="74" r="22" fill={p.mid} />
         <circle cx="74" cy="82" r="24" fill={p.mid} />
-        {/* Sunlit upper petal / leaf rim highlights */}
-        <ellipse cx="66" cy="40" rx="18" ry="11" fill={p.light} opacity="0.72" />
-        <ellipse cx="94" cy="54" rx="15" ry="9" fill={p.light} opacity="0.62" />
-        <ellipse cx="44" cy="58" rx="13" ry="8" fill={p.light} opacity="0.58" />
-        <circle cx="80" cy="64" r="5" fill={p.light} opacity="0.5" />
-        <circle cx="56" cy="74" r="4" fill={p.light} opacity="0.45" />
+        <ellipse cx="66" cy="40" rx="18" ry="11" fill={p.light} opacity="0.78" />
+        <ellipse cx="94" cy="54" rx="15" ry="9" fill={p.light} opacity="0.68" />
+        <ellipse cx="44" cy="58" rx="13" ry="8" fill={p.light} opacity="0.62" />
+        <circle cx="80" cy="64" r="5" fill={p.light} opacity="0.54" />
+        <circle cx="56" cy="74" r="4" fill={p.light} opacity="0.48" />
       </svg>
     );
   },
   lamp: () => (
     <div className="rx-lamp">
       <svg viewBox="0 0 44 200" aria-hidden="true">
-        {/* Wrought-iron heritage railway lamppost */}
         <path d="M18 200 L20 172 H24 L26 200 Z" fill="var(--near)" />
         <rect x="20.5" y="28" width="3" height="148" fill="var(--near)" />
         <path d="M22 46 C22 30 32 24 36 28" stroke="var(--near)" strokeWidth="2.4" fill="none" />
@@ -76,7 +71,7 @@ const ART = {
         <line x1="22" y1="0" x2="22" y2="52" stroke="var(--near)" strokeWidth="1.5" />
         <rect x="15" y="50" width="14" height="4" rx="1.5" fill="#f7c454" />
         <ellipse cx="22" cy="74" rx="15" ry="20" fill="#e84a70" />
-        <ellipse cx="22" cy="74" rx="10" ry="18" fill="#ff8aa8" opacity="0.45" />
+        <ellipse cx="22" cy="74" rx="10" ry="18" fill="#ff9eb8" opacity="0.5" />
         <path d="M8 68 Q22 72 36 68 M8 80 Q22 84 36 80" stroke="#992040" strokeWidth="1" fill="none" opacity="0.6" />
         <rect x="16" y="92" width="12" height="3.5" rx="1.5" fill="#f7c454" />
         <path d="M22 96 V114 M19 96 L17 110 M25 96 L27 110" stroke="#f7c454" strokeWidth="1.3" strokeLinecap="round" />
@@ -93,7 +88,7 @@ const ART = {
             key={r}
             d="M70 84 L67.5 34 Q70 16 72.5 34 Z"
             fill="var(--light)"
-            opacity="0.88"
+            opacity="0.9"
             transform={`rotate(${r} 70 84)`}
           />
         ))}
@@ -107,6 +102,7 @@ const ART = {
 const SPAN_ART = {
   bridge: ({ len }) => (
     <div className="rx-bridge" style={{ width: len }}>
+      <div className="rx-bridge-truss" aria-hidden="true" />
       <div className="rx-river" />
       <div className="rx-trestle" />
     </div>

@@ -139,6 +139,7 @@ export function CinemaHud({ lang, setLang }) {
   const railTrackRef = useRef(null);
   const railFillRef = useRef(null);
   const railTrainRef = useRef(null);
+  const railMonthsRef = useRef(null);
   const workRefs = useRef(new Map());
 
   const cur = CARRIAGES[activeFlatIdx] ?? CARRIAGES[0];
@@ -163,6 +164,15 @@ export function CinemaHud({ lang, setLang }) {
       }
     }
   }, [activeFlatIdx]);
+
+  // Auto-center active month button inside horizontal scrollable rail on mobile
+  useEffect(() => {
+    const nav = railMonthsRef.current;
+    const btn = nav?.children?.[activeStopIdx];
+    if (nav && btn && nav.scrollWidth > nav.clientWidth) {
+      btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }, [activeStopIdx]);
 
   // Direct 60fps GPU animation loop for rising works & bottom rail (zero React re-renders!)
   useEffect(() => {
@@ -643,7 +653,11 @@ export function CinemaHud({ lang, setLang }) {
           </div>
         </div>
 
-        <nav className="rx-rail-months" aria-label={lang === "th" ? "เส้นทางรถไฟ 2026" : "2026 Railway Timeline"}>
+        <nav
+          ref={railMonthsRef}
+          className="rx-rail-months"
+          aria-label={lang === "th" ? "เส้นทางรถไฟ 2026" : "2026 Railway Timeline"}
+        >
           {STOPS.map((s, idx) => {
             const count = s.events?.length ?? 0;
             const sSeason = SEASONS[s.season] ?? SEASONS.spring;

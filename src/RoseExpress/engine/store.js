@@ -38,12 +38,12 @@ const initial = () => {
     scenicMode: false,
     autoPlay: false,
     passportOpen: false,
-    introDone: false,
+    introDone: Boolean(prefs.introSeen),
     recapOpen: false,
     seasonBanner: null,
     honking: false,
     muted: prefs.muted ?? true,
-    stamps: {},
+    stamps: prefs.stamps && typeof prefs.stamps === "object" ? prefs.stamps : {},
     videoModal: null,
     photoModal: null,
     previewMedia: {},
@@ -65,7 +65,14 @@ function set(patch) {
 
 function savePrefs() {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ muted: state.muted }));
+    localStorage.setItem(
+      PREFS_KEY,
+      JSON.stringify({
+        muted: state.muted,
+        introSeen: state.introDone,
+        stamps: state.stamps,
+      }),
+    );
   } catch {
     /* private mode */
   }
@@ -262,6 +269,7 @@ export const journey = {
   },
   stampStop(stopId, x, y) {
     set({ stamps: { ...state.stamps, [stopId]: true } });
+    savePrefs();
     fire("stamp", { stopId, x, y });
   },
   stampAll() {
@@ -270,11 +278,13 @@ export const journey = {
       all[s.id] = true;
     });
     set({ stamps: all });
+    savePrefs();
     fire("celebrate");
   },
   board(auto = false) {
     fire("unlockAudio");
     set({ introDone: true });
+    savePrefs();
     if (auto) setTimeout(() => journey.toggleAutoPlay(), 900);
   },
   openRecap() {

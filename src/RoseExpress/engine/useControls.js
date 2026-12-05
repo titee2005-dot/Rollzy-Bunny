@@ -59,24 +59,32 @@ export function useControls() {
       journey.scrubBy(clamped * 0.00038);
     };
 
-    // Direct touch/mouse horizontal drag across the sky or train to pull the consist
+    // Direct touch/mouse drag across the sky or train (supports both horizontal & vertical touch swipe on mobile)
     let dragX = null;
+    let dragY = null;
     const onPointerDown = (e) => {
       if (hasModal()) return;
-      if (e.target.closest?.("button, a, input, .rx-rail-track")) return;
+      if (e.target.closest?.("button, a, input, .rx-rail-track, .rx-rail-months")) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       dragX = e.clientX;
+      dragY = e.clientY;
     };
     const onPointerMove = (e) => {
-      if (dragX == null) return;
+      if (dragX == null || dragY == null) return;
       const dx = dragX - e.clientX;
-      if (Math.abs(dx) > 3) {
-        journey.scrubBy(dx * 0.00044);
+      const dy = dragY - e.clientY;
+      const isTouch = e.pointerType !== "mouse";
+      const primary = isTouch && Math.abs(dy) > Math.abs(dx) ? dy : dx;
+      if (Math.abs(primary) > 3) {
+        const mult = isTouch ? 0.00095 : 0.00044;
+        journey.scrubBy(primary * mult);
         dragX = e.clientX;
+        dragY = e.clientY;
       }
     };
     const onPointerUp = () => {
       dragX = null;
+      dragY = null;
     };
 
     const onDragOver = (e) => e.preventDefault();

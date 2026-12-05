@@ -41,10 +41,11 @@ const Layer = ({ l, register }) => {
 };
 
 const CLOUDS = [
-  { id: "c1", top: "13%", w: 280, dur: 52, delay: -12, op: 0.22 },
-  { id: "c2", top: "24%", w: 220, dur: 68, delay: -38, op: 0.16 },
-  { id: "c3", top: "9%", w: 340, dur: 82, delay: -60, op: 0.18 },
-  { id: "c4", top: "32%", w: 190, dur: 46, delay: -22, op: 0.14 },
+  { id: "c1", top: "10%", w: 300, dur: 54, delay: -12, op: 0.42 },
+  { id: "c2", top: "22%", w: 230, dur: 68, delay: -38, op: 0.34 },
+  { id: "c3", top: "7%", w: 360, dur: 84, delay: -60, op: 0.36 },
+  { id: "c4", top: "30%", w: 205, dur: 48, delay: -22, op: 0.28 },
+  { id: "c5", top: "17%", w: 270, dur: 62, delay: -46, op: 0.32 },
 ];
 
 const BIRDS = [
@@ -131,7 +132,7 @@ export default function World({ lang }) {
         frame.night = Math.max(0, Math.min(1, (0.3 - sky.sun) / 0.9));
         const st = el.style;
         st.setProperty("--night", Math.max(frame.night, tun).toFixed(2));
-        for (const k of ["top", "bottom", "far", "near", "light"]) st.setProperty("--" + k, sky[k]);
+        for (const k of ["top", "mid", "bottom", "far", "near", "light"]) st.setProperty("--" + k, sky[k]);
         st.setProperty("--sun", sky.sun.toFixed(2));
       }
 
@@ -176,13 +177,13 @@ export default function World({ lang }) {
         <div className="rx-sunbeams" aria-hidden="true" />
         <div className="rx-moon" />
 
-        {/* Two-tone rim-lit Makoto Shinkai painted cumulus clouds */}
+        {/* 3-tone Shinkai painted cumulus clouds (creamy crown + pastel body + shaded belly) */}
         <div className="rx-clouds" aria-hidden="true">
           {CLOUDS.map((c) => (
             <svg
               key={c.id}
               className="rx-cloud"
-              viewBox="0 0 240 84"
+              viewBox="0 0 260 94"
               style={{
                 top: c.top,
                 width: `${c.w}px`,
@@ -192,14 +193,19 @@ export default function World({ lang }) {
               }}
             >
               <path
-                d="M18 72h202c12 0 18-8 18-17 0-9-7-16-16-17-3-15-17-26-34-26-12 0-23 6-29 15-6-6-14-10-24-10-16 0-30 11-32 27-5-2-10-3-15-3-15 0-28 10-30 24-6 1-24 2-40 7Z"
+                d="M16 82h224c12 0 18-8 18-17 0-9-7-16-16-17-4-16-18-28-36-28-13 0-24 6-31 15-6-7-15-11-26-11-17 0-32 12-35 28-5-2-10-3-16-3-16 0-29 10-32 25-8 1-30 2-50 8Z"
                 fill="var(--grade-a)"
-                opacity="0.65"
+                opacity="0.62"
               />
               <path
-                d="M36 62h168c10 0 16-6 16-14 0-8-6-13-14-14-3-13-15-22-30-22-11 0-20 5-25 13-5-5-12-9-21-9-14 0-26 9-28 22-4-2-9-2-13-2-13 0-23 8-25 20-8 1-19 2-28 6Z"
+                d="M34 72h186c11 0 17-6 17-14 0-8-6-14-15-15-3-14-16-24-32-24-12 0-22 5-27 13-6-6-13-9-23-9-15 0-28 10-30 23-5-2-9-2-14-2-14 0-25 9-27 21-10 1-23 2-35 7Z"
                 fill="currentColor"
-                opacity="0.92"
+                opacity="0.88"
+              />
+              <path
+                d="M84 48c4-11 16-19 29-19 10 0 18 4 24 11 6-8 16-14 28-14 14 0 26 9 30 21-8-4-17-6-27-6-10 0-19 3-26 8-7-4-16-6-26-6-12 0-23 2-32 5Z"
+                fill="#fffdf8"
+                opacity="0.72"
               />
             </svg>
           ))}
@@ -248,6 +254,7 @@ export default function World({ lang }) {
               <div className="rx-canopy">
                 <i className="rx-eave-lamp rx-eave-lamp--l" aria-hidden="true" />
                 <i className="rx-eave-lamp rx-eave-lamp--r" aria-hidden="true" />
+                <span className="rx-platform-bench" aria-hidden="true" />
               </div>
               <div className="rx-platform-deck" />
             </div>
