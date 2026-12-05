@@ -564,87 +564,70 @@
   filter: brightness(calc(0.96 - var(--night) * 0.34)) drop-shadow(0 4px 8px oklch(6% 0.02 340 / 0.35));
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='58' viewBox='0 0 260 58'%3E%3C!-- Rolling dark foliage hedges (organic scalloped mound, zero flat straight bar!) --%3E%3Cpath d='M0 58 V38 C16 24 38 22 54 32 C68 20 96 18 114 30 C134 16 164 18 182 32 C198 20 226 19 242 31 C250 26 256 30 260 38 V58 Z' fill='%231d3d35'/%3E%3C!-- Midtone leafy bush layers --%3E%3Cpath d='M0 58 V42 C18 32 42 30 62 39 C82 28 108 29 126 40 C148 27 174 28 194 40 C216 29 240 31 260 42 V58 Z' fill='%232e5b48'/%3E%3C!-- Delicate sunlit grass & botanical rose-leaf sprigs --%3E%3Cg stroke='%234b8061' stroke-width='1.5' stroke-linecap='round' fill='none' opacity='0.82'%3E%3Cpath d='M18 54 Q14 38 10 30 M32 54 Q34 36 40 28 M76 54 Q72 36 66 26 M102 54 Q106 38 112 31 M148 54 Q144 34 138 24 M174 54 Q178 36 186 28 M218 54 Q214 34 208 25 M244 54 Q248 38 253 31'/%3E%3C/g%3E%3Cg fill='%23598c66' opacity='0.78'%3E%3Cellipse cx='24' cy='38' rx='7' ry='3' transform='rotate(-22 24 38)'/%3E%3Cellipse cx='56' cy='42' rx='6' ry='2.8' transform='rotate(18 56 42)'/%3E%3Cellipse cx='92' cy='36' rx='7' ry='3' transform='rotate(-16 92 36)'/%3E%3Cellipse cx='132' cy='40' rx='7' ry='3' transform='rotate(20 132 40)'/%3E%3Cellipse cx='164' cy='34' rx='7' ry='3' transform='rotate(-20 164 34)'/%3E%3Cellipse cx='204' cy='41' rx='6.5' ry='2.8' transform='rotate(15 204 41)'/%3E%3Cellipse cx='236' cy='36' rx='7' ry='3' transform='rotate(-18 236 36)'/%3E%3C/g%3E%3C!-- Sculpted multi-petal blooming roses (outer crimson, mid rose-pink, sunlit blush curl) --%3E%3Cg%3E%3Ccircle cx='34' cy='34' r='5.8' fill='%23b82d57'/%3E%3Ccircle cx='33.2' cy='33.2' r='4.2' fill='%23e85c87'/%3E%3Cpath d='M31 33.5 Q33.5 30.5 36 33 Q33.5 35.5 31.8 33' fill='%23ffc4d8'/%3E%3Ccircle cx='82' cy='29' r='6.5' fill='%23a6244b'/%3E%3Ccircle cx='81' cy='28.2' r='4.8' fill='%23f26b96'/%3E%3Cpath d='M78.5 28.5 Q81.5 25 84 28 Q81.5 31 79.5 28' fill='%23ffd4e3'/%3E%3Ccircle cx='116' cy='38' r='4.8' fill='%23d44572'/%3E%3Ccircle cx='115.2' cy='37.3' r='3.3' fill='%23ff9ab9'/%3E%3Ccircle cx='114.6' cy='36.8' r='1.6' fill='%23ffe6ef'/%3E%3Ccircle cx='152' cy='28' r='6.2' fill='%23bd2d59'/%3E%3Ccircle cx='151.2' cy='27.2' r='4.5' fill='%23f06590'/%3E%3Cpath d='M148.8 27.5 Q151.5 24.4 154 27.2 Q151.5 30 149.6 27.2' fill='%23ffd1e0'/%3E%3Ccircle cx='192' cy='37' r='5.4' fill='%23a8264e'/%3E%3Ccircle cx='191.2' cy='36.3' r='3.8' fill='%23ea608c'/%3E%3Ccircle cx='190.5' cy='35.7' r='1.8' fill='%23ffd2e2'/%3E%3Ccircle cx='226' cy='30' r='6.0' fill='%23c43360'/%3E%3Ccircle cx='225.2' cy='29.2' r='4.3' fill='%23f77ba3'/%3E%3Cpath d='M223 29.5 Q225.5 26.5 228 29.2 Q225.5 31.8 223.8 29.2' fill='%23ffe0eb'/%3E%3C!-- Tiny delicate rosebuds --%3E%3Cellipse cx='56' cy='35' rx='3' ry='4' transform='rotate(-15 56 35)' fill='%23f07098'/%3E%3Cellipse cx='134' cy='33' rx='2.8' ry='3.8' transform='rotate(14 134 33)' fill='%23ff99ba'/%3E%3Cellipse cx='248' cy='38' rx='2.8' ry='3.8' transform='rotate(-12 248 38)' fill='%23e85a86'/%3E%3C/g%3E%3C/svg%3E") 0 100% / 260px 58px repeat-x;
 }
-/* Heritage Stone-Masonry Mountain Tunnel (Khun Tan / Japanese countryside style) */
+/* Heritage Stone-Masonry Mountain Tunnel (Ghibli forested ridge + cutaway brick-vaulted gallery) */
 .rx-prop--tunnel {
   bottom: var(--track-h);
-  z-index: 5;
+  z-index: 2;
 }
 .rx-tunnel {
   position: relative;
-  height: clamp(230px, 34vh, 330px);
+  height: clamp(265px, 37vh, 360px);
 }
-.rx-tunnel-hill {
+.rx-tunnel-ridge {
   position: absolute;
-  inset: 0 -32px 0 -32px;
+  inset: 0 -46px 0 -46px;
+  width: calc(100% + 92px);
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  filter: brightness(calc(1 - var(--night) * 0.42)) drop-shadow(0 -8px 24px oklch(8% 0.03 260 / 0.34));
+}
+/* Cutaway brick-vaulted stone railway gallery aligned seamlessly to the entrance/exit portals */
+.rx-tunnel-gallery {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 0;
+  height: 172px;
   overflow: hidden;
-  /* Organic asymmetric forested mountain ridge silhouette instead of a flat geometric oval */
-  clip-path: polygon(
-    0% 100%,
-    1.5% 58%,
-    6% 36%,
-    14% 22%,
-    25% 12%,
-    38% 6%,
-    52% 4%,
-    67% 8%,
-    80% 16%,
-    90% 29%,
-    97% 50%,
-    100% 100%
-  );
-  background:
-    radial-gradient(ellipse 64% 46% at 32% 18%, color-mix(in srgb, var(--grade-a) 22%, transparent) 0%, transparent 66%),
-    radial-gradient(ellipse 46% 52% at 74% 38%, oklch(10% 0.02 250 / 0.42) 0%, transparent 70%),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--near) 56%, oklch(34% 0.06 178)) 0%,
-      color-mix(in srgb, var(--panel) 84%, oklch(20% 0.035 245)) 48%,
-      color-mix(in srgb, var(--mat) 96%, oklch(11% 0.02 340)) 100%
-    );
+  border-top: 2px solid oklch(84% 0.02 72 / 0.24);
+  background: linear-gradient(180deg, oklch(12% 0.02 330) 0%, oklch(8% 0.018 335) 58%, oklch(6% 0.015 340) 100%);
+  box-shadow: inset 0 14px 26px oklch(3% 0.01 340 / 0.85);
 }
-/* Soft painterly rock shelves & misty slope depth (zero geometric diagonal stripes) */
-.rx-tunnel-strata {
-  position: absolute;
-  inset: 0;
-  opacity: 0.52;
-  background:
-    radial-gradient(ellipse 32% 24% at 24% 46%, oklch(78% 0.03 185 / 0.14) 0%, transparent 72%),
-    radial-gradient(ellipse 38% 26% at 54% 34%, oklch(72% 0.04 175 / 0.12) 0%, transparent 70%),
-    radial-gradient(ellipse 34% 28% at 78% 52%, oklch(8% 0.02 340 / 0.36) 0%, transparent 74%),
-    radial-gradient(ellipse 44% 22% at 42% 72%, oklch(8% 0.02 340 / 0.48) 0%, transparent 76%);
-}
-/* Feathered woodland & moss canopy silhouettes softening the upper ridge */
-.rx-tunnel-foliage {
+/* Heavy stone parapet cornice crowning the cutaway gallery */
+.rx-tunnel-cornice {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 76px;
-  opacity: 0.78;
-  background:
-    radial-gradient(ellipse 42px 26px at 14% 42%, color-mix(in srgb, var(--near) 48%, oklch(36% 0.07 158)) 48%, transparent 74%),
-    radial-gradient(ellipse 56px 30px at 31% 28%, color-mix(in srgb, var(--near) 44%, oklch(40% 0.08 155)) 48%, transparent 74%),
-    radial-gradient(ellipse 52px 28px at 50% 22%, color-mix(in srgb, var(--near) 46%, oklch(35% 0.07 162)) 48%, transparent 74%),
-    radial-gradient(ellipse 54px 30px at 69% 30%, color-mix(in srgb, var(--near) 44%, oklch(38% 0.08 156)) 48%, transparent 74%),
-    radial-gradient(ellipse 44px 26px at 86% 44%, color-mix(in srgb, var(--near) 50%, oklch(32% 0.06 165)) 48%, transparent 74%);
+  height: 16px;
+  z-index: 3;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='16' viewBox='0 0 96 16'%3E%3Crect x='0' y='0' width='96' height='12' fill='%236c606d'/%3E%3Crect x='0' y='0' width='96' height='2' fill='%23b9adb8' opacity='0.48'/%3E%3Crect x='0' y='12' width='96' height='4' fill='%23251d2a' opacity='0.82'/%3E%3Cpath d='M32 0 V12 M64 0 V12 M96 0 V12' stroke='%232e2433' stroke-width='1.2' opacity='0.65'/%3E%3C/svg%3E") 0 0 / 96px 16px repeat-x;
 }
-/* Warm amber interior tunnel sconces glowing along the mountain span */
-.rx-tunnel-sconces {
+/* Delicate creeping moss & hanging rainforest vines draping over the stone cornice */
+.rx-tunnel-vines {
   position: absolute;
-  left: 72px;
-  right: 72px;
-  bottom: 92px;
-  height: 44px;
-  opacity: 0.34;
-  background:
-    radial-gradient(circle 18px at 50% 50%, oklch(88% 0.14 78 / 0.65) 0%, transparent 72%) 0 0 / 160px 44px repeat-x;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  z-index: 4;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='36' viewBox='0 0 220 36'%3E%3Cg fill='%23335e4f' opacity='0.9'%3E%3Cpath d='M8 0 H54 C46 11 36 14 26 10 C18 14 12 10 8 0 Z'/%3E%3Cpath d='M118 0 H176 C166 12 152 16 142 10 C132 14 122 10 118 0 Z'/%3E%3C/g%3E%3Cg fill='%235b9172' opacity='0.78'%3E%3Cellipse cx='24' cy='5' rx='9' ry='3.5'/%3E%3Cellipse cx='144' cy='6' rx='11' ry='3.8'/%3E%3Cpath d='M36 9 Q38 22 33 30 M38 14 L43 17 M36 22 L31 24' stroke='%234c8266' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M158 10 Q154 24 160 33 M156 17 L150 20 M158 25 L163 27' stroke='%234c8266' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 220px 36px repeat-x;
+}
+/* Repeating arched stone-brick tunnel alcoves with vintage warm brass sconce lights */
+.rx-tunnel-vault {
+  position: absolute;
+  inset: 14px 0 0 0;
+  z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='158' viewBox='0 0 180 158'%3E%3Cdefs%3E%3CradialGradient id='tl' cx='50%25' cy='40%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23ffdfa0' stop-opacity='0.52'/%3E%3Cstop offset='42%25' stop-color='%23d98a4a' stop-opacity='0.18'/%3E%3Cstop offset='100%25' stop-color='%23d98a4a' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='pil' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23493f4d'/%3E%3Cstop offset='50%25' stop-color='%23332b38'/%3E%3Cstop offset='100%25' stop-color='%231d1722'/%3E%3C/linearGradient%3E%3C/defs%3E%3C!-- Brick masonry wall courses inside the recessed alcove --%3E%3Cg stroke='%23332636' stroke-width='1' opacity='0.55'%3E%3Cpath d='M0 24 H180 M0 44 H180 M0 64 H180 M0 84 H180 M0 104 H180 M0 124 H180 M0 144 H180'/%3E%3C/g%3E%3C!-- Recessed dark arched vault niche --%3E%3Cpath d='M22 158 V58 C22 24 52 12 90 12 C128 12 158 24 158 58 V158 Z' fill='%23110c16' opacity='0.78'/%3E%3C!-- Warm sconce light glow inside each arched alcove --%3E%3Ccircle cx='90' cy='58' r='54' fill='url(%23tl)'/%3E%3Crect x='87' y='46' width='6' height='9' rx='2' fill='%232e222b' stroke='%23c49a5c' stroke-width='0.9'/%3E%3Ccircle cx='90' cy='52' r='2.6' fill='%23fff4cc'/%3E%3C!-- Sculpted stone arch rib & flanking masonry pilasters --%3E%3Cpath d='M18 158 V56 C18 20 50 7 90 7 C130 7 162 20 162 56 V158' fill='none' stroke='%23594d5e' stroke-width='7'/%3E%3Cpath d='M18 158 V56 C18 20 50 7 90 7 C130 7 162 20 162 56 V158' fill='none' stroke='%239b8c9c' stroke-width='1.1' opacity='0.35'/%3E%3Crect x='0' y='0' width='19' height='158' fill='url(%23pil)'/%3E%3Crect x='161' y='0' width='19' height='158' fill='url(%23pil)'/%3E%3C!-- Lower stone wainscot dado --%3E%3Crect x='0' y='132' width='180' height='26' fill='%23241d2b' opacity='0.78'/%3E%3Cline x1='0' y1='132' x2='180' y2='132' stroke='%23635568' stroke-width='1.4' opacity='0.6'/%3E%3C/svg%3E") 0 0 / 180px 100% repeat-x;
 }
 .rx-tunnel-portal {
   position: absolute;
   bottom: -2px;
   width: 118px;
   height: 194px;
-  z-index: 3;
+  z-index: 5;
   filter: drop-shadow(0 8px 18px oklch(4% 0.02 340 / 0.68));
 }
 .rx-tunnel-portal svg {
@@ -2510,7 +2493,12 @@
     bottom: calc(var(--track-h) - 9px);
   }
   .rx-tunnel {
-    height: clamp(168px, 26dvh, 230px);
+    height: clamp(190px, 28dvh, 250px);
+  }
+  .rx-tunnel-gallery {
+    left: 16px;
+    right: 16px;
+    height: 128px;
   }
   .rx-tunnel-portal {
     width: 86px;

@@ -299,11 +299,60 @@ const SPAN_ART = {
   ),
   tunnel: ({ len }) => (
     <div className="rx-tunnel" style={{ width: len }}>
-      <div className="rx-tunnel-hill">
-        <div className="rx-tunnel-strata" aria-hidden="true" />
-        <div className="rx-tunnel-foliage" aria-hidden="true" />
+      {/* Sculpted multi-layer Ghibli forested mountain ridge rising organically above the stone tunnel */}
+      <svg
+        className="rx-tunnel-ridge"
+        viewBox="0 0 1000 320"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="tr-back" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#4f7482" stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#2e4a59" stopOpacity="0.96" />
+            <stop offset="100%" stopColor="#1b2a38" />
+          </linearGradient>
+          <linearGradient id="tr-mid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#355b5a" />
+            <stop offset="52%" stopColor="#223b45" />
+            <stop offset="100%" stopColor="#141e2c" />
+          </linearGradient>
+          <linearGradient id="tr-cliff" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#4e5964" />
+            <stop offset="45%" stopColor="#323847" />
+            <stop offset="100%" stopColor="#1b1c29" />
+          </linearGradient>
+        </defs>
+        {/* Distant misty forested shoulder softening the mountain silhouette into the painted sky */}
+        <path
+          d="M0 320 L0 198 C35 160 85 112 155 86 C235 56 320 44 410 38 C515 30 615 36 710 56 C800 76 885 110 950 154 C978 174 994 192 1000 206 L1000 320 Z"
+          fill="url(#tr-back)"
+        />
+        {/* Lush rainforest tree-crown silhouettes along the mountain crest */}
+        <path
+          d="M62 150 C76 122 104 114 124 128 C142 98 182 90 206 108 C228 74 274 66 306 86 C334 52 386 44 422 64 C458 34 516 32 552 56 C588 38 640 42 670 68 C704 54 750 64 776 92 C808 82 852 94 876 122 C902 118 934 132 950 162 L950 220 L62 220 Z"
+          fill="url(#tr-mid)"
+        />
+        {/* Sculpted dark rocky cliff embankment resting directly over the stone tunnel vault */}
+        <path
+          d="M28 320 L38 176 C95 148 185 128 290 120 C415 110 585 110 710 122 C820 132 908 152 964 178 L972 320 Z"
+          fill="url(#tr-cliff)"
+        />
+        {/* Sunlit upper moss & mist highlights hugging the rocky brow */}
+        <path
+          d="M84 164 C168 134 290 116 455 114 C625 112 765 126 914 162 C825 146 665 134 490 134 C315 134 172 146 84 164 Z"
+          fill="#8ebda8"
+          opacity="0.28"
+        />
+      </svg>
+
+      {/* Architectural Cutaway Heritage Brick-Vaulted Tunnel Gallery behind the train */}
+      <div className="rx-tunnel-gallery" aria-hidden="true">
+        <div className="rx-tunnel-cornice" />
+        <div className="rx-tunnel-vines" />
+        <div className="rx-tunnel-vault" />
       </div>
-      <div className="rx-tunnel-sconces" aria-hidden="true" />
+
       <TunnelPortal side="in" />
       <TunnelPortal side="out" />
     </div>
