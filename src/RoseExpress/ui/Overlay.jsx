@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { journey, useJourney, CARRIAGES } from "../engine/store.js";
 import { classifyMediaAspect, computeWorkMotion, parseHighlightMetric, stopProgressAt } from "../engine/cinema.js";
 import { STOPS, STAMP_STOPS } from "../data/stations.js";
@@ -21,73 +21,132 @@ import {
 } from "./Icons.jsx";
 
 /**
- * Aspect-adaptive luxury gallery portal.
- * Automatically detects the natural ratio of ANY idol promo poster or photo
- * (9:16 story, 2:3 flyer, 4:5 IG promo, 1:1 square, 3:2/16:9 landscape, 21:9 banner)
- * and morphs the sculpted double-bezel frame to hug the artwork cleanly with zero awkward cropping.
+ * Aspect-adaptive luxury gallery portal + tightly anchored frame ornaments.
+ * Wraps the sculpted double-bezel frame and all variant ornaments (vinyl disc, stacked Polaroid,
+ * orbiting arch halo, finale rays, and bottom tether) inside a shrink-wrapped `.rx-portal-shell`
+ * that carries `data-aspect` and `--img-ar` so every ornament hugs the exact frame bounds
+ * across 9:16, 2:3, 4:5, 1:1, 3:2, 16:9, and 21:9 media without detaching.
  */
 function AdaptivePortal({ media, alt, variant, stop, lang, isActive, hasVideo, onClick }) {
+  const mediaRef = useRef(null);
   const [aspect, setAspect] = useState({ kind: "wide", ratio: 1.5 });
 
-  const handleLoad = (e) => {
-    const el = e.currentTarget;
+  const syncAspect = (el) => {
+    if (!el) return;
     const w = el.naturalWidth || el.videoWidth;
     const h = el.naturalHeight || el.videoHeight;
     if (!w || !h) return;
-    setAspect(classifyMediaAspect(w, h));
+    const next = classifyMediaAspect(w, h);
+    setAspect((prev) =>
+      prev.kind === next.kind && Math.abs(prev.ratio - next.ratio) < 0.005 ? prev : next,
+    );
   };
+
+  useLayoutEffect(() => {
+    const el = mediaRef.current;
+    if (el && ((el.complete && el.naturalWidth) || el.videoWidth)) {
+      syncAspect(el);
+    }
+  }, [media?.src]);
 
   return (
     <div
-      className="rx-portal"
+      className="rx-portal-shell"
       data-aspect={aspect.kind}
       style={{ "--img-ar": aspect.ratio }}
-      role="button"
-      tabIndex={isActive ? 0 : -1}
-      onClick={onClick}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-      aria-label={alt}
     >
-      <div className="rx-portal-inner">
-        {media?.type === "video" ? (
-          <video src={media.src} autoPlay muted loop playsInline onLoadedMetadata={handleLoad} />
-        ) : media?.src ? (
-          <img
-            src={media.src}
-            alt={alt}
-            decoding="async"
-            onLoad={handleLoad}
-            className="rx-media-art"
-          />
-        ) : null}
+      {variant === "arch" && (
+        <svg className="rx-arch-halo" viewBox="0 0 360 360" aria-hidden="true">
+          <circle cx="180" cy="180" r="168" className="rx-halo-ring" />
+          <circle cx="180" cy="180" r="154" className="rx-halo-ring rx-halo-ring--inner" />
+          <circle cx="180" cy="12" r="4" className="rx-halo-dot" />
+          <circle cx="348" cy="180" r="3" className="rx-halo-dot" />
+          <circle cx="180" cy="348" r="4" className="rx-halo-dot" />
+          <circle cx="12" cy="180" r="3" className="rx-halo-dot" />
+        </svg>
+      )}
 
-        <div className="rx-portal-gleam" aria-hidden="true" />
-        <div className="rx-portal-flare" aria-hidden="true" />
+      {variant === "polaroid" && (
+        <div className="rx-polaroid-back" aria-hidden="true">
+          {media?.type === "image" && media?.src && (
+            <img src={media.src} alt="" decoding="async" />
+          )}
+        </div>
+      )}
 
-        {variant !== "polaroid" && (
-          <span className="rx-portal-stamp">
-            {stop.code} · {stop.short[lang]}
-          </span>
-        )}
+      {variant === "cinema" && (
+        <div className={`rx-vinyl-disc ${hasVideo ? "is-mv" : ""}`} aria-hidden="true">
+          <div className="rx-vinyl-rotor">
+            <span />
+          </div>
+        </div>
+      )}
 
-        {isActive && hasVideo && (
-          <span className="rx-portal-play" aria-hidden="true">
-            <IconPlay size={20} />
-          </span>
+      {variant === "finale" && <div className="rx-finale-rays" aria-hidden="true" />}
+
+      <div
+        className="rx-portal"
+        data-aspect={aspect.kind}
+        role="button"
+        tabIndex={isActive ? 0 : -1}
+        onClick={onClick}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick();
+          }
+        }}
+        aria-label={alt}
+      >
+        <div className="rx-portal-inner">
+          {media?.type === "video" ? (
+            <video
+              ref={mediaRef}
+              src={media.src}
+              autoPlay
+              muted
+              loop
+              playsInline
+              onLoadedMetadata={(e) => syncAspect(e.currentTarget)}
+            />
+          ) : media?.src ? (
+            <img
+              ref={mediaRef}
+              src={media.src}
+              alt={alt}
+              decoding="async"
+              onLoad={(e) => syncAspect(e.currentTarget)}
+              className="rx-media-art"
+            />
+          ) : null}
+
+          <div className="rx-portal-gleam" aria-hidden="true" />
+          <div className="rx-portal-flare" aria-hidden="true" />
+
+          {variant !== "polaroid" && (
+            <span className="rx-portal-stamp">
+              {stop.code} · {stop.short[lang]}
+            </span>
+          )}
+
+          {isActive && hasVideo && (
+            <span className="rx-portal-play" aria-hidden="true">
+              <IconPlay size={20} />
+            </span>
+          )}
+        </div>
+
+        {variant === "polaroid" && (
+          <div className="rx-polaroid-chin" aria-hidden="true">
+            <span>{stop.code}</span>
+            <em>{stop.name[lang]}</em>
+          </div>
         )}
       </div>
 
-      {variant === "polaroid" && (
-        <div className="rx-polaroid-chin" aria-hidden="true">
-          <span>{stop.code}</span>
-          <em>{stop.name[lang]}</em>
-        </div>
-      )}
+      <div className="rx-tether" aria-hidden="true">
+        <i />
+      </div>
     </div>
   );
 }
@@ -423,50 +482,17 @@ export function CinemaHud({ lang, setLang }) {
                 >
                   {/* Visual Portal Column */}
                   <div className="rx-portal-col">
-                    <div className="rx-portal-shell">
-                      {variant === "arch" && (
-                        <svg className="rx-arch-halo" viewBox="0 0 360 360" aria-hidden="true">
-                          <circle cx="180" cy="180" r="168" className="rx-halo-ring" />
-                          <circle cx="180" cy="180" r="154" className="rx-halo-ring rx-halo-ring--inner" />
-                          <circle cx="180" cy="12" r="4" className="rx-halo-dot" />
-                          <circle cx="348" cy="180" r="3" className="rx-halo-dot" />
-                          <circle cx="180" cy="348" r="4" className="rx-halo-dot" />
-                          <circle cx="12" cy="180" r="3" className="rx-halo-dot" />
-                        </svg>
-                      )}
-
-                      {variant === "polaroid" && (
-                        <div className="rx-polaroid-back" aria-hidden="true">
-                          {media?.type === "image" && media?.src && (
-                            <img src={media.src} alt="" decoding="async" />
-                          )}
-                        </div>
-                      )}
-
-                      {variant === "cinema" && (
-                        <div className={`rx-vinyl-disc ${ev.videoId ? "is-mv" : ""}`} aria-hidden="true">
-                          <span />
-                        </div>
-                      )}
-
-                      {variant === "finale" && <div className="rx-finale-rays" aria-hidden="true" />}
-
-                      <AdaptivePortal
-                        key={media?.src ?? ev.id}
-                        media={media}
-                        alt={ev.title[lang]}
-                        variant={variant}
-                        stop={stop}
-                        lang={lang}
-                        isActive={isActive}
-                        hasVideo={Boolean(ev.videoId)}
-                        onClick={onPortalClick}
-                      />
-                    </div>
-
-                    <div className="rx-tether" aria-hidden="true">
-                      <i />
-                    </div>
+                    <AdaptivePortal
+                      key={media?.src ?? ev.id}
+                      media={media}
+                      alt={ev.title[lang]}
+                      variant={variant}
+                      stop={stop}
+                      lang={lang}
+                      isActive={isActive}
+                      hasVideo={Boolean(ev.videoId)}
+                      onClick={onPortalClick}
+                    />
                   </div>
 
                   {/* Frameless Open-Sky Editorial Copy with oversized chapter watermark */}

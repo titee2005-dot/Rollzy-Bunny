@@ -988,31 +988,48 @@
 }
 
 .rx-portal-col {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
 }
 
+/* Shrink-wrapped shell that ALWAYS matches the exact painted dimensions of `.rx-portal`,
+   so every frame ornament (vinyl disc, stacked Polaroid, arch halo, finale rays, tether)
+   stays tightly anchored across 9:16, 2:3, 4:5, 1:1, 3:2, 16:9, and 21:9 media */
 .rx-portal-shell {
+  --frame-h: clamp(220px, 36vh, 348px);
   position: relative;
-  width: 100%;
+  width: min(100%, calc(var(--frame-h) * var(--img-ar, 1.5)));
+  max-width: 100%;
   display: grid;
   place-items: center;
+}
+/* Vertical 4:5 & 9:16 promo posters stand taller so every poster detail shines */
+.rx-portal-shell[data-aspect="portrait"] {
+  --frame-h: clamp(248px, 40.5vh, 386px);
+}
+.rx-portal-shell[data-aspect="tall"] {
+  --frame-h: clamp(256px, 41.5vh, 396px);
+}
+.rx-portal-shell[data-aspect="square"] {
+  --frame-h: clamp(232px, 37.5vh, 354px);
+}
+.rx-portal-shell[data-aspect="ultra"] {
+  --frame-h: clamp(178px, 27vh, 255px);
 }
 .rx-work.is-active .rx-portal-shell {
   animation: rx-float 5.4s ease-in-out infinite;
 }
 
-/* Luxury Double-Bezel Aspect-Adaptive Gallery Frame:
-   Automatically hugs 9:16, 2:3, 4:5, 1:1, 3:2, 16:9, and 21:9 promo posters & photos cleanly */
+/* Luxury Double-Bezel Aspect-Adaptive Gallery Frame */
 .rx-portal {
   --frame-r: clamp(18px, 1.9vw, 26px);
   position: relative;
   z-index: 2;
-  width: auto;
-  max-width: 100%;
-  height: clamp(220px, 36vh, 355px);
+  width: 100%;
+  height: auto;
   aspect-ratio: var(--img-ar, 1.5);
   padding: 7px;
   border-radius: var(--frame-r);
@@ -1029,22 +1046,7 @@
     0 0 42px color-mix(in srgb, var(--accent) 26%, transparent);
   cursor: pointer;
   transform-style: preserve-3d;
-  transition: transform 0.35s var(--ease-out), border-color 0.25s, box-shadow 0.3s, aspect-ratio 0.35s var(--ease-out);
-}
-/* Vertical 4:5 & 9:16 promo posters stand taller so every poster detail shines */
-.rx-portal[data-aspect="portrait"] {
-  height: clamp(248px, 41vh, 390px);
-}
-.rx-portal[data-aspect="tall"] {
-  height: clamp(256px, 42vh, 400px);
-}
-.rx-portal[data-aspect="square"] {
-  height: clamp(232px, 38vh, 358px);
-}
-.rx-portal[data-aspect="ultra"] {
-  width: 100%;
-  height: auto;
-  max-height: clamp(190px, 30vh, 280px);
+  transition: transform 0.35s var(--ease-out), border-color 0.25s, box-shadow 0.3s;
 }
 
 .rx-portal-inner {
@@ -1109,42 +1111,57 @@
   opacity: calc(var(--ease) * 0.82);
 }
 
-/* ---- VARIANT 1: CINEMA (Widescreen + Peeking Spinning Vinyl Disc) ---- */
+/* ---- VARIANT 1: CINEMA (Aspect-Adaptive Sleeve + Tightly Anchored Peeking Vinyl Disc) ---- */
+.rx-work--cinema .rx-portal-shell {
+  /* Leave subtle breathing room on the right so the peeking vinyl never collides with editorial copy */
+  width: min(calc(100% - 54px), calc(var(--frame-h) * var(--img-ar, 1.5)));
+  margin-right: 24px;
+}
 .rx-vinyl-disc {
   position: absolute;
-  right: -18px;
+  right: 0;
   top: 50%;
-  width: clamp(160px, 24vh, 220px);
-  height: clamp(160px, 24vh, 220px);
-  border-radius: 50%;
+  height: min(68%, 184px);
+  width: auto;
+  aspect-ratio: 1;
   z-index: 1;
-  transform: translate(0, -50%);
+  pointer-events: none;
+  transform: translate3d(34%, -50%, 0);
+  opacity: 0.78;
+  transition: transform 0.55s var(--ease-out), opacity 0.35s;
+}
+.rx-vinyl-rotor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
   background:
-    radial-gradient(circle at center, var(--badge) 0 17%, var(--accent) 17.5% 19%, transparent 19.5%),
+    radial-gradient(circle at center, var(--badge) 0 18%, var(--accent) 18.5% 20.5%, transparent 21%),
     repeating-radial-gradient(circle at center, oklch(14% 0.015 340) 0 3px, oklch(20% 0.02 340) 3px 6px);
   border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent);
   box-shadow: 0 14px 36px oklch(4% 0.02 340 / 0.62);
-  opacity: 0.72;
-  transition: transform 0.55s var(--ease-out), opacity 0.35s;
+  transition: transform 0.65s var(--ease-out);
 }
-.rx-vinyl-disc span {
+.rx-vinyl-rotor span {
   position: absolute;
-  inset: 46%;
+  inset: 45%;
   border-radius: 50%;
   background: var(--mat);
   border: 1.5px solid var(--accent-soft);
 }
 .rx-vinyl-disc.is-mv {
-  right: -46px;
-  opacity: 0.94;
-  animation: rx-vinyl-spin 11s linear infinite;
+  transform: translate3d(42%, -50%, 0);
+  opacity: 0.96;
+}
+.rx-vinyl-disc.is-mv .rx-vinyl-rotor {
+  animation: rx-spin 11s linear infinite;
 }
 .rx-work--cinema .rx-portal-shell:hover .rx-vinyl-disc {
-  transform: translate(26px, -50%) rotate(45deg);
-  opacity: 0.95;
+  transform: translate3d(48%, -50%, 0);
+  opacity: 0.98;
 }
-.rx-work--cinema .rx-portal-shell:hover .rx-vinyl-disc.is-mv {
-  transform: translate(12px, -50%);
+.rx-work--cinema .rx-portal-shell:hover .rx-vinyl-disc:not(.is-mv) .rx-vinyl-rotor {
+  transform: rotate(38deg);
 }
 
 /* ---- VARIANT 2: MIRRORED (Right-Side Portal + Left-Sweeping Copy) ---- */
@@ -1169,16 +1186,20 @@
 .rx-work--mirrored .rx-portal {
   border-radius: 26px 14px 26px 14px;
 }
+.rx-work--mirrored .rx-portal-inner {
+  border-radius: 20px 8px 20px 8px;
+}
 
 /* ---- VARIANT 3: POLAROID (Interactive Dual-Layer Commemorative Matte Print) ---- */
 .rx-work--polaroid .rx-portal-shell {
-  width: auto;
-  max-width: min(100%, 460px);
+  width: min(100%, 440px, calc(var(--frame-h) * var(--img-ar, 1.5)));
 }
 .rx-work--polaroid .rx-portal {
   --frame-r: 12px;
   display: flex;
   flex-direction: column;
+  height: auto;
+  aspect-ratio: auto;
   padding: 9px 9px 0;
   border-radius: 12px;
   border: 1px solid oklch(99% 0.01 72 / 0.85);
@@ -1189,8 +1210,9 @@
     0 0 36px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 .rx-work--polaroid .rx-portal-inner {
-  flex: 1;
-  min-height: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--img-ar, 1.5);
   border-radius: 6px;
 }
 .rx-polaroid-chin {
@@ -1222,14 +1244,14 @@
 }
 .rx-polaroid-back {
   position: absolute;
-  inset: 4px;
+  inset: 0;
   z-index: 1;
+  padding: 9px 9px 30px;
   border-radius: 12px;
-  border: 8px solid color-mix(in srgb, var(--accent-soft) 72%, var(--paper));
-  border-bottom-width: 28px;
-  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--accent-soft) 55%, oklch(96% 0.015 70));
+  background: linear-gradient(165deg, color-mix(in srgb, var(--accent-soft) 40%, var(--paper)) 0%, var(--paper) 100%);
   overflow: hidden;
-  opacity: 0.72;
+  opacity: 0.76;
   transform: rotate(calc(5deg + var(--tilt) * 3deg)) translate3d(12px, 6px, -24px);
   box-shadow: 0 18px 42px oklch(5% 0.02 340 / 0.44);
   transition: transform 0.55s var(--ease-out), opacity 0.35s;
@@ -1237,12 +1259,13 @@
 .rx-polaroid-back img {
   width: 100%;
   height: 100%;
+  border-radius: 6px;
   object-fit: cover;
   filter: saturate(0.6) brightness(0.65) blur(1px);
   display: block;
 }
 .rx-work--polaroid .rx-portal-shell:hover .rx-polaroid-back {
-  transform: rotate(9.2deg) translate3d(24px, 12px, -24px);
+  transform: rotate(8.8deg) translate3d(22px, 11px, -24px);
   opacity: 0.92;
 }
 
@@ -1251,12 +1274,11 @@
   grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
 }
 .rx-work--arch .rx-portal-shell {
-  width: auto;
-  max-width: min(100%, 420px);
+  --frame-h: clamp(238px, 38.5vh, 356px);
+  width: min(100%, 420px, calc(var(--frame-h) * var(--img-ar, 1.5)));
 }
 .rx-work--arch .rx-portal {
   --frame-r: 26px;
-  height: clamp(238px, 39vh, 360px);
   /* Graceful shallow romantic arch crown that NEVER chops off square/portrait poster corner text */
   border-radius: 42% 42% 24px 24px / 14% 14% 24px 24px;
   padding: 8px;
@@ -1270,19 +1292,24 @@
   border-radius: 42% 42% 18px 18px / 14% 14% 18px 18px;
 }
 .rx-work--arch .rx-portal-stamp {
-  top: auto;
-  bottom: 12px;
+  bottom: 11px;
   left: 50%;
   transform: translateX(-50%);
 }
 .rx-arch-halo {
   position: absolute;
-  width: clamp(300px, 47vh, 430px);
-  height: clamp(300px, 47vh, 430px);
+  width: min(124%, 440px);
+  height: auto;
+  aspect-ratio: 1;
   z-index: 1;
   pointer-events: none;
   color: var(--accent);
   animation: rx-spin 30s linear infinite;
+}
+.rx-portal-shell[data-aspect="portrait"] .rx-arch-halo,
+.rx-portal-shell[data-aspect="tall"] .rx-arch-halo {
+  width: auto;
+  height: min(116%, 424px);
 }
 .rx-halo-ring {
   fill: none;
@@ -1309,11 +1336,10 @@
   justify-items: center;
 }
 .rx-work--finale .rx-portal-shell {
-  width: auto;
-  max-width: min(74vw, 460px);
+  --frame-h: clamp(134px, 20vh, 196px);
+  width: min(74vw, 460px, calc(var(--frame-h) * var(--img-ar, 1.5)));
 }
 .rx-work--finale .rx-portal {
-  height: clamp(134px, 20vh, 196px);
   border-radius: 22px;
 }
 .rx-work--finale .rx-tether {
@@ -1401,17 +1427,18 @@
 .rx-portal-stamp {
   position: absolute;
   z-index: 3;
-  top: 12px;
-  left: 14px;
-  padding: 4px 10px;
+  bottom: 10px;
+  left: 10px;
+  padding: 3.5px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mat) 84%, transparent);
+  background: color-mix(in srgb, var(--mat) 82%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 44%, transparent);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--accent-soft);
+  white-space: nowrap;
 }
 
 .rx-portal-play {
@@ -1436,12 +1463,14 @@
   background: var(--badge);
 }
 
-/* Luminous rising memory tether descending from the work toward the moving train */
+/* Luminous rising memory tether magnetically pinned to the bottom center of `.rx-portal-shell` */
 .rx-tether {
-  position: relative;
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
   width: 1px;
   height: clamp(24px, 4.6vh, 48px);
-  margin-top: 2px;
+  pointer-events: none;
   background: linear-gradient(
     180deg,
     var(--accent) 0%,
@@ -1449,7 +1478,7 @@
     transparent 100%
   );
   transform-origin: top center;
-  transform: scaleY(var(--ease));
+  transform: translateX(-50%) scaleY(var(--ease));
   opacity: calc(var(--ease) * 0.85);
 }
 .rx-tether i {
@@ -2359,38 +2388,40 @@
   .rx-work--mirrored .rx-work-copy {
     order: initial;
   }
-  .rx-work--arch .rx-portal-shell {
-    width: auto;
-    max-width: min(76vw, 270px);
+  .rx-portal-shell,
+  .rx-work--cinema .rx-portal-shell,
+  .rx-work--polaroid .rx-portal-shell,
+  .rx-work--finale .rx-portal-shell {
+    --frame-h: clamp(148px, 24dvh, 212px);
+    width: min(100%, calc(var(--frame-h) * var(--img-ar, 1.5)));
+    margin-right: 0;
   }
-  .rx-arch-halo {
-    width: 246px;
-    height: 246px;
+  .rx-portal-shell[data-aspect="portrait"],
+  .rx-portal-shell[data-aspect="tall"],
+  .rx-portal-shell[data-aspect="square"],
+  .rx-work--arch .rx-portal-shell {
+    --frame-h: clamp(172px, 27dvh, 236px);
+  }
+  .rx-work--arch .rx-portal-shell {
+    width: min(76vw, 276px, calc(var(--frame-h) * var(--img-ar, 1.5)));
   }
   .rx-work--polaroid .rx-portal-shell {
-    width: auto;
-    max-width: min(82vw, 310px);
+    width: min(82vw, 310px, calc(var(--frame-h) * var(--img-ar, 1.5)));
   }
   .rx-work--finale .rx-portal-shell {
-    width: auto;
-    max-width: min(86vw, 350px);
+    width: min(86vw, 350px, calc(var(--frame-h) * var(--img-ar, 1.5)));
   }
-  .rx-portal,
-  .rx-portal[data-aspect="wide"],
-  .rx-work--polaroid .rx-portal,
-  .rx-work--finale .rx-portal {
-    height: clamp(148px, 24dvh, 215px);
-  }
-  .rx-portal[data-aspect="portrait"],
-  .rx-portal[data-aspect="tall"],
-  .rx-portal[data-aspect="square"],
-  .rx-work--arch .rx-portal {
-    height: clamp(172px, 27dvh, 240px);
-  }
-  .rx-portal[data-aspect="ultra"] {
-    width: 100%;
+  .rx-arch-halo {
+    width: min(122%, 256px);
     height: auto;
-    max-height: 180px;
+  }
+  .rx-portal-shell[data-aspect="portrait"] .rx-arch-halo,
+  .rx-portal-shell[data-aspect="tall"] .rx-arch-halo {
+    width: auto;
+    height: min(114%, 256px);
+  }
+  .rx-portal-shell[data-aspect="ultra"] {
+    --frame-h: clamp(120px, 19dvh, 175px);
   }
   .rx-vinyl-disc,
   .rx-tether,
@@ -2557,6 +2588,7 @@
   .rx-drive-hint,
   .rx-arch-halo,
   .rx-vinyl-disc,
+  .rx-vinyl-rotor,
   .rx-finale-rays,
   .rx-portal-shell,
   .rx-portal img {
