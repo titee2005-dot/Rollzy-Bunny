@@ -16,12 +16,14 @@ import { thing } from "./things.js";
 const CALM = matchMedia("(prefers-reduced-motion: reduce)"), PANEL = (c, w, h, line, shade) => panel(c, w, h, line, shade), SLAB = (c, w, h, fill) => slab(c, w, h, fill), SIGN = (c, w, h, i) => sign(c, i);
 // page 0 is the fan's own, the parts of the year follow
 const LAST = PERIODS.length, LABELS = ["ของฉัน", ...PERIODS.map((p) => p.label.replace(" – ", "–"))], NONE = new Set();
+// the entrance is shown once a visit: after a refresh the fan is back on the page that was open
+const VISIT = "rose-os-page", page = () => { try { const v = sessionStorage.getItem(VISIT); return v === null ? null : Math.min(LAST, Math.max(0, Number(v) || 0)); } catch { return null; } }, BACK = page();
 const wait = (ms) => new Promise((r) => setTimeout(r, CALM.matches ? 0 : ms)), mid = (r) => [r.left + r.width / 2, r.top + r.height / 2];
 const photos = (list, big) => Promise.all(list.map((e) => picture(big ? e.img : small(e.img)).catch(() => {})));
 
 export default function App() {
   const os = useSyncExternalStore(subscribe, current), stage = useStage(), { wide, k, W, H } = stage, list = useMemo(() => held(os), [os]);
-  const [gate, setGate] = useState("shut"), [part, setPart] = useState(0), [cheer, setCheer] = useState(0), [say, setSay] = useState("");
+  const [gate, setGate] = useState(BACK === null ? "shut" : "gone"), [part, setPart] = useState(BACK ?? 0), [cheer, setCheer] = useState(0), [say, setSay] = useState("");
   const [fresh, setFresh] = useState({}), [away, setAway] = useState(NONE), [win, setWin] = useState(null), [recap, setRecap] = useState(false); // away: stickers that are still in the air. win: the open window
   const root = useRef(null), swipe = useRef(null), here = list.filter((e) => !away.has(e.id)), n = here.length, ev = EVENTS.find((e) => e.id === win?.id), tone = TONES[part];
 
@@ -30,8 +32,9 @@ export default function App() {
   const loading = useRef(null);
   useEffect(() => {
     const big = innerWidth >= 860;
-    loading.current = Promise.all([picture(HERO[0].img).catch(() => {}), photos(PERIODS[0].events, big)]).then(async () => { for (const p of PERIODS) await photos(p.events, big); [...HERO, ...PORTRAITS].forEach((p) => picture(p.img).catch(() => {})); });
+    loading.current = Promise.all([picture(HERO[0].img).catch(() => {}), photos(PERIODS[Math.max(0, (BACK ?? 0) - 1)].events, big)]).then(async () => { for (const p of PERIODS) await photos(p.events, big); [...HERO, ...PORTRAITS].forEach((p) => picture(p.img).catch(() => {})); });
   }, []);
+  useEffect(() => { if (gate === "gone") try { sessionStorage.setItem(VISIT, String(part)); } catch { /* the entrance is shown again */ } }, [gate, part]);
   useLayoutEffect(() => { document.body.style.overflow = gate === "gone" && !recap ? "" : "hidden"; }, [gate, recap]);
 
   const go = (to) => { if (to < 0 || to > LAST || to === part) return; setSay(""); setFresh({}); setPart(to); scrollTo({ top: 0, behavior: "instant" }); };
