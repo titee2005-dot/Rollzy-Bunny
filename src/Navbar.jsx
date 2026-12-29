@@ -1,6 +1,6 @@
 // src/Navbar.jsx
 import { useState, useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router-dom"; 
+import { useLocation } from "react-router-dom";
 
 const SECTION_IDS = ["home", "about", "schedule", "discography", "highlight", "social", "gallery", "rollzy"];
 const HEADER_OFFSET = 80;
@@ -146,6 +146,13 @@ function Navbar() {
             display: inline-flex;
             align-items: center;
           }
+          @media (min-width: 721px) {
+            .nav-links { overflow: visible; }
+          }
+          @media (min-width: 721px) and (max-width: 1199px) {
+            .nav { max-width: 100%; flex-direction: column; padding: 10px 20px; }
+            .nav-links { max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 6px; }
+          }
           .nav-link-btn {
             white-space: nowrap;
             font-size: 0.8rem;
@@ -178,8 +185,7 @@ function Navbar() {
           .nav-dropdown-menu {
             position: absolute;
             top: calc(100% + 5px);
-            left: 50%;
-            transform: translateX(-50%);
+            right: 0;
             background: rgba(255, 255, 255, 0.98);
             border: 1px solid rgba(197, 116, 255, 0.3);
             border-radius: 14px;
@@ -203,8 +209,8 @@ function Navbar() {
           }
           
           @keyframes dropdownFadeIn {
-            from { opacity: 0; transform: translate(-50%, -10px); }
-            to { opacity: 1; transform: translate(-50%, 0); }
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: none; }
           }
           
           .nav-dropdown-menu a {
@@ -288,10 +294,6 @@ function Navbar() {
             <a href="/#gallery" onClick={handleNavClick("gallery")} className={linkClass("gallery")}>Gallery</a>
             <a href="/#rollzy" onClick={handleNavClick("rollzy")} className={linkClass("rollzy")}>Rollzy Bunny</a>
             
-            <Link to="/tokens" onClick={closeMenu} className={linkClass("token")}>
-              Tokens
-            </Link>
-
             <div 
               className="nav-dropdown" 
               ref={dropdownRef}
@@ -303,16 +305,18 @@ function Navbar() {
                 onClick={(e) => { 
                   e.preventDefault(); 
                   setIsPinned(!isPinned);
+                  // on a phone the links open at the right end of the row, so bring them into view
+                  if (!isPinned) setTimeout(() => dropdownRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "end" }), 60);
                 }}
               >
                 Special {showSpecial ? '▴' : '▾'}
               </button>
 
-           {/*   {showSpecial && (
+              {showSpecial && (
                 <div className="nav-dropdown-menu">
-                  <Link to="/merch" onClick={handleSpecialLinkClick} className={activeId === 'merch' ? 'active-sub' : ''}>Merch</Link>
+                  <a href="/rose2026-recap/" onClick={handleSpecialLinkClick}>Recap 2026</a>
                 </div>
-              )} */}
+              )}
             </div>
           </div>
         </nav>
