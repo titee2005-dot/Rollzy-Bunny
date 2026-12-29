@@ -2,15 +2,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./Cover.css";
 
-// w: how wide the photo is drawn, y: which height of it shows, x: which side shows on a phone
+// ar: width by height, cx: where Rose stands in the photo, head: where her hair begins, fade: where the photo begins to show,
+// w and y: the part of it that is blurred behind the name, x: which side shows on a phone
 const SHOTS = [
-  { src: "/cover/1.jpg", phone: "/cover/1-phone.jpg", w: 110, y: 0, x: 62, high: 100 },
-  { src: "/cover/2.jpg", w: 128, y: 4, x: 60 },
-  { src: "/cover/3.jpg", w: 140, y: 4, x: 49, dark: true },
-  { src: "/cover/4.jpg", w: 139, y: 0, x: 48 },
-  { src: "/cover/5.jpg", w: 139, y: 6, x: 55, dark: true },
-  { src: "/cover/6.jpg", w: 150, y: 22, x: 45, moved: true },
-  { src: "/cover/7.jpg", w: 140, y: 8, x: 51, dark: true },
+  { src: "/cover/1.jpg", phone: "/cover/1-phone.jpg", ar: 1.778, cx: 0.57, head: 0.015, fade: 4, w: 230, y: 0, x: 62, high: 100 },
+  { src: "/cover/2.jpg", ar: 1.5, cx: 0.55, head: 0.075, fade: 4, w: 128, y: 4, x: 60 },
+  { src: "/cover/3.jpg", ar: 1.5, cx: 0.5, head: 0.05, fade: 2, w: 140, y: 4, x: 49, dark: true },
+  { src: "/cover/4.jpg", ar: 1.5, cx: 0.48, head: 0.08, fade: 12, w: 190, y: 0, x: 48 },
+  { src: "/cover/5.jpg", ar: 1.5, cx: 0.49, head: 0.055, fade: 4, w: 139, y: 6, x: 55, dark: true },
+  { src: "/cover/6.jpg", ar: 1.778, cx: 0.47, head: 0.055, fade: 9, w: 260, y: 13, x: 45 },
+  { src: "/cover/7.jpg", ar: 1.5, cx: 0.48, head: 0.08, fade: 2, w: 140, y: 8, x: 51, dark: true },
 ];
 const TALL = "(max-aspect-ratio: 1/1)";
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -71,22 +72,26 @@ function Cover() {
     >
       <div className="cover-shots">
         {SHOTS.map((shot, i) => seen.includes(i) && (
-          <picture
+          <div
             key={shot.src}
-            className={`cover-shot${i === now ? " cover-shot--on" : i === last ? " cover-shot--last" : ""}${shot.dark ? " cover-shot--dark" : ""}${shot.moved ? " cover-shot--moved" : ""}${i === 0 ? " cover-shot--first" : ""}`}
-            style={{ "--w": `${shot.w}%`, "--y": `${shot.y}%`, "--x": `${shot.x}%`, "--high": `${shot.high ?? 80}%` }}
+            className={`cover-shot${i === now ? " cover-shot--on" : i === last ? " cover-shot--last" : ""}${shot.dark ? " cover-shot--dark" : ""}${i === 0 ? " cover-shot--first" : ""}`}
+            style={{ "--ar": shot.ar, "--cx": shot.cx, "--head": shot.head, "--fade": `${shot.fade}%`, "--w": `${shot.w}%`, "--y": `${shot.y}%`, "--x": `${shot.x}%`, "--high": `${shot.high ?? 80}%` }}
             aria-hidden={i !== now}
           >
-            {shot.phone && <source media={TALL} srcSet={shot.phone} />}
-            <img
-              src={shot.src}
-              alt="Rose BNK48"
-              draggable="false"
-              fetchPriority={i === 0 ? "high" : "auto"}
-              onLoad={() => setReady(true)}
-              onError={() => setReady(true)}
-            />
-          </picture>
+            <img className="cover-soft" src={shot.src} alt="" loading="lazy" draggable="false" />
+            <picture>
+              {shot.phone && <source media={TALL} srcSet={shot.phone} />}
+              <img
+                className="cover-photo"
+                src={shot.src}
+                alt="Rose BNK48"
+                draggable="false"
+                fetchPriority={i === 0 ? "high" : "auto"}
+                onLoad={() => setReady(true)}
+                onError={() => setReady(true)}
+              />
+            </picture>
+          </div>
         ))}
       </div>
 
