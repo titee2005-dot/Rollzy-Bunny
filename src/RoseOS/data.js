@@ -54,6 +54,8 @@ export const HERO = [1, 2, 4, 5, 6, 7].map((n) => { const p = pic(`hero-${n}`); 
 
 /** The light version of one of our photos, for small previews. Other pictures stay as they are. */
 export const small = (src) => src.replace(/^(\/rose-recap\/shots\/[^.]+)\.jpg$/, "$1-s.jpg");
+/** True when the photos of a month stand so large on a computer that the light version would look soft. */
+export const fine = () => innerWidth >= 860 && Math.min(innerWidth / 1366, innerHeight / 768) * (devicePixelRatio || 1) > 1.6;
 
 const cache = new Map();
 /** Load a picture once, ready to be drawn on a canvas. */

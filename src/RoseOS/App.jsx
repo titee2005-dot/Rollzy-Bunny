@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { PETALS, PINK } from "./art.js";
-import { current, EVENTS, HERO, held, known, PERIODS, picture, PORTRAITS, small, subscribe, update } from "./data.js";
+import { cardOf } from "./cards.js";
+import { current, EVENTS, fine, HERO, held, known, PERIODS, picture, PORTRAITS, small, subscribe, update } from "./data.js";
 import { panel, sign, slab, tiles, TONES } from "./draw.js";
 import EventDialog from "./EventDialog.jsx";
 import { burst, fly, mount } from "./fx.js";
@@ -31,9 +32,10 @@ export default function App() {
   // everything the first view needs loads while the entrance is on show, the rest right after it
   const loading = useRef(null);
   useEffect(() => {
-    const big = innerWidth >= 860;
+    const big = fine();
     loading.current = Promise.all([picture(HERO[0].img).catch(() => {}), photos(PERIODS[Math.max(0, (BACK ?? 0) - 1)].events, big)]);
-    loading.current.then(async () => { for (const p of PERIODS) await photos(p.events, big); [...HERO, ...PORTRAITS].forEach((p) => picture(p.img).catch(() => {})); });
+    // the two photos that the share window opens with come before the other months
+    loading.current.then(async () => { const s = current(); await photos([PORTRAITS[s.face % PORTRAITS.length], cardOf(s.card)].filter(Boolean), true); for (const p of PERIODS) await photos(p.events, big); [...HERO, ...PORTRAITS].forEach((p) => picture(p.img).catch(() => {})); });
   }, []);
   useEffect(() => { if (gate === "gone") try { sessionStorage.setItem(VISIT, String(part)); } catch { /* the entrance is shown again */ } }, [gate, part]);
   useLayoutEffect(() => { document.body.style.overflow = gate === "gone" && !recap ? "" : "hidden"; }, [gate, recap]);

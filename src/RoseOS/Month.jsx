@@ -1,4 +1,4 @@
-import { small, tight } from "./data.js";
+import { fine, small, tight } from "./data.js";
 import { frame, hole, lights, like, peg, sign } from "./draw.js";
 import { Fit, Pic, Px, Thing } from "./parts.jsx";
 import { crisp, spot } from "./stage.js";
@@ -22,7 +22,7 @@ export default function Month({ index, part, os, fresh, stage, tone, onTap }) {
         <div className="line" key={y} style={{ top: y * k }}>
           <div className="cord" style={{ left: -side * k }}>{["cord", 0, 1].map((p) => <Px key={p} className={`l${p}`} draw={CORD} args={[gap, first + side, tone.line, p]} w={full} h={22} />)}</div>
           {cards.map(([x, dy, w, h]) => {
-            const e = part.events[at++], on = !!os.got[e.id], f = fresh[e.id], src = wide || w > 100 ? e.img : small(e.img), top = 16 + dy, box = spot(k, hole(w, h, chin)), thin = w < 90, s = crisp(k, thin ? 0.75 : 0.85); // on a thin card the sticker stays above the words
+            const e = part.events[at++], on = !!os.got[e.id], f = fresh[e.id], src = (wide ? fine() : w > 100) ? e.img : small(e.img), top = 16 + dy, box = spot(k, hole(w, h, chin)), thin = w < 90, s = crisp(k, thin ? 0.75 : 0.85); // on a thin card the sticker stays above the words
             return (
               <button key={e.id} className={`tile${thin ? " thin" : ""}${on ? " on" : ""}${f ? " fresh" : ""}`} data-id={e.id} style={{ ...spot(k, [x, top, w, h]), "--i": at, "--up": `${-(top - 7) * k}px`, "--px": `${f?.x ?? 50}%`, "--py": `${f?.y ?? 50}%` }} aria-pressed={on} aria-label={`${e.name} ${e.date} ${e.place}`} onClick={(ev) => onTap(e, ev)}>
                 <span className="sway">
