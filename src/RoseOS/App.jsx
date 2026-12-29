@@ -32,7 +32,8 @@ export default function App() {
   const loading = useRef(null);
   useEffect(() => {
     const big = innerWidth >= 860;
-    loading.current = Promise.all([picture(HERO[0].img).catch(() => {}), photos(PERIODS[Math.max(0, (BACK ?? 0) - 1)].events, big)]).then(async () => { for (const p of PERIODS) await photos(p.events, big); [...HERO, ...PORTRAITS].forEach((p) => picture(p.img).catch(() => {})); });
+    loading.current = Promise.all([picture(HERO[0].img).catch(() => {}), photos(PERIODS[Math.max(0, (BACK ?? 0) - 1)].events, big)]);
+    loading.current.then(async () => { for (const p of PERIODS) await photos(p.events, big); [...HERO, ...PORTRAITS].forEach((p) => picture(p.img).catch(() => {})); });
   }, []);
   useEffect(() => { if (gate === "gone") try { sessionStorage.setItem(VISIT, String(part)); } catch { /* the entrance is shown again */ } }, [gate, part]);
   useLayoutEffect(() => { document.body.style.overflow = gate === "gone" && !recap ? "" : "hidden"; }, [gate, recap]);
