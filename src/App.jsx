@@ -1,6 +1,7 @@
 // src/App.jsx
 import "./App.css";
 import Navbar from "./Navbar.jsx";
+import Cover from "./Cover.jsx";
 import EventsSection from "./EventsSection.jsx";
 import { useState, useEffect, useRef } from "react"; // เพิ่ม useRef ตรงนี้
 import FouitaInstagramFeed from "./FouitaInstagramFeed.jsx";
@@ -11,25 +12,6 @@ function PageSection({ id, tone, children }) {
     <section id={id} className={`page-section page-section--${tone}`}>
       <div className="page-section-inner section-reveal">
         {children}
-      </div>
-    </section>
-  );
-}
-
-function Hero() {
-  return (
-    <section className="hero-image-section" id="home">
-      {/* รูปพื้นหลังเต็มจอ */}
-      <div
-        className="hero-image-bg"
-        style={{ backgroundImage: "url('/rose-cover1.JPG')" }}
-      />
-      {/* ชั้นทับมืดบาง ๆ */}
-      <div className="hero-image-overlay" />
-      {/* ข้อความกลางจอแบบสวย ๆ */}
-      <div className="hero-image-content">
-        <h1 className="hero-name-main fade-in-main">Rose BNK48</h1>
-        <h2 className="hero-name-sub fade-in-sub">Panisara Buranapha</h2>
       </div>
     </section>
   );
@@ -609,9 +591,9 @@ function App() {
   }, []);
 
   return (
-    <div className="app-root">
+    <div className="app-root app-root--cover">
       <Navbar />
-      <Hero />
+      <Cover />
 
       <PageSection id="about" tone="light">
         <AboutSection />

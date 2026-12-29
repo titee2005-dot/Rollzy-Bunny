@@ -1,9 +1,12 @@
 // src/Navbar.jsx
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import "./Navbar.css";
 
 const SECTION_IDS = ["home", "about", "schedule", "discography", "highlight", "social", "gallery", "rollzy"];
 const HEADER_OFFSET = 80;
+const LINKS = [["home", "Home"], ["about", "About Rose"], ["schedule", "Schedule"], ["discography", "Discography"], ["highlight", "Highlight"], ["social", "Social Media"], ["gallery", "Gallery"], ["rollzy", "Rollzy Bunny"]];
+const WIDE = 1240; // above this width all links stand in the row
 
 function Navbar() {
   const location = useLocation(); 
@@ -18,6 +21,7 @@ function Navbar() {
 
   const [activeId, setActiveId] = useState(isToken ? "token" : "home");
 
+  const headerRef = useRef(null);
   const dropdownRef = useRef(null);
   const hoverTimeoutRef = useRef(null); 
   
@@ -40,7 +44,8 @@ function Navbar() {
 
     const rect = el.getBoundingClientRect();
     const scrollTop = window.scrollY || window.pageYOffset;
-    const targetY = rect.top + scrollTop - HEADER_OFFSET;
+    // About stands right under the cover: go closer, so no strip of the cover is left above it
+    const targetY = rect.top + scrollTop - (id === "about" ? 12 : HEADER_OFFSET);
 
     window.scrollTo({
       top: targetY,
@@ -74,14 +79,14 @@ function Navbar() {
   };
 
   const handleMouseEnter = () => {
-    if (window.innerWidth > 720) {
+    if (window.innerWidth > WIDE) {
       clearTimeout(hoverTimeoutRef.current);
       setIsHovered(true);
     }
   };
 
   const handleMouseLeave = () => {
-    if (window.innerWidth > 720) {
+    if (window.innerWidth > WIDE) {
       hoverTimeoutRef.current = setTimeout(() => {
         setIsHovered(false);
       }, 250); 
@@ -94,6 +99,7 @@ function Navbar() {
         setIsPinned(false);
         setIsHovered(false);
       }
+      if (headerRef.current && !headerRef.current.contains(event.target)) setOpen(false);
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -134,202 +140,44 @@ function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [location.pathname, isHome]); 
 
-  const linkClass = (id) =>
-    activeId === id ? "nav-link--active" : "";
-
   return (
-    <>
-      <style>
-        {`
-          .nav-dropdown {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-          }
-          @media (min-width: 721px) {
-            .nav-links { overflow: visible; }
-          }
-          @media (min-width: 721px) and (max-width: 1199px) {
-            .nav { max-width: 100%; flex-direction: column; padding: 10px 20px; }
-            .nav-links { max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 6px; }
-          }
-          .nav-link-btn {
-            white-space: nowrap;
-            font-size: 0.8rem;
-            padding: 6px 10px;
-            border-radius: 999px;
-            color: var(--text-soft);
-            text-decoration: none;
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid transparent;
-            transition: all 0.15s ease-out;
-            cursor: pointer;
-            font-family: inherit;
-            outline: none;
-          }
-          .nav-link-btn:hover {
-            color: var(--text-main);
-            border-color: rgba(197, 116, 255, 0.5);
-          }
-          .nav-link-btn.dropdown-open {
-            color: var(--text-main);
-            border-color: rgba(197, 116, 255, 0.5);
-            background: rgba(197, 116, 255, 0.05);
-          }
-          .nav-link-btn.nav-link--active {
-            color: var(--text-main);
-            background: rgba(197, 116, 255, 0.14);
-            border-color: rgba(197, 116, 255, 0.6);
-          }
-          
-          .nav-dropdown-menu {
-            position: absolute;
-            top: calc(100% + 5px);
-            right: 0;
-            background: rgba(255, 255, 255, 0.98);
-            border: 1px solid rgba(197, 116, 255, 0.3);
-            border-radius: 14px;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            box-shadow: 0 10px 30px rgba(132, 107, 196, 0.18);
-            z-index: 1000;
-            min-width: 160px;
-            animation: dropdownFadeIn 0.2s ease-out forwards;
-          }
+    <header className="nav-wrapper pill-wrap">
+      <nav
+        className="pill"
+        ref={headerRef}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          closeMenu();
+          setIsPinned(false);
+          setIsHovered(false);
+        }}
+      >
+        <a className="pill-logo" href="/#home" onClick={handleNavClick("home")}>
+          <img src="/logo.png" alt="" />
+          ROSE&apos;S GARDEN
+        </a>
 
-          .nav-dropdown-menu::before {
-            content: '';
-            position: absolute;
-            top: -15px; 
-            left: 0;
-            right: 0;
-            height: 15px;
-          }
-          
-          @keyframes dropdownFadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: none; }
-          }
-          
-          .nav-dropdown-menu a {
-            padding: 10px 14px !important;
-            border-radius: 8px !important;
-            white-space: nowrap;
-            background: transparent !important;
-            border: none !important;
-            color: var(--text-main) !important;
-            text-align: left;
-            transition: all 0.15s ease;
-          }
-          .nav-dropdown-menu a:hover, .nav-dropdown-menu a.active-sub {
-            background: rgba(197, 116, 255, 0.1) !important;
-            color: var(--accent) !important;
-          }
+        <button type="button" className="pill-btn pill-menu" aria-expanded={open} aria-controls="site-links" onClick={toggleMenu}>
+          เมนู<i />
+        </button>
 
-          @media (max-width: 720px) {
-            .nav-dropdown {
-              display: flex;
-              flex-direction: row;
-              align-items: center;
-              gap: 6px;
-            }
-            .nav-dropdown-menu {
-              position: static;
-              transform: none;
-              flex-direction: row;
-              box-shadow: none;
-              border: none;
-              background: transparent;
-              padding: 0;
-              min-width: auto;
-              animation: none;
-              gap: 6px;
-            }
-            .nav-dropdown-menu::before {
-              display: none;
-            }
-            .nav-dropdown-menu a {
-              background: rgba(255, 255, 255, 0.95) !important;
-              border: 1px solid transparent !important;
-              color: var(--text-soft) !important;
-              border-radius: 999px !important;
-              padding: 6px 10px !important;
-              font-size: 0.8rem;
-            }
-            .nav-dropdown-menu a:hover, .nav-dropdown-menu a.active-sub {
-              color: var(--text-main) !important;
-              border-color: rgba(197, 116, 255, 0.6) !important;
-              background: rgba(197, 116, 255, 0.14) !important;
-            }
-          }
-        `}
-      </style>
+        <div id="site-links" className={`pill-links ${open ? "open" : ""}`}>
+          {LINKS.map(([id, name]) => (
+            <a key={id} href={`/#${id}`} data-name={name} className={activeId === id ? "now" : ""} onClick={handleNavClick(id)}>{name}</a>
+          ))}
 
-      <header className="nav-wrapper">
-        <nav className="nav">
-          <div className="nav-main">
-            <div className="nav-logo">
-              <img src="/logo.png" alt="Rose's Garden Logo" className="nav-logo-img" />
-              <span>ROSE&apos;S GARDEN</span>
-            </div>
-
-            <button type="button" className="nav-toggle" onClick={toggleMenu} aria-label="Toggle navigation">
-              <span className="nav-toggle-lines">
-                <span className="nav-toggle-line" />
-                <span className="nav-toggle-line" />
-                <span className="nav-toggle-line" />
-              </span>
+          <div className="pill-drop" ref={dropdownRef} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+            <button type="button" className="pill-btn" aria-expanded={showSpecial} aria-controls="special-links" onClick={() => setIsPinned(!isPinned)}>
+              Special
             </button>
-          </div>
-
-          <div className={`nav-links ${open ? "nav-links--open" : ""}`}>
-            <a href="/#home" onClick={handleNavClick("home")} className={linkClass("home")}>Home</a>
-            <a href="/#about" onClick={handleNavClick("about")} className={linkClass("about")}>About Rose</a>
-            <a href="/#schedule" onClick={handleNavClick("schedule")} className={linkClass("schedule")}>Schedule</a>
-            <a href="/#discography" onClick={handleNavClick("discography")} className={linkClass("discography")}>Discography</a>
-            <a href="/#highlight" onClick={handleNavClick("highlight")} className={linkClass("highlight")}>Highlight</a>
-            <a href="/#social" onClick={handleNavClick("social")} className={linkClass("social")}>Social Media</a>
-            <a href="/#gallery" onClick={handleNavClick("gallery")} className={linkClass("gallery")}>Gallery</a>
-            <a href="/#rollzy" onClick={handleNavClick("rollzy")} className={linkClass("rollzy")}>Rollzy Bunny</a>
-            
-            <div 
-              className="nav-dropdown" 
-              ref={dropdownRef}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-            >
-              <button 
-                className={`nav-link-btn ${['merch'].includes(activeId) ? 'nav-link--active' : ''} ${showSpecial ? 'dropdown-open' : ''}`}
-                onClick={(e) => { 
-                  e.preventDefault(); 
-                  setIsPinned(!isPinned);
-                  // on a phone the links open at the right end of the row, so bring them into view
-                  if (!isPinned) setTimeout(() => dropdownRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "end" }), 60);
-                }}
-              >
-                Special {showSpecial ? '▴' : '▾'}
-              </button>
-
-              {showSpecial && (
-                <div className="nav-dropdown-menu">
-                  <a href="/rose2026-recap/" onClick={handleSpecialLinkClick}>Recap 2026</a>
-                  <a 
-                    href="https://19thbloomingrose.vercel.app/" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    onClick={handleSpecialLinkClick}
-                  >
-                    Birthday Project
-                  </a>
-                </div>
-              )}
+            <div id="special-links" className={`pill-sub ${showSpecial ? "open" : ""}`}>
+              <a href="/rose2026-recap/" onClick={handleSpecialLinkClick}>Recap 2026</a>
+              <a href="https://19thbloomingrose.vercel.app/" target="_blank" rel="noopener noreferrer" onClick={handleSpecialLinkClick}>Birthday Project</a>
             </div>
           </div>
-        </nav>
-      </header>
-    </>
+        </div>
+      </nav>
+    </header>
   );
 }
 

@@ -1,0 +1,66 @@
+/* src/Navbar.css - the white pill menu at the top of every page */
+.nav-wrapper.pill-wrap { --wine: #7c1d42; --rose: #cc3a6c; --ease: cubic-bezier(.2, .8, .25, 1); padding: 18px 4.6vw 0; background: none; border: 0; backdrop-filter: none; pointer-events: none; }
+.pill {
+  position: relative; display: flex; align-items: center; justify-content: space-between; height: 58px; padding: 0 10px 0 18px;
+  border-radius: 99px; background: rgb(255 255 255 / .92); color: #6b3a4e; box-shadow: 0 8px 28px rgb(124 29 66 / .09);
+  font-family: "LINE Seed Sans TH", sans-serif; font-size: 14.5px; line-height: 1.3; pointer-events: auto; animation: pill-down .8s .1s var(--ease) both;
+}
+.pill a { color: inherit; text-decoration: none; }
+.pill-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: .05em; white-space: nowrap; }
+.pill .pill-logo { color: var(--wine); }
+.pill-logo img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+
+.pill-links { display: flex; align-items: center; white-space: nowrap; }
+/* the hidden bold copy keeps the width, so nothing moves when a word turns bold */
+.pill-links > a { display: inline-grid; justify-items: center; padding: 10px 12px; border-radius: 99px; transition: color .2s; }
+.pill-links > a::after { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+.pill-links > a:hover { color: var(--rose); }
+.pill-links > a.now { color: var(--wine); font-weight: 700; }
+
+.pill-drop { position: relative; margin-left: 8px; }
+.pill-btn { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px; border: 0; border-radius: 99px; background: #ffdce6; color: #a3264f; font: inherit; font-weight: 700; cursor: pointer; transition: background .2s; }
+.pill-btn:hover { background: #ffcfdd; }
+.pill-menu { display: none; }
+.pill-menu i { width: 17px; height: 8px; border: solid currentColor; border-width: 2px 0; transition: height .25s var(--ease); }
+.pill-menu[aria-expanded="true"] i { height: 2px; }
+.pill-sub { position: absolute; right: 0; top: 50px; display: grid; width: 210px; padding: 10px; border-radius: 22px; background: #fff; box-shadow: 0 14px 36px rgb(124 29 66 / .14); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .2s, transform .3s var(--ease), visibility .2s; }
+.pill-sub.open { opacity: 1; visibility: visible; transform: none; }
+.pill-sub a, .pill-menu-open a { border-radius: 14px; }
+.pill-sub a { padding: 11px 14px; font-size: 15px; }
+.pill-sub a:hover { background: #ffeef3; color: #a3264f; }
+.pill :focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+
+/* the pill reaches lower than the old bar: pages without the cover start a little lower */
+.app-root:not(.app-root--cover) { padding-top: 66px; }
+
+@keyframes pill-down { from { opacity: 0; transform: translateY(-20px); } }
+
+@media (min-width: 1500px) and (min-aspect-ratio: 1/1) {
+  .pill { height: 3.6vw; font-size: .92vw; }
+  .pill-logo { font-size: .95vw; }
+  .pill-logo img { width: 2.2vw; height: 2.2vw; }
+  .pill-btn { height: 2.6vw; }
+  .pill-sub { top: 3.1vw; width: 13vw; }
+  .pill-sub a { font-size: .92vw; }
+}
+/* below this width the links wait behind one button */
+@media (max-width: 1240px) {
+  .pill-menu { display: flex; }
+  .pill-links {
+    position: absolute; right: 0; top: calc(100% + 8px); display: grid; width: 230px; max-height: calc(100vh - 96px); max-height: calc(100svh - 96px); overflow-y: auto;
+    padding: 10px; border-radius: 22px; background: #fff; box-shadow: 0 14px 36px rgb(124 29 66 / .14); font-size: 15.5px;
+    opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .2s, transform .3s var(--ease), visibility .2s;
+  }
+  .pill-links.open { opacity: 1; visibility: visible; transform: none; }
+  .pill-links > a { justify-items: start; padding: 11px 14px; border-radius: 14px; }
+  .pill-links > a:hover, .pill-links > a.now { background: #ffeef3; }
+  .pill-drop { margin: 0; }
+  .pill-drop .pill-btn { display: none; }
+  .pill-sub { position: static; width: auto; padding: 0; background: none; box-shadow: none; opacity: 1; visibility: inherit; transform: none; }
+  .pill-sub a { font-size: 15.5px; }
+}
+@media (max-width: 720px) {
+  .nav-wrapper.pill-wrap { padding: 12px 12px 0; }
+  .pill { height: 54px; padding: 0 6px 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .pill, .pill * { animation: none !important; transition: none !important; } }
