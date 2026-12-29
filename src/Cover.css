@@ -11,20 +11,21 @@
 .cover p, .cover h1 { margin: 0; }
 
 /* each photo fills the whole cover. --w is how wide it is drawn, --y which height shows, so that Rose stands beside the name */
-.cover-shots { position: absolute; inset: 0; opacity: 0; }
-.cover--ready .cover-shots { opacity: 1; animation: cover-clear 1.3s var(--ease) both; }
-.cover-shot { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity 1.3s ease; background: #f6eaf0; }
+.cover-shots { position: absolute; z-index: 0; inset: 0; opacity: 0; }
+.cover--ready .cover-shots { opacity: 1; animation: cover-in .9s ease; }
+.cover-shot { position: absolute; inset: 0; overflow: hidden; opacity: 0; background: #f6eaf0; }
 .cover-shot--dark { background: #241019; }
-.cover-shot--on { opacity: 1; animation: cover-in 1.3s ease; }
+/* the photos stand still; the new one only fades in over the one before */
+.cover-shot--last { opacity: 1; }
+.cover-shot--on { opacity: 1; z-index: 1; animation: cover-in 1s ease; }
 .cover-shot img {
   position: absolute; left: 0; top: 0; width: var(--w); height: 100%; max-width: none;
-  object-fit: cover; object-position: 50% var(--y); transform-origin: 60% 30%;
+  object-fit: cover; object-position: 50% var(--y);
 }
 /* this photo starts a little to the right and fades in at its left edge */
 .cover-shot--moved img { left: 5%; -webkit-mask: linear-gradient(90deg, transparent, #000 9%); mask: linear-gradient(90deg, transparent, #000 9%); }
 .cover-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(255 240 245 / .8) 0, rgb(255 240 245 / .55) 24%, transparent 48%); }
 .cover-shot--dark::after { background: linear-gradient(90deg, rgb(38 12 24 / .55) 0, rgb(38 12 24 / .32) 28%, transparent 56%); }
-.cover-shot--on img { animation: cover-settle 7.5s cubic-bezier(.2, .6, .3, 1) both; }
 
 /* the name */
 .cover-words { position: absolute; z-index: 1; left: var(--side); top: 50%; translate: 0 -48%; width: max-content; font-size: clamp(104px, 14.1vw, 310px); }
@@ -67,13 +68,11 @@
 .cover--night .cover-dots i { background-color: rgb(255 255 255 / .5); }
 .cover :focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; border-radius: 12px; }
 
-@keyframes cover-clear { from { opacity: 0; filter: blur(12px); } }
 @keyframes cover-in { from { opacity: 0; } }
-@keyframes cover-settle { from { transform: scale(1.055); } }
 @keyframes cover-up { from { opacity: 0; transform: translateY(34px); } }
 @keyframes cover-write { from { clip-path: inset(-40% 100% -60% -5%); } to { clip-path: inset(-40% -5% -60% -5%); } }
 @keyframes cover-pop { from { opacity: 0; transform: translateY(.3em) rotate(-9deg) scale(.7); } 60% { opacity: 1; transform: translateY(-.03em) rotate(2deg) scale(1.03); } to { transform: none; } }
-@keyframes cover-open { from { transform: scale(.2) rotate(-150deg); opacity: 0; } }
+@keyframes cover-open { from { transform: scale(.6); opacity: 0; } }
 @keyframes cover-turn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes cover-fill { from { transform: translateX(-100%); } }
 

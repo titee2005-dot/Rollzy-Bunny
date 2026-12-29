@@ -22,14 +22,12 @@ async function fetchPhoto(src) {
 }
 
 function Cover() {
-  const [now, setNow] = useState(0);
+  const [{ now, last }, setShown] = useState({ now: 0, last: 0 });
   const [seen, setSeen] = useState([0]); // only these photos are on the page, the others wait
   const [ready, setReady] = useState(false);
   const [away, setAway] = useState(false);
   const asked = useRef(0);
   const touch = useRef(null);
-  const photos = useRef(null);
-  const rose = useRef(null);
 
   const show = useCallback(async (to) => {
     const next = (to + SHOTS.length) % SHOTS.length;
@@ -37,13 +35,7 @@ function Cover() {
     if (next) await fetchPhoto(SHOTS[next].src); // never fade to a photo that has not arrived yet
     if (mine !== asked.current) return;
     setSeen((all) => (all.includes(next) ? all : [...all, next]));
-    setNow(next);
-    if (!calm()) {
-      rose.current?.animate([{ rotate: "0deg" }, { rotate: "360deg" }], {
-        duration: 1500,
-        easing: "cubic-bezier(.3, 0, .15, 1)",
-      });
-    }
+    setShown((old) => (old.now === next ? old : { now: next, last: old.now }));
   }, []);
 
   // fetch the next photo while this one is on show
@@ -52,14 +44,9 @@ function Cover() {
     if (ready && next) fetchPhoto(SHOTS[next].src);
   }, [now, ready]);
 
-  // the photos move a little slower than the page, and rest once they are out of view
+  // the photos stop changing once they are out of view
   useEffect(() => {
-    const onScroll = () => {
-      setAway(window.scrollY > window.innerHeight * 0.8);
-      if (photos.current && window.scrollY < window.innerHeight && !calm()) {
-        photos.current.style.translate = `0 ${window.scrollY * 0.18}px`;
-      }
-    };
+    const onScroll = () => setAway(window.scrollY > window.innerHeight * 0.8);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -82,11 +69,11 @@ function Cover() {
       }}
       onAnimationEnd={(event) => { if (event.animationName === "cover-fill") show(now + 1); }}
     >
-      <div className="cover-shots" ref={photos}>
+      <div className="cover-shots">
         {SHOTS.map((shot, i) => seen.includes(i) && (
           <picture
             key={shot.src}
-            className={`cover-shot${i === now ? " cover-shot--on" : ""}${shot.dark ? " cover-shot--dark" : ""}${shot.moved ? " cover-shot--moved" : ""}${i === 0 ? " cover-shot--first" : ""}`}
+            className={`cover-shot${i === now ? " cover-shot--on" : i === last ? " cover-shot--last" : ""}${shot.dark ? " cover-shot--dark" : ""}${shot.moved ? " cover-shot--moved" : ""}${i === 0 ? " cover-shot--first" : ""}`}
             style={{ "--w": `${shot.w}%`, "--y": `${shot.y}%`, "--x": `${shot.x}%`, "--high": `${shot.high ?? 80}%` }}
             aria-hidden={i !== now}
           >
@@ -107,7 +94,7 @@ function Cover() {
         <p className="cover-hand">In the garden with</p>
         <h1 aria-label="Rose BNK48">
           <span style={{ "--n": 0 }}>R</span>
-          <svg ref={rose} viewBox="306 28 254 244" aria-hidden="true" onClick={() => show(now + 1)}>
+          <svg viewBox="306 28 254 244" aria-hidden="true" onClick={() => show(now + 1)}>
             <defs>
               <mask id="cover-rose" maskUnits="userSpaceOnUse" x="290" y="10" width="290" height="280">
                 <rect x="290" y="10" width="290" height="280" fill="#fff" />
