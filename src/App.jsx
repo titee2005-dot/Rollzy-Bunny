@@ -5,6 +5,8 @@ import Cover from "./Cover.jsx";
 import EventsSection from "./EventsSection.jsx";
 import { useState, useEffect, useRef } from "react"; // เพิ่ม useRef ตรงนี้
 import FouitaInstagramFeed from "./FouitaInstagramFeed.jsx";
+import GalleryModal from "./GalleryModal.jsx";
+import GalleryPhoto from "./GalleryPhoto.jsx";
 
 /* ตัวช่วยห่อแต่ละ section ให้พื้นหลังเต็มจอ แต่เนื้อหาอยู่กลาง */
 function PageSection({ id, tone, children }) {
@@ -390,7 +392,7 @@ function SocialSection() {
 }
 
 function GallerySection() {
-  const [selectedItem, setSelectedItem] = useState(null);
+  const [selected, setSelected] = useState(null); // ลำดับรูปที่เปิดดูอยู่
   
   const items = [
     { id: 1, src: "/hachicha2.JPG", big: true,label: "Hachicha", credit: "Rollzy_Bunny"},
@@ -414,7 +416,7 @@ function GallerySection() {
         </div>
 
         <div className="gallery-home-grid">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <div
               key={item.id}
               className={
@@ -423,25 +425,24 @@ function GallerySection() {
                 (item.mobileOnly ? " gallery-home-cell--mobile" : "")
               }
             >
-              <div className="home-gallery-wrapper">
-                <img
-                  src={item.src}
-                  alt=""
-                  className="home-gallery-img"
-                  onClick={() => setSelectedItem(item)}
-                />
+              <a
+                className="home-gallery-wrapper"
+                href={item.src}
+                aria-label={`ดูรูป ${item.label}`}
+                onClick={(e) => { e.preventDefault(); setSelected(index); }}
+              >
+                <GalleryPhoto src={item.src} full={item.big} className="home-gallery-img" />
                 <div className="home-gallery-overlay">
                   <h3>{item.label || "Coming Soon"}</h3>
                   <p>By {item.credit || "ระบุชื่อเจ้าของภาพ"}</p>
                 </div>
-              </div>
+              </a>
             </div>
           ))}
         </div>
 
-        {/* Modal แบบเดียวกับหน้า All Gallery ถ้ามี Component GalleryModal */}
-        {selectedItem && (
-          <GalleryModal item={selectedItem} onClose={() => setSelectedItem(null)} />
+        {selected !== null && (
+          <GalleryModal items={items} index={selected} onMove={setSelected} onClose={() => setSelected(null)} />
         )}
         <div className="gallery-all-wrapper">
           <a href="/gallery" className="gallery-all-btn">

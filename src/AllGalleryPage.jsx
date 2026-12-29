@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "./Navbar.jsx";
+import GalleryModal from "./GalleryModal.jsx";
+import GalleryPhoto from "./GalleryPhoto.jsx";
 
 const GALLERY_TABS = [
   { id: "all", label: "All" },
@@ -18,134 +20,119 @@ const GALLERY_ITEMS = [
     src: "/rose-about.jpg",
     label: "Debut Stage",
     category: "event",
-    credit: "Rollzy_Bunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-1"
+    credit: "Rollzy_Bunny"
   },
   {
     id: 2,
     src: "/rose-hero.jpg",
     label: "Halloween",
     category: "event",
-    credit: "Rollzy_Bunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "Rollzy_Bunny"
   },
     {
     id: 8,
     src: "/hwpic1.JPG",
     label: "Halloween",
     category: "event",
-    credit: "Rollzy_Bunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "Rollzy_Bunny"
   }, 
   {
     id: 9,
     src: "/hwpic3.JPG",
     label: "Halloween",
     category: "event",
-    credit: "Rollzy_Bunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "Rollzy_Bunny"
   }, 
   {
     id: 10,
     src: "/hwpic4.JPG",
     label: "Halloween",
     category: "event",
-    credit: "BNK_Story",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "BNK_Story"
   }, 
  {
     id: 3,
     src: "/memepic1.JPG",
     label: "Meme",
     category: "meme",
-    credit: "BNK_Story",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "BNK_Story"
   },
    {
     id: 4,
     src: "/hachicha1.JPG",
     label: "Hachicha",
     category: "event",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-1"
+    credit: "RollzyBunny"
   },
   {
     id: 5,
     src: "/hachicha3.JPG",
     label: "Hachicha",
     category: "event",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "RollzyBunny"
   },
  {
     id: 6,
     src: "/jx1.JPG",
     label: "JapanExpo",
     category: "event",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "RollzyBunny"
   },
   {
     id: 7,
     src: "/press2.JPG",
     label: "Shock Me Girls Press Conference",
     category: "event",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "RollzyBunny"
   },
   {
     id: 11,
     src: "/press1.JPG",
     label: "Shock Me Girls Press Conference",
     category: "event",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "RollzyBunny"
   },
  {
     id: 12,
     src: "/memepic2.JPG",
     label: "Hachicha",
     category: "meme",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "RollzyBunny"
   },
    {
     id: 13,
     src: "/memepic3.JPG",
     label: "Busking",
     category: "meme",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "RollzyBunny"
   },
    {
     id: 14,
     src: "/buskinggroup.JPG",
     label: "Busking",
     category: "event",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "RollzyBunny"
   },
    {
     id: 15,
     src: "/busking1.JPG",
     label: "Busking",
     category: "event",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "RollzyBunny"
   },
    {
     id: 16,
     src: "/busking2.JPG",
     label: "Busking",
     category: "event",
-    credit: "RollzyBunny",
-    link: "https://ลิงก์เพจเจ้าของภาพ-2"
+    credit: "RollzyBunny"
   },
   
 ];
 
 function AllGalleryPage() {
   const [activeTab, setActiveTab] = useState("all");
+  const [selected, setSelected] = useState(null); // ลำดับรูปที่เปิดดูอยู่
 
   // เลื่อนขึ้นบนสุดเหมือนเดิม
   useEffect(() => {
@@ -211,16 +198,15 @@ function AllGalleryPage() {
 
           {/* Grid */}
           <div className="gallery-page-grid">
-            {filteredItems.map((item) => (
+            {filteredItems.map((item, index) => (
               <figure key={item.id} className="gallery-card">
                 <a
-                  href={item.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={item.src}
                   className="gallery-card-link"
+                  onClick={(e) => { e.preventDefault(); setSelected(index); }}
                 >
                   <div className="gallery-card-thumb">
-                    <img
+                    <GalleryPhoto
                       src={item.src}
                       alt={item.label}
                       className={`gallery-img img-${item.id}`}
@@ -242,6 +228,10 @@ function AllGalleryPage() {
           </div>
         </div>
       </main>
+
+      {selected !== null && (
+        <GalleryModal items={filteredItems} index={selected} onMove={setSelected} onClose={() => setSelected(null)} />
+      )}
 
       <footer className="footer">
   <p className="footer-line1">-`♡´- Fansite Project made by RollzyBunny</p>
