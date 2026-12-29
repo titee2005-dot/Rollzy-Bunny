@@ -19,38 +19,26 @@ function split(s, most, wide) {
   for (const p of parts) { if (out.length < 3 && out.at(-1) && wide(out.at(-1) + p) > most) out.push(""); out[out.length - 1] += p; } return out.map((l) => l.trim()).filter(Boolean);
 }
 
-const face = (px) => `700 ${px}px "Playpen Sans Thai", "Noto Sans Thai", sans-serif`, grids = new Map();
-/** The pixels of a line of letters `e` pixels high, as [x, y, own colour]. Only an emoji has a colour of its own. They are kept, because every card shows the same few lines. */
-function grid(s, e, w) {
-  const key = [s, e, w].join("|"); if (grids.has(key)) return grids.get(key); if (grids.size > 80) grids.clear();
-  const Z = 3, up = Math.ceil(e * 1.3), h = up + Math.ceil(e * 0.5), W3 = w * Z, m = document.createElement("canvas").getContext("2d", { willReadFrequently: true }), own = /\p{Extended_Pictographic}/u.test(s), on = [];
-  m.canvas.width = W3; m.canvas.height = h * Z; m.font = face(e * Z); m.fillText(s, Z, up * Z); const d = m.getImageData(0, 0, W3, h * Z).data;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const o = (y * W3 + x) * Z * 4; let a = 0; for (let j = 0; j < Z; j++) for (let i = 0; i < Z; i++) a += d[o + (j * W3 + i) * 4 + 3]; if (a <= 0.46 * 255 * Z * Z) continue;
-    const t = [0, 0, 0]; if (own) for (let j = 0; j < Z; j++) for (let i = 0; i < Z; i++) { const k = o + (j * W3 + i) * 4; for (let z = 0; z < 3; z++) t[z] += d[k + z] * d[k + 3]; }
-    on.push([x, y - up, own && Math.max(...t) / a > 24 ? `rgb(${t.map((v) => Math.round(v / a))})` : ""]);
-  }
-  grids.set(key, on); return on;
-}
+/** The letters of the pictures: round and even, so they stay clear when a picture is made small. */
+const face = (px, w = 600) => `${w} ${px}px Mitr, "Noto Sans Thai", sans-serif`;
 
 export async function make({ style, size, pic, os, ev, note = "", scale = 2 }) {
   const list = held(os), n = list.length, H = HIGH[size], tall = size === "story", light = scale < 1, name = os.name.trim(), u = scale * 3, [cv, c] = canvas(W * u, H * u);
-  const [, photos] = await Promise.all([Promise.all([fonts(), letters()]), Promise.all((style === "album" ? list : style === "card" ? [cardOf(os.card)] : [pic]).map((e) => picture(light ? small(e.img) : e.img)))]);
+  const [, photos] = await Promise.all([Promise.all([fonts(), letters(), ...[500, 600].map((w) => document.fonts.load(face(40, w), "กA5").catch(() => {}))]), Promise.all((style === "album" ? list : style === "card" ? [cardOf(os.card)] : [pic]).map((e) => picture(light ? small(e.img) : e.img)))]);
   c.scale(u, u); c.imageSmoothingEnabled = false;
-  const font = (s, w = 700) => { c.font = `${w} ${s}px "Playpen Sans Thai", "Noto Sans Thai", sans-serif`; };
-  const text = (s, x, y, px, { fill = INK, mid = true, max = 999, w = 700, under = "" } = {}) => { font(px, w); const k = Math.min(1, max / c.measureText(s).width); font(px * k, w); c.textAlign = mid ? "center" : "left"; if (under) { c.fillStyle = under; c.fillText(s, x, y + 1); } c.fillStyle = fill; c.fillText(s, x, y); c.textAlign = "left"; return px * k; };
+  const font = (s, w = 600) => { c.font = face(s, w); };
+  const text = (s, x, y, px, { fill = INK, mid = true, max = 999, w = 600, under = "" } = {}) => { font(px, w); const k = Math.min(1, max / c.measureText(s).width); font(px * k, w); c.textAlign = mid ? "center" : "left"; if (under) { c.fillStyle = under; c.fillText(s, x, y + 1); } c.fillStyle = fill; c.fillText(s, x, y); c.textAlign = "left"; return px * k; };
   const word = (s, x, y, px, fill = LINE, { mid = true, max = 999, under = "", gap = 0 } = {}) => { const face = (p) => { c.font = `700 ${p}px Silkscreen, monospace`; }; c.letterSpacing = `${gap}px`; face(px); face(px * Math.min(1, max / c.measureText(s).width)); c.textAlign = mid ? "center" : "left"; if (under) { c.fillStyle = under; c.fillText(s, x + gap / 2, y + 1.4); } c.fillStyle = fill; c.fillText(s, x + gap / 2, y); c.textAlign = "left"; c.letterSpacing = "0px"; };
   const shot = (im, e, x, y, w, h) => { c.save(); c.beginPath(); c.rect(x + 1, y, w - 2, h); c.rect(x, y + 1, w, h - 2); c.clip(); photo(c, im, e, x, y, w, h); c.restore(); c.imageSmoothingEnabled = false; };
   const sign = (fill = "#b8406c") => word("ROLLZYBUNNY", W / 2, H - 7, 6.4, fill, { gap: 1 });
   const many = `${n} ครั้ง`;
-  /** The place a line of pixel letters takes: 16 `q` high, and smaller only when it is longer than `max`. Each letter pixel is a whole number of dots of the picture, about half a `q`: no gaps, and small enough for the loops of the Thai letters. */
-  const span = (s, q, max = 150) => { c.font = face(100); const wide = c.measureText(s).width / 100, size = Math.min(16 * q, max / wide), p = Math.max(1, Math.round(size * u / 32)) / u, e = size / p, w = Math.ceil(wide * e) + 2; return { q: p, e, w: w * p }; };
-  const press = (s, q, max) => { const p = span(s, q, max); return { ...p, on: grid(s, p.e, Math.round(p.w / p.q)) }; };
-  const lay = ({ on, q }, x, y, fill, grow = 0) => { const g = (v) => Math.round(v * u) / u; x = g(x); y = g(y); for (const [a, b, own] of on) { const l = g(x + (a - grow) * q), t = g(y + (b - grow) * q); c.fillStyle = (!grow && own) || fill; c.fillRect(l, t, g(x + (a + 1 + grow) * q) - l, g(y + (b + 1 + grow) * q) - t); } };
-  /** One line of such letters. Gives back its width. */
-  const line = (s, x, y, q, { fill = HOT, mid = true, max = 150, edge = "", drop = "" } = {}) => { const p = press(s, q, max), l = mid ? x - p.w / 2 : x; if (drop) lay(p, l, y + p.q, drop, 1); if (edge) lay(p, l, y, edge, 1); lay(p, l, y, fill); return p.w; };
+  /** The place a line of letters takes: 16 `q` high, and smaller only when it is longer than `max`. */
+  const span = (s, q, max = 150, w = 600) => { c.font = face(100, w); const wide = c.measureText(s).width / 100, px = Math.min(16 * q, max / wide); return { px, w: px * wide }; };
+  const lay = (s, px, x, y, fill, w = 600) => { c.font = face(px, w); c.textAlign = "left"; c.fillStyle = fill; c.fillText(s, x, y); };
+  /** One line of such letters. */
+  const line = (s, x, y, q, { fill = HOT, mid = true, max = 150 } = {}) => { const p = span(s, q, max); lay(s, p.px, mid ? x - p.w / 2 : x, y, fill); };
   /** "ไปหาโรส 27 ครั้ง" with the number in its own colour. */
-  const count = (x, y, q, { fill = DEEP, num = HOT, mid = true, max = 150 } = {}) => { const parts = [["ไปหาโรส", fill], [String(n), num], ["ครั้ง", fill]], set = (z) => { const all = parts.map(([t]) => press(t, z)), gap = 5 * z; return { all, gap, sum: all.reduce((a, p) => a + p.w, gap * 2) }; }; let { all, gap, sum } = set(q); if (sum > max) ({ all, gap, sum } = set(q * max / sum)); let at = mid ? x - sum / 2 : x; all.forEach((p, i) => { lay(p, at, y, parts[i][1]); at += p.w + gap; }); return sum; };
+  const count = (x, y, q, { fill = DEEP, num = HOT, mid = true, max = 150 } = {}) => { const parts = [["ไปหาโรส", fill, 500], [String(n), num, 600], ["ครั้ง", fill, 500]], set = (z) => { const all = parts.map(([t, , w]) => span(t, z, 999, w)), gap = 5 * z; return { all, gap, sum: all.reduce((a, p) => a + p.w, gap * 2) }; }; let { all, gap, sum } = set(q); if (sum > max) ({ all, gap, sum } = set(q * max / sum)); let at = mid ? x - sum / 2 : x; all.forEach((p, i) => { lay(parts[i][0], p.px, at, y, ...parts[i].slice(1)); at += p.w + gap; }); return sum; };
   /** A white plate with a pixel edge. */
   const plate = (x, y, w, h, { fill = "#fff", edge = LINE, drop = "#e88aa8", r = 4 } = {}) => { x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); blob(c, x, y + 3, w, h, r, drop); blob(c, x, y, w, h, r, edge); blob(c, x + 1, y + 1, w - 2, h - 2, r - 1, fill); };
   /** The plate with the name and how often, around its middle. */
@@ -114,10 +102,10 @@ export async function make({ style, size, pic, os, ev, note = "", scale = 2 }) {
   if (style === "event") { // one event: its photo as a print, its sticker, its name, day and place
     await letters(); const ink = "#a81d52", low = 238, [x, y, w, h] = [19, 36, 142, 190]; c.fillStyle = "#ffc4d3"; c.fillRect(0, 0, W, H); c.fillStyle = "#ffb6cb"; for (let i = 0; i < W; i += 20) c.fillRect(i, 0, 10, H); dots(c, W, H, "#ffd9e4"); scallop(c, low, W, H - low, "#fff6ee"); dots2(c, low + 6, W, H);
     blob(c, 34, 8, 112, 20, 5, ink); blob(c, 35, 9, 110, 18, 4, "#fff"); blob(c, 37, 11, 106, 14, 3, "#ffe3ec"); c.font = "700 12px Silkscreen, monospace"; c.fillStyle = ink; c.textAlign = "center"; c.fillText("ROSE 2026", W / 2 + 0.5, 22.4); c.textAlign = "left";
-    const lines = split(note.trim(), 88, (s) => { font(9, 600); return c.measureText(s).width; }), chin = lines.length ? 9 + lines.length * 13 : 7;
+    const lines = split(note.trim(), 88, (s) => { font(9, 500); return c.measureText(s).width; }), chin = lines.length ? 9 + lines.length * 13 : 7;
     c.fillStyle = "#e26c93"; c.fillRect(x + 4, y + 5, w - 2, h - 2); blob(c, x, y, w, h, 3, ink); blob(c, x + 1, y + 1, w - 2, h - 2, 2, "#fff"); shot(photos[0], pic, x + 7, y + 7, w - 14, h - 7 - chin);
-    lines.forEach((s, i) => text(s, x + 10, y + h - chin + 13 + i * 13, 9, { fill: "#7d1240", mid: false, w: 600, max: 88 })); const st = lines.length ? 50 : 60; c.drawImage(thing(ev.id, true), W - 10 - st, low + 6 - st, st, st);
-    const cut = (m) => split(ev.name, m, (s) => span(s, 2 / 3, 999).w); let title = cut(152); const two = title.length > 1; for (let m = 144; two && m > 80 && cut(m).length === title.length; m -= 8) title = cut(m); title.forEach((s, i) => line(s, W / 2, (two ? 261 : 267) + i * 14.5, 2 / 3, { max: 160 })); text(`${tight(ev.date)} · ${ev.place}`, W / 2, two ? 294 : 286, 9.4, { fill: DEEP, max: 160, w: 600 }); sign();
+    lines.forEach((s, i) => text(s, x + 10, y + h - chin + 13 + i * 13, 9, { fill: "#7d1240", mid: false, w: 500, max: 88 })); const st = lines.length ? 50 : 60; c.drawImage(thing(ev.id, true), W - 10 - st, low + 6 - st, st, st);
+    const cut = (m) => split(ev.name, m, (s) => span(s, 2 / 3, 999).w); let title = cut(152); const two = title.length > 1; for (let m = 144; two && m > 80 && cut(m).length === title.length; m -= 8) title = cut(m); title.forEach((s, i) => line(s, W / 2, (two ? 261 : 267) + i * 14.5, 2 / 3, { max: 160 })); text(`${tight(ev.date)} · ${ev.place}`, W / 2, two ? 294 : 286, 9.4, { fill: DEEP, max: 160, w: 500 }); sign();
   }
   return cv;
 }

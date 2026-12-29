@@ -1,4 +1,4 @@
-import { crop, picture, PORTRAITS } from "./data.js";
+import { crop, fine, picture, PORTRAITS, small } from "./data.js";
 import { canvas } from "./paint.js";
 import { rose, sprites } from "./pixels.js";
 
@@ -43,13 +43,15 @@ export class Door {
   constructor(cv, hole, calm) {
     Object.assign(this, { cv, hole, calm, c: cv.getContext("2d"), t: calm ? 9 : 0, last: 0, leave: 0, aim: [0, 0], look: [0, 0], bits: [], face: 0, shown: 0, duck: 9, joy: 9 });
     this.art = { box: computer(), head: head(), ear: ear(), paw: paw(), rose: { cv: rose(7), ox: rose(7).width / 2, oy: rose(7).height / 2 } };
-    this.pics = []; PORTRAITS.forEach((p, i) => picture(p.img).then((im) => { this.pics[i] = im; }, () => {}));
+    this.pics = []; this.load(0);
     this.move = (e) => { this.aim = [clamp(0.5 + (e.clientX - this.x) / 600) - 0.5, clamp(0.5 + (e.clientY - this.y) / 600) - 0.5]; };
     this.tap = (e) => this.touch((e.clientX - this.x) / this.k, (e.clientY - this.y) / this.k);
     this.size(); this.watch = new ResizeObserver(() => this.size()); this.watch.observe(hole); this.watch.observe(cv.parentElement); addEventListener("pointermove", this.move); cv.addEventListener("pointerdown", this.tap);
     const loop = (now) => { this.raf = requestAnimationFrame(loop); const dt = Math.min(0.04, (now - (this.last || now)) / 1000); this.last = now; this.step(dt); this.paint(); }; this.raf = requestAnimationFrame(loop);
   }
-  stop() { cancelAnimationFrame(this.raf); this.watch.disconnect(); removeEventListener("pointermove", this.move); this.cv.removeEventListener("pointerdown", this.tap); }
+  /** The photos for the glass come one after the other, so the first one and the letters are not kept waiting by the rest. */
+  async load(i) { for (const big = fine(); i < PORTRAITS.length && !this.over; i++) this.pics[i] = await picture(big ? PORTRAITS[i].img : small(PORTRAITS[i].img)).catch(() => null); }
+  stop() { this.over = true; cancelAnimationFrame(this.raf); this.watch.disconnect(); removeEventListener("pointermove", this.move); this.cv.removeEventListener("pointerdown", this.tap); }
   size() {
     const W = innerWidth, H = innerHeight, dpr = Math.min(3, devicePixelRatio || 1), r = this.hole.getBoundingClientRect(), key = [W, H, Math.round(r.height), Math.round(r.width)].join(); if (key === this.key) return; this.key = key;
     this.cv.width = W * dpr; this.cv.height = H * dpr; this.cv.style.width = `${W}px`; this.cv.style.height = `${H}px`;

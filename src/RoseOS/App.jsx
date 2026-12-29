@@ -16,7 +16,7 @@ import { thing } from "./things.js";
 
 const CALM = matchMedia("(prefers-reduced-motion: reduce)"), PANEL = (c, w, h, line, shade) => panel(c, w, h, line, shade), SLAB = (c, w, h, fill) => slab(c, w, h, fill), SIGN = (c, w, h, i) => sign(c, i);
 // page 0 is the fan's own, the parts of the year follow
-const LAST = PERIODS.length, LABELS = ["ของฉัน", ...PERIODS.map((p) => p.label.replace(" – ", "–"))], NONE = new Set();
+const LAST = PERIODS.length, LABELS = ["ของฉัน", ...PERIODS.map((p) => p.label.replace(" – ", "–"))], SHORT = LABELS.map((t) => t.split("–")[0]), NONE = new Set();
 // the entrance is for new fans: this browser remembers who has been in, and a refresh keeps the page that was open. A tap on the bunny shows the entrance again
 const VISIT = "rose-os-page", page = () => { if (!known()) return null; try { const v = sessionStorage.getItem(VISIT); return Math.min(LAST, Math.max(0, Number(v) || 0)); } catch { return null; } }, BACK = page();
 const wait = (ms) => new Promise((r) => setTimeout(r, CALM.matches ? 0 : ms)), mid = (r) => [r.left + r.width / 2, r.top + r.height / 2];
@@ -35,7 +35,7 @@ export default function App() {
     const big = fine();
     loading.current = Promise.all([picture(HERO[0].img).catch(() => {}), photos(PERIODS[Math.max(0, (BACK ?? 0) - 1)].events, big)]);
     // the two photos that the share window opens with come before the other months
-    loading.current.then(async () => { const s = current(); await photos([PORTRAITS[s.face % PORTRAITS.length], cardOf(s.card)].filter(Boolean), true); for (const p of PERIODS) await photos(p.events, big); [...HERO, ...PORTRAITS].forEach((p) => picture(p.img).catch(() => {})); });
+    loading.current.then(async () => { const s = current(); await photos([PORTRAITS[s.face % PORTRAITS.length], cardOf(s.card)].filter(Boolean), true); for (const p of PERIODS) await photos(p.events, big); await photos(HERO, true); await photos(PORTRAITS, big); });
   }, []);
   useEffect(() => { if (gate === "gone") try { sessionStorage.setItem(VISIT, String(part)); } catch { /* the entrance is shown again */ } }, [gate, part]);
   useLayoutEffect(() => { document.body.style.overflow = gate === "gone" && !recap ? "" : "hidden"; }, [gate, recap]);
@@ -61,7 +61,7 @@ export default function App() {
   // a swipe goes to the next part of the year
   const down = (e) => { swipe.current = { x: e.clientX, y: e.clientY, moved: false }; }, up = (e) => { const s = swipe.current; if (!s) return; const x = e.clientX - s.x, y = e.clientY - s.y; if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 1.4) { s.moved = true; go(part + (x < 0 ? 1 : -1)); } }, stop = (e) => { if (swipe.current?.moved) { e.stopPropagation(); e.preventDefault(); } swipe.current = null; };
 
-  const left = wide ? ((W - 456) / 2) * k : 0, top = wide ? ((H - 256) / 2) * k : 0, floor = wide ? top + 214 * k : (H - 55) * k, bar = wide ? [58, 228, 340, 20] : [0, 0, 189, 33], tab = (bar[2] - 6) / LABELS.length;
+  const left = wide ? ((W - 456) / 2) * k : 0, top = wide ? ((H - 256) / 2) * k : 0, floor = wide ? top + 214 * k : (H - 55) * k, bar = wide ? [58, 228, 340, 20] : [0, 0, 187, 34], open = wide ? 334 / 6 : 46, tab = (bar[2] - 6 - open) / LAST; // on a phone the open tab is wider and names all its months, the others only the first one
   const paint = { "--k": `${k}px`, "--wall": tone.wall, "--stripe": tone.stripe, "--floor": tone.tile, "--edge": tone.frame[1], "--line": tone.line, "--on": tone.on, "--mid": tone.frame[1] };
   return (
     <Scale.Provider value={k}>
@@ -78,8 +78,8 @@ export default function App() {
               {part > 0 && n > 0 && <p className="count"><Px draw={PANEL} args={[tone.line, ""]} /><b key={n}>{n} งาน</b></p>}
               <nav className="bar" aria-label="ช่วงของปี" style={wide ? spot(k, bar) : { width: bar[2] * k, height: bar[3] * k }}>
                 <Px draw={PANEL} args={[tone.line, tone.frame[2]]} w={bar[2]} h={bar[3]} pad={4} />
-                <i className="here" style={{ left: (3 + tab * part) * k, top: 3 * k, width: Math.round(tab) * k, height: (bar[3] - 6) * k }}><Px draw={SLAB} args={[tone.on]} w={Math.round(tab)} h={bar[3] - 6} /></i>
-                {LABELS.map((t, i) => <button key={t} aria-pressed={i === part} onClick={() => go(i)}><i className="sign"><Px draw={SIGN} args={[i]} w={17} h={17} /></i><span>{t}</span></button>)}
+                <i className="here" style={{ left: (3 + tab * part) * k, top: 3 * k, width: Math.round(open) * k, height: (bar[3] - 6) * k }}><Px draw={SLAB} args={[tone.on]} w={Math.round(open)} h={bar[3] - 6} /></i>
+                {LABELS.map((t, i) => <button key={t} aria-pressed={i === part} aria-label={t} style={{ flexGrow: i === part ? open : tab }} onClick={() => go(i)}><i className="sign"><Px draw={SIGN} args={[i]} w={17} h={17} /></i><span>{wide || i === part ? t : SHORT[i]}</span></button>)}
               </nav>
             </div>
             {say && <p className="say" role="status">{say}</p>}

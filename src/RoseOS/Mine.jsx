@@ -23,7 +23,7 @@ export default function Mine({ os, list, stage, cheer, onPick, onShare, onStart,
   useEffect(() => { if (CALM.matches) return undefined; const t = setInterval(() => { if (!document.hidden && !document.querySelector("dialog, .recap")) setShown(([...a]) => [a.at(-1), (a.at(-1) + 1) % HERO.length]); }, 7000); return () => clearInterval(t); }, []);
   const { wide, k, H } = stage, n = list.length, name = os.name.trim(), { cols, s, band, foot, h: shopH } = stock(n, wide, H), size = crisp(k, s), small = cols > 5;
   const shopW = wide ? 224 : 181, plan = shelves(n, shopW, shopH, { cols, min: wide ? 2 : 1, aw: 17, band, foot, s: size }), bh = wide ? 19 : Math.ceil(44 / k), fh = wide ? 118 : Math.round(Math.min(190, Math.max(84, H - 130 - shopH - bh)));
-  const photo = wide ? [23, 74, 166, fh] : [12, 71, 171, fh], say = wide ? [207, 21, 224, 34] : [103, 25, 86, 44], shop = wide ? [207, 67, shopW, shopH] : [7, 71 + fh + bh + 14, shopW, shopH];
+  const photo = wide ? [23, 74, 166, fh] : [12, 71, 171, fh], say = wide ? [207, 21, 224, 34] : [103, 14, 86, 44], shop = wide ? [207, 67, shopW, shopH] : [7, 71 + fh + bh + 14, shopW, shopH];
   const act = n ? <Btn className="go" onClick={onShare}>แชร์ภาพ</Btn> : <Btn kind="hot" className="go" onClick={onStart}>เลือกงาน</Btn>, row = [photo[0], photo[1] + fh + (wide ? 5 : 6), photo[2], bh], [hx, hy, hw, hh] = hole(photo[2], fh, 0);
   const line = n ? `ไปหาโรสมา ${n} งาน` : "ไปงานไหนมาบ้าง", keep = (e) => { e.preventDefault(); e.currentTarget.querySelector("input").blur(); };
   return (

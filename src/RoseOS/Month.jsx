@@ -8,8 +8,9 @@ const FRAME = (c, w, h, chin, on, tone) => frame(c, w, h, chin, on, tone), CORD 
 /** Where the photos hang: rows of { y of the cord, first middle, gap, cards }. */
 function hang(n, wide, H) {
   if (wide) { const w = [130, 130, 130, 130, 95, 83, 70][n], gap = w + (n > 4 ? 4 : 11), x0 = Math.round((456 - gap * (n - 1) - w) / 2); return [{ y: 29, gap, first: x0 + w / 2, chin: 22, cards: Array.from({ length: n }, (_, i) => [x0 + i * gap, (i % 2) * 8, w, 156]) }]; }
-  const h = Math.round(Math.min(160, Math.max(100, (H - 126) / 2))), shape = [[1], [1], [2], [2, 1], [2, 2], [3, 2], [3, 3]][n]; // both rows fit on the screen when it is high enough
-  return shape.map((m, r) => { const w = [0, 171, 87, 60][m], gap = [0, 195, 92, 63][m], x0 = [0, 12, 8, 4.5][m]; return { y: 34 + r * (h + 24), gap, first: x0 + w / 2, chin: 25, cards: Array.from({ length: m }, (_, i) => [x0 + i * gap, i % 2 ? 4 : 0, w, h]) }; });
+  // never more than two photos in a row. Two rows fit on the screen; with three, the last one looks out from behind the bar and shows that there is more below
+  const h = Math.round(n > 4 ? Math.min(150, Math.max(104, (H - 160) / 2)) : Math.min(160, Math.max(100, (H - 126) / 2))), shape = [[1], [1], [2], [2, 1], [2, 2], [2, 2, 1], [2, 2, 2]][n];
+  return shape.map((m, r) => { const w = m > 1 ? 87 : 171, gap = 92, x0 = m > 1 ? 8 : 12; return { y: 34 + r * (h + 24), gap, first: x0 + w / 2, chin: 25, cards: Array.from({ length: m }, (_, i) => [x0 + i * gap, i % 2 ? 4 : 0, w, h]) }; });
 }
 
 /** One part of the year: photos on a string of lights. A photo is pale until the fan taps it. */

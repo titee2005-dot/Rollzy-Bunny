@@ -10,7 +10,7 @@ export const TONES = [ROSE, ROSE,
   tone("#fff5dc", "#ffefcb", "#ffe3a6", "#ffd98c", ["#fff3cf", "#ffd97e", "#eeb04a"], "#9c5714", "#a8621b"),
   tone("#eaf5ff", "#dceeff", "#c6e1fa", "#b3d5f5", ["#e2f1ff", "#a9d2f5", "#74aee3"], "#2c6399", "#3672ab"),
   tone("#f3edff", "#ebe2ff", "#dccffa", "#cfbff5", ["#f0e8ff", "#c9b6f5", "#a58ce0"], "#6a4bb0", "#7a58c4"),
-  tone("#e9f7e8", "#dff2de", "#c9e8c8", "#b8deb8", ["#e2f5df", "#aedcae", "#7fbd85"], "#33734a", "#3d7f51")];
+  tone("#fff1e9", "#ffe7db", "#ffd9c8", "#ffcab5", ["#ffece2", "#ffc4aa", "#ee9774"], "#a5492e", "#c65f41")];
 
 /** Tiles that grow towards the front. They only lighten the floor, so its colour can change softly. */
 export function tiles(c, w, h) { for (let y = 0, s = 6, i = 0; y < h; y += s, s += 3, i++) for (let x = -20 - (i % 2) * 14; x < w; x += 28) box(c, x, y, 14, s, "#ffffff4d"); }
@@ -48,10 +48,16 @@ export function roses(c, x, y, big = 9) {
   const r = rose(big), s = rose(6), { leafR } = sprites(); c.save(); c.translate(x, y); c.drawImage(leafR, 6, -9); c.scale(-1, 1); c.drawImage(leafR, 5, -9); c.restore();
   c.drawImage(s, x + 9 - (s.width >> 1), y + 3 - (s.height >> 1)); c.drawImage(r, x - (r.width >> 1), y - (r.height >> 1));
 }
-/** A pot with roses, for a shelf that is still free. x, y: the middle of its foot. */
-export function pot(c, x, y) {
-  box(c, x - 1, y - 18, 2, 10, "#3f9a6b"); const r = rose(7), s = rose(6); for (const d of [-8, 8]) { box(c, x + (d > 0 ? 7 : -7), y - 14, 1, 5, "#3f9a6b"); c.drawImage(s, x + d - (s.width >> 1), y - 17 - (s.height >> 1)); }
-  c.drawImage(r, x - (r.width >> 1), y - 23 - (r.height >> 1)); edged(c, x - 9, y - 11, 18, 5, 2, "#ffd0df"); edged(c, x - 7, y - 7, 14, 7, 2, "#ff9dbd"); box(c, x - 5, y - 2, 10, 1, "#f27ba4");
+const FLOWER = ["....KKKKK....", "..KKlpppmKK..", ".KwkplllpklK.", "KwlkplpmpkmmK", "KllkpmppmkmmK", "KlllkkkkkmmmK", "KllllmmmmmmdK", ".KllmmmmmmdK.", "..KmmmmmddK..", "...KKKKKKK...", "...ggGGGgg...", ".....ggg....."];
+const BUD = ["..K..", ".KlK.", "KwlmK", "KlmmK", "KmmdK", ".ggg.", "..g.."], LEAF = [".ggg.", "gGGGg", ".gggg"], GREEN = { g: "#4f9d66", G: "#a5d79a" };
+const PETAL = [{ K, w: "#fff0f5", l: "#ffc2d5", k: "#d9557f", p: "#e85f8b", m: "#ff9dbb", d: "#f27ba4" }, { K: "#c4507a", w: "#fff", l: "#fff3f5", k: "#f58fab", p: "#ff9db4", m: "#ffd9e0", d: "#ffbccb" }];
+/** A little pot with one or two open flowers and a bud, with air between them, for a shelf that is still free. x, y: the middle of its foot. */
+export function pot(c, x, y, kind = 0) {
+  const stem = (a, from, to) => box(c, a, from, 1, to - from, GREEN.g), leaf = (a, b, flip) => { c.save(); c.translate(a, b); if (flip) c.scale(-1, 1); rows(c, 0, 0, LEAF, GREEN); c.restore(); }, bloom = (a, b, tint) => rows(c, a - 6, b, FLOWER, { ...PETAL[tint], ...GREEN }), bud = (a, b, tint) => rows(c, a - 2, b, BUD, { ...PETAL[tint], ...GREEN });
+  if (kind % 3 === 0) { stem(x, y - 17, y - 9); leaf(x + 1, y - 14); leaf(x, y - 12, true); bloom(x, y - 27, 0); }
+  if (kind % 3 === 1) { stem(x - 4, y - 18, y - 9); stem(x + 6, y - 14, y - 9); leaf(x - 4, y - 13, true); bloom(x - 4, y - 27, 1); bud(x + 6, y - 20, 0); }
+  if (kind % 3 === 2) { stem(x + 4, y - 17, y - 9); stem(x - 6, y - 14, y - 9); leaf(x + 5, y - 13); bloom(x + 4, y - 27, 0); bud(x - 6, y - 20, 1); }
+  const white = kind % 2; edged(c, x - 7, y - 8, 14, 8, 3, white ? "#fff" : "#ffc3d5"); edged(c, x - 9, y - 11, 18, 5, 2, white ? "#ffe3ec" : "#fff"); rows(c, x - 2, y - 5, ["#.#", "###", ".#."], { "#": white ? "#f4668f" : "#fff" });
 }
 
 /* ---- the string of lights ---- */
@@ -81,7 +87,7 @@ export function showcase(c, w, h, { boards, spots, band, aw, free, s: size }, po
   box(c, 3, h, w - 2, 3, "#ffc3d5"); edged(c, 3, 6, w - 6, h - 6, 3, "#ffabc6"); box(c, 4, 8, 2, h - 10, "#ffd8e4"); box(c, w - 6, 8, 2, h - 10, "#f27ba4"); box(c, 7, 8, w - 14, last - 6, K); box(c, 8, 9, w - 16, last - 8, "#fff8f2"); box(c, 8, aw, w - 16, 5, "#ffe6dd");
   for (const b of boards) { box(c, 7, b, w - 14, band, K); box(c, 7, b + 1, w - 14, band - 2, "#ff9dbd"); box(c, 7, b + 1, w - 14, 1, "#ffd8e4"); if (b !== last) box(c, 8, b + band, w - 16, 3, "#ffe6dd"); }
   for (const p of spots) box(c, p.x - half, p.y - 1, half * 2, 1, "#f3d3cf");
-  for (const b of free) for (let i = 0; i < pots; i++) pot(c, Math.round((w * (i + 0.5)) / pots), b);
+  for (const b of free) for (let i = 0; i < pots; i++) pot(c, Math.round((w * (i + 0.5)) / pots), b, i);
   const cut = (i) => [Math.round(s * i), Math.round(s * (i + 1))]; for (let i = 0; i < n; i++) { const [a, z] = cut(i); blob(c, a - 1, 0, z - a + 2, aw + 1, 5, K); }
   for (let i = 0; i < n; i++) { const [a, z] = cut(i), white = i % 2; blob(c, a, 0, z - a, aw, 5, white ? "#fff" : "#f4668f"); box(c, a, 1, z - a, aw - 6, white ? "#fff" : "#f4668f"); box(c, a, aw - 9, z - a, 1, white ? "#ffdce7" : "#d8456f"); }
   box(c, 0, 0, w, 1, K); box(c, -1, 1, 1, aw - 5, K); box(c, w, 1, 1, aw - 5, K);

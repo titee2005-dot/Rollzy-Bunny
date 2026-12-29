@@ -11,7 +11,7 @@ export default function Gate({ again, ready, onOpen, onGone }) {
     e.preventDefault(); if (phase) return;
     document.activeElement?.blur(); update({ name: name.trim() }); setPhase("fly");
     // the pieces of the page load while the entrance is showing; wait for them, but never for long
-    Promise.race([Promise.all([fonts(), ready()]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}).then(() => door.current.go(() => { setPhase("gone"); onOpen(); }, onGone));
+    Promise.race([Promise.all([fonts(), ready()]), new Promise((r) => setTimeout(r, 1600))]).catch(() => {}).then(() => door.current.go(() => { setPhase("gone"); onOpen(); }, onGone));
   };
   return (
     <section className={`door ${phase}${again ? " again" : ""}`} aria-label="หน้าแรก">

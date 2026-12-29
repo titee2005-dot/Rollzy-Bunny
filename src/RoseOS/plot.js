@@ -38,7 +38,7 @@ const shot = (n, near = 1, dy = 0) => ({ img: `/rose-recap/shots/${n}.jpg`, at: 
 /** The photos of the scenes that are the same for every fan. */
 export const STARS = { cover: shot("hs-6"), count: shot("ts-9"), bye: shot("kp-1", 1, 0.09) };
 /** The prettiest photo of an event, where that is not the one on its card. */
-const PRETTY = { nextension: "ext-6", japanexpo: "jx-3", summerfest: "sf-6", tokyo: "tk-2", locker: "lb-2", cloud9: "c9-2", mahachai: "mh-2", twoshot: "ts-9", graveyard: "gy-2", handshake: "hs-9", heart: "hh-9", loykrathong: "lk-8", keepers: "kp-2", promenade: "pm-5", rama9: "rm-11", fanfest: "ff-3", santy: "sy-12", smg: "sm-5", final: "fn-3" };
+const PRETTY = { nextension: "ext-7", japanexpo: "jx-3", summerfest: "sf-6", tokyo: "tk-2", locker: "lb-2", cloud9: "c9-2", mahachai: "mh-2", twoshot: "ts-9", graveyard: "gy-2", handshake: "hs-9", heart: "hh-9", loykrathong: "lk-8", keepers: "kp-2", promenade: "pm-5", rama9: "rm-11", fanfest: "ff-3", santy: "sy-12", smg: "sm-5", final: "fn-3" };
 /** Events with a poster or pictures from far away only: shown as a small print, never over the whole screen. */
 export const SOFT = new Set(["street"]);
 const allOf = (e) => [{ img: e.img, at: e.at, whole: e.whole }, ...(e.more || [])];
