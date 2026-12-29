@@ -315,6 +315,14 @@ function Navbar() {
               {showSpecial && (
                 <div className="nav-dropdown-menu">
                   <a href="/rose2026-recap/" onClick={handleSpecialLinkClick}>Recap 2026</a>
+                  <a 
+                    href="https://19thbloomingrose.vercel.app/" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    onClick={handleSpecialLinkClick}
+                  >
+                    Birthday Project
+                  </a>
                 </div>
               )}
             </div>
