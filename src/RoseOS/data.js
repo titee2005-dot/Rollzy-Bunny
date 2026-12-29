@@ -48,7 +48,7 @@ const part = (id, label, n) => ({ id, label, n });
 export const PERIODS = [part("p1", "ม.ค. – ก.พ.", 6), part("p2", "มี.ค. – พ.ค.", 6), part("p3", "มิ.ย. – ส.ค.", 6), part("p4", "ต.ค.", 4), part("p5", "พ.ย. – ธ.ค.", 6)].map((p, i, all) => { const from = all.slice(0, i).reduce((s, q) => s + q.n, 0); return { ...p, events: EVENTS.slice(from, from + p.n) }; });
 
 /** Photos of Rose for the first page and the saved pictures, all from 2026. */
-export const PORTRAITS = ["ts-6", "jx-1", "hs-7", "c9-1", "sf-5", "bo-1", "sn-1", "rm-5", "gy-1", "kp-1", "sy-8"].map((n) => pic(n));
+export const PORTRAITS = ["ts-6", "ts-5", "hs-6", "c9-3", "kp-2", "jx-3", "c9-2", "ff-1", "gy-2", "gd-4", "lk-5"].map((n) => pic(n));
 /** Wide photos for the frame on the fan's own page, shown one after the other. */
 export const HERO = [1, 2, 4, 5, 6, 7].map((n) => { const p = pic(`hero-${n}`); return { ...p, at: [p.at[0], p.at[1], 0.8] }; });
 

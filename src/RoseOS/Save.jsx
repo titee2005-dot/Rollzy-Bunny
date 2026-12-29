@@ -36,9 +36,9 @@ export default function SaveDialog({ os, onClose }) {
   useEffect(() => { kept = v; }, [v]);
   useEffect(() => { let on = true; loadMine("share").then((b) => { if (on && b) setOwn(URL.createObjectURL(b)); }); return () => { on = false; }; }, []);
   useEffect(() => () => { if (own) URL.revokeObjectURL(own); }, [own]);
-  // the chosen picture is drawn first and the others after it, a little smaller than the one that goes out
+  // the chosen picture is drawn first and the others after it, in the size that goes out, so that every pixel is even
   useEffect(() => {
-    let on = true; const t = setTimeout(async () => { for (const s of [...all].sort((a, b) => (b.id === v.style) - (a.id === v.style))) { const el = views.current[s.id], id = [look, s.photo && pic.img].join(); if (!el || el.dataset.id === id) continue; try { const cv = await make({ style: s.id, size: v.size, pic, os, scale: 4 / 3 }); if (!on) return; el.width = cv.width; el.height = cv.height; el.getContext("2d").drawImage(cv, 0, 0); el.dataset.id = id; el.classList.add("in"); } catch (e) { console.warn(e); } } }, 60);
+    let on = true; const t = setTimeout(async () => { for (const s of [...all].sort((a, b) => (b.id === v.style) - (a.id === v.style))) { const el = views.current[s.id], id = [look, s.photo && pic.img].join(); if (!el || el.dataset.id === id) continue; try { const cv = await make({ style: s.id, size: v.size, pic, os }); if (!on) return; el.width = cv.width; el.height = cv.height; el.getContext("2d").drawImage(cv, 0, 0); el.dataset.id = id; el.classList.add("in"); } catch (e) { console.warn(e); } } }, 60);
     return () => { on = false; clearTimeout(t); };
   }, [look, pic.img]); // eslint-disable-line react-hooks/exhaustive-deps -- these two hold everything the pictures depend on
   useEffect(() => { const b = row.current?.querySelector('[aria-pressed="true"]'); if (b) row.current.scrollTo({ left: b.parentElement.offsetLeft - row.current.clientWidth / 2 + 32, behavior: "smooth" }); }, [i, v.style]);

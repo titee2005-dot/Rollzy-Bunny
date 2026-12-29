@@ -30,19 +30,19 @@ export async function make({ style, size, pic, os, ev, note = "", scale = 2 }) {
   const shot = (im, e, x, y, w, h) => { c.save(); c.beginPath(); c.rect(x + 1, y, w - 2, h); c.rect(x, y + 1, w, h - 2); c.clip(); photo(c, im, e, x, y, w, h); c.restore(); c.imageSmoothingEnabled = false; };
   const sign = (fill = "#b8406c") => word("ROLLZYBUNNY", W / 2, H - 7, 6.4, fill, { gap: 1 });
   const many = `${n} ครั้ง`;
-  /** Letters made of whole pixels (an emoji keeps its colours): `q` is the size of one pixel, the letters are 16 pixels high and get smaller only when the line is longer than `max`. */
+  /** Letters made of whole pixels (an emoji keeps its colours), 16 `q` high and smaller only when the line is longer than `max`. Each of their pixels is a whole number of dots of the picture, about half a `q`: no gaps, and small enough for the loops of the Thai letters. */
   const press = (s, q, max = 150) => {
-    const Z = 6, at = (e) => { const m = document.createElement("canvas").getContext("2d", { willReadFrequently: true }), f = `700 ${e * Z}px "Playpen Sans Thai", "Noto Sans Thai", sans-serif`; m.font = f; return { m, f, w: Math.ceil(m.measureText(s).width / Z) + 2 }; };
-    let e = 16, { m, f, w } = at(e); while (w * q > max && q > 0.67) q -= 1 / 3; if (w * q > max) { e = Math.max(9, Math.floor(e * max / (w * q))); ({ m, f, w } = at(e)); q = Math.min(q, max / w); }
+    const Z = 6, face = (v) => `700 ${v}px "Playpen Sans Thai", "Noto Sans Thai", sans-serif`, m = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); m.font = face(100);
+    const wide = m.measureText(s).width / 100, size = Math.min(16 * q, max / wide), e = size / (q = Math.max(1, Math.round(size * u / 32)) / u), f = face(e * Z), w = Math.ceil(wide * e) + 2;
     const up = Math.ceil(e * 1.3), h = up + Math.ceil(e * 0.5); m.canvas.width = w * Z; m.canvas.height = h * Z; m.font = f; m.fillText(s, Z, up * Z); const d = m.getImageData(0, 0, w * Z, h * Z).data, on = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let a = 0; const t = [0, 0, 0]; for (let j = 0; j < Z; j++) for (let i = 0; i < Z; i++) { const o = ((y * Z + j) * w * Z + x * Z + i) * 4, v = d[o + 3]; a += v; for (let z = 0; z < 3; z++) t[z] += d[o + z] * v; } if (a > 0.46 * 255 * Z * Z) on.push([x, y - up, Math.max(...t) / a > 24 ? `rgb(${t.map((v) => Math.round(v / a))})` : ""]); }
     return { on, q, w: w * q };
   };
-  const lay = ({ on, q }, x, y, fill, grow = 0) => { const g = (v) => Math.round(v * u) / u; for (const [a, b, own] of on) { c.fillStyle = (!grow && own) || fill; c.fillRect(g(x + (a - grow) * q), g(y + (b - grow) * q), g(q * (1 + grow * 2)) + 0.01, g(q * (1 + grow * 2)) + 0.01); } };
+  const lay = ({ on, q }, x, y, fill, grow = 0) => { const g = (v) => Math.round(v * u) / u; x = g(x); y = g(y); for (const [a, b, own] of on) { const l = g(x + (a - grow) * q), t = g(y + (b - grow) * q); c.fillStyle = (!grow && own) || fill; c.fillRect(l, t, g(x + (a + 1 + grow) * q) - l, g(y + (b + 1 + grow) * q) - t); } };
   /** One line of such letters. Gives back its width. */
   const line = (s, x, y, q, { fill = HOT, mid = true, max = 150, edge = "", drop = "" } = {}) => { const p = press(s, q, max), l = mid ? x - p.w / 2 : x; if (drop) lay(p, l, y + p.q, drop, 1); if (edge) lay(p, l, y, edge, 1); lay(p, l, y, fill); return p.w; };
   /** "ไปหาโรส 27 ครั้ง" with the number in its own colour. */
-  const count = (x, y, q, { fill = DEEP, num = HOT, mid = true, max = 150 } = {}) => { const parts = [["ไปหาโรส", fill], [String(n), num], ["ครั้ง", fill]], all = parts.map(([t]) => press(t, q)), gap = 5 * q, sum = all.reduce((a, p) => a + p.w, gap * 2), k = Math.min(1, max / sum); let at = mid ? x - sum * k / 2 : x; all.forEach((p, i) => { p.q *= k; lay(p, at, y, parts[i][1]); at += (p.w + gap) * k; }); return sum * k; };
+  const count = (x, y, q, { fill = DEEP, num = HOT, mid = true, max = 150 } = {}) => { const parts = [["ไปหาโรส", fill], [String(n), num], ["ครั้ง", fill]], set = (z) => { const all = parts.map(([t]) => press(t, z)), gap = 5 * z; return { all, gap, sum: all.reduce((a, p) => a + p.w, gap * 2) }; }; let { all, gap, sum } = set(q); if (sum > max) ({ all, gap, sum } = set(q * max / sum)); let at = mid ? x - sum / 2 : x; all.forEach((p, i) => { lay(p, at, y, parts[i][1]); at += p.w + gap; }); return sum; };
   /** A white plate with a pixel edge. */
   const plate = (x, y, w, h, { fill = "#fff", edge = LINE, drop = "#e88aa8", r = 4 } = {}) => { x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); blob(c, x, y + 3, w, h, r, drop); blob(c, x, y, w, h, r, edge); blob(c, x + 1, y + 1, w - 2, h - 2, r - 1, fill); };
   /** The plate with the name and how often, around its middle. */
