@@ -14,7 +14,6 @@ const SHOTS = [
   { src: "/cover/7.jpg", ar: 1.5, cx: 0.48, head: 0.08, fade: 2, w: 140, y: 8, x: 51, dark: true },
 ];
 const TALL = "(max-aspect-ratio: 1/1)";
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 async function fetchPhoto(src) {
   const photo = new Image();
@@ -45,19 +44,12 @@ function Cover() {
     if (ready && next) fetchPhoto(SHOTS[next].src);
   }, [now, ready]);
 
-  // the photos stop changing once they are out of view
+  // the photos stop changing once they are out of view, that is when the menu has left them too
   useEffect(() => {
-    const onScroll = () => setAway(window.scrollY > window.innerHeight * 0.8);
+    const onScroll = () => setAway(window.scrollY > window.innerHeight - 60);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  const toAbout = (event) => {
-    const about = document.getElementById("about");
-    if (!about) return;
-    event.preventDefault();
-    window.scrollTo({ top: about.offsetTop - 12, behavior: calm() ? "auto" : "smooth" });
-  };
 
   return (
     <section
@@ -117,7 +109,6 @@ function Cover() {
         <p className="cover-facts">BNK48<i />6th Generation</p>
         <div className="cover-go">
           <a className="cover-main" href="/rose2026-recap/">Recap 2026</a>
-          <a className="cover-plain" href="/#about" onClick={toAbout}>รู้จักโรส</a>
         </div>
       </div>
 

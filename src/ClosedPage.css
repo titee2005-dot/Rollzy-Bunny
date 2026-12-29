@@ -1,0 +1,17 @@
+/* src/ClosedPage.css - the note while the site is closed */
+.closed { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 78svh; padding: 4em 1.5em; background: #ffeef4; color: #57283d; font: 400 clamp(16px, min(1.16vw, 2.1svh), 22px)/1.7 "LINE Seed Sans TH", sans-serif; text-align: center; }
+.closed--alone { min-height: 100svh; }
+.closed > svg { width: 6.2em; height: 6.2em; animation: closed-turn 14s linear infinite; }
+.closed :is(h1, h2) { margin: .5em 0 .25em; color: #c02c63; font: 700 clamp(1.9em, 5.4vw, 2.9em)/1.35 "LINE Seed Sans TH", sans-serif; letter-spacing: 0; }
+.closed p { margin: 0; color: #87606f; font-size: 1.05em; }
+.closed a { display: flex; align-items: center; gap: .5em; margin-top: 1.7em; padding: .75em 1.6em; border-radius: 9em; background: #c02c63; color: #fff; font-weight: 700; text-decoration: none; transition: background .3s, transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.closed a svg { width: 1.15em; height: 1.15em; }
+.closed a:focus-visible { outline: 3px solid #f0708c; outline-offset: 3px; }
+/* its own small bar, so that this page needs nothing from the menu that is being worked on */
+.closed-bar { position: fixed; z-index: 50; left: 50%; top: 18px; display: flex; align-items: center; justify-content: space-between; width: min(1240px, 100% - 8vw); height: 60px; padding: 0 9px 0 17px; border-radius: 99px; background: rgb(255 247 250 / .62); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6), 0 10px 30px rgb(124 29 66 / .12); transform: translateX(-50%); font-family: "LINE Seed Sans TH", sans-serif; font-weight: 700; font-size: 15px; white-space: nowrap; }
+.closed-bar a { display: flex; align-items: center; gap: 10px; color: #7c1d42; letter-spacing: .05em; text-decoration: none; } .closed-bar img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.closed-bar .closed-recap { padding: 10px 20px; border-radius: 99px; background: #c02c63; color: #fff; letter-spacing: 0; transition: background .3s; } .closed-bar .closed-recap:hover { background: #a91f53; } .closed-bar a:focus-visible { outline: 3px solid #f0708c; outline-offset: 3px; }
+@media (hover: hover) { .closed a:hover { background: #a91f53; transform: translateY(-2px) scale(1.03); } }
+@media (max-width: 760px) { .closed-bar { top: 10px; width: calc(100% - 28px); height: 56px; font-size: 14px; } .closed-bar .closed-recap { padding: 9px 16px; } .closed { min-height: 62svh; padding: 3em 1.5em; } .closed--alone { min-height: 100svh; } .closed > svg { width: 5em; height: 5em; } }
+@media (prefers-reduced-motion: reduce) { .closed > svg { animation: none; } }
+@keyframes closed-turn { to { transform: rotate(1turn); } }
