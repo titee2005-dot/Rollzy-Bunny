@@ -4,7 +4,7 @@ import { Door } from "./gate.js";
 import { fonts } from "./paint.js";
 
 /** The entrance page. ready() tells when the page behind it is built. onOpen runs when the screen has turned white, onGone when the entrance is out of view. */
-export default function Gate({ ready, onOpen, onGone }) {
+export default function Gate({ again, ready, onOpen, onGone }) {
   const cv = useRef(null), hole = useRef(null), door = useRef(null), [name, setName] = useState(current().name), [phase, setPhase] = useState("");
   useEffect(() => { const d = new Door(cv.current, hole.current, matchMedia("(prefers-reduced-motion: reduce)").matches); door.current = d; return () => d.stop(); }, []);
   const enter = (e) => {
@@ -14,7 +14,7 @@ export default function Gate({ ready, onOpen, onGone }) {
     Promise.race([Promise.all([fonts(), ready()]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}).then(() => door.current.go(() => { setPhase("gone"); onOpen(); }, onGone));
   };
   return (
-    <section className={`door ${phase}`} aria-label="หน้าแรก">
+    <section className={`door ${phase}${again ? " again" : ""}`} aria-label="หน้าแรก">
       <canvas ref={cv} aria-hidden="true" />
       <h1 className="logo">ROSE OS<small>2026</small></h1>
       <div className="hole" ref={hole} />

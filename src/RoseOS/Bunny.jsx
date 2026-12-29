@@ -20,5 +20,5 @@ export default function Bunny({ x, y, cheer, home, onPoke }) {
     };
     raf = requestAnimationFrame(step); addEventListener("pointermove", move, { passive: true }); return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", move); };
   }, [k, home]);
-  return <button className="bun" tabIndex={-1} aria-label="ลูบกระต่าย" style={{ left: (x - W / 2) * k, top: (y - EDGE) * k, width: W * k, height: H * k }} onClick={() => { joy.current = performance.now(); onPoke(ref.current); }}><canvas ref={ref} aria-hidden="true" /></button>;
+  return <button className="bun" title="กลับไปหน้าแรก" aria-label="กลับไปหน้าแรก" style={{ left: (x - W / 2) * k, top: (y - EDGE) * k, width: W * k, height: H * k }} onClick={() => { joy.current = performance.now(); onPoke(ref.current); }}><canvas ref={ref} aria-hidden="true" /></button>;
 }

@@ -81,6 +81,8 @@ export const BLANK = { name: "", face: 0, got: {} };
 export function load() {
   try { return { ...BLANK, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { ...BLANK }; }
 }
+/** True when a fan has been in with this browser before. */
+export const known = () => { try { return localStorage.getItem(KEY) !== null; } catch { return false; } };
 export function store(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
 
 /** Every event the fan went to, in date order. */

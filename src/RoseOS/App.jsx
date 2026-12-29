@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { PETALS, PINK } from "./art.js";
-import { current, EVENTS, HERO, held, PERIODS, picture, PORTRAITS, small, subscribe, update } from "./data.js";
+import { current, EVENTS, HERO, held, known, PERIODS, picture, PORTRAITS, small, subscribe, update } from "./data.js";
 import { panel, sign, slab, tiles, TONES } from "./draw.js";
 import EventDialog from "./EventDialog.jsx";
 import { burst, fly, mount } from "./fx.js";
@@ -16,8 +16,8 @@ import { thing } from "./things.js";
 const CALM = matchMedia("(prefers-reduced-motion: reduce)"), PANEL = (c, w, h, line, shade) => panel(c, w, h, line, shade), SLAB = (c, w, h, fill) => slab(c, w, h, fill), SIGN = (c, w, h, i) => sign(c, i);
 // page 0 is the fan's own, the parts of the year follow
 const LAST = PERIODS.length, LABELS = ["ของฉัน", ...PERIODS.map((p) => p.label.replace(" – ", "–"))], NONE = new Set();
-// the entrance is shown once a visit: after a refresh the fan is back on the page that was open
-const VISIT = "rose-os-page", page = () => { try { const v = sessionStorage.getItem(VISIT); return v === null ? null : Math.min(LAST, Math.max(0, Number(v) || 0)); } catch { return null; } }, BACK = page();
+// the entrance is for new fans: this browser remembers who has been in, and a refresh keeps the page that was open. A tap on the bunny shows the entrance again
+const VISIT = "rose-os-page", page = () => { if (!known()) return null; try { const v = sessionStorage.getItem(VISIT); return Math.min(LAST, Math.max(0, Number(v) || 0)); } catch { return null; } }, BACK = page();
 const wait = (ms) => new Promise((r) => setTimeout(r, CALM.matches ? 0 : ms)), mid = (r) => [r.left + r.width / 2, r.top + r.height / 2];
 const photos = (list, big) => Promise.all(list.map((e) => picture(big ? e.img : small(e.img)).catch(() => {})));
 
@@ -53,7 +53,7 @@ export default function App() {
   };
   const remove = (id) => { setFresh((f) => { const g = { ...f }; delete g[id]; return g; }); update((s) => { const got = { ...s.got }; delete got[id]; return { got }; }); };
   const share = () => { setSay(""); setWin({ kind: "save" }); }, shut = () => setWin(null);
-  const poke = (el) => burst(...mid(el.getBoundingClientRect()), { n: 0, hearts: 7, col: PINK, speed: 260 });
+  const poke = async (el) => { burst(...mid(el.getBoundingClientRect()), { n: 0, hearts: 7, col: PINK, speed: 260 }); await wait(620); if (el.isConnected && !document.querySelector("dialog[open], .recap")) setGate("back"); };
   const act = useRef({}); useEffect(() => { act.current = { go, part }; });
   useEffect(() => { const f = (e) => { if (document.querySelector("dialog[open], .recap") || /INPUT/.test(document.activeElement?.tagName || "")) return; if (e.key === "ArrowRight") act.current.go(act.current.part + 1); if (e.key === "ArrowLeft") act.current.go(act.current.part - 1); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, []);
   // a swipe goes to the next part of the year
@@ -67,7 +67,7 @@ export default function App() {
         {gate !== "shut" && (
           <>
             <div className="room" aria-hidden="true"><div className="floor" style={{ top: floor }}><Px draw={tiles} w={Math.ceil(W) + 1} h={Math.ceil(H - floor / k) + 1} /></div></div>
-            <div className="stage" inert={recap} style={wide ? { left, top, width: 456 * k, height: 256 * k } : { width: 195 * k }}>
+            <div className="stage" inert={recap || gate === "back"} style={wide ? { left, top, width: 456 * k, height: 256 * k } : { width: 195 * k }}>
               <Icon name="back" tag="a" tone={tone} className="home" href="/" aria-label="กลับไปเว็บ RollzyBunny" />
               <main key={part} onPointerDown={down} onPointerUp={up} onClickCapture={stop}>
                 {part ? <Month index={part} part={PERIODS[part - 1]} os={os} fresh={fresh} stage={stage} tone={tone} onTap={tap} />
@@ -84,7 +84,7 @@ export default function App() {
           </>
         )}
         {recap && <Recap os={os} list={list} busy={!!win} onClose={() => setRecap(false)} onPick={() => { setRecap(false); go(1); }} onMore={share} />}
-        {gate !== "gone" && <Gate ready={() => loading.current} onOpen={() => setGate("open")} onGone={() => setGate("gone")} />}
+        {gate !== "gone" && <Gate again={gate === "back"} ready={() => loading.current} onOpen={() => setGate("open")} onGone={() => setGate("gone")} />}
         {win?.kind === "event" && ev && <EventDialog os={os} ev={ev} onClose={shut} onRemove={remove} />}
         {win?.kind === "save" && <SaveDialog os={os} onClose={shut} />}
         <canvas className="fx" ref={mount} aria-hidden="true" />
