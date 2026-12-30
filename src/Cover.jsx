@@ -67,7 +67,7 @@ function Cover() {
           <div
             key={shot.src}
             className={`cover-shot${i === now ? " cover-shot--on" : i === last ? " cover-shot--last" : ""}${shot.dark ? " cover-shot--dark" : ""}${i === 0 ? " cover-shot--first" : ""}`}
-            style={{ "--ar": shot.ar, "--cx": shot.cx, "--head": shot.head, "--fade": `${shot.fade}%`, "--w": `${shot.w}%`, "--y": `${shot.y}%`, "--x": `${shot.x}%`, "--high": `${shot.high ?? 80}%` }}
+            style={{ "--ar": shot.ar, "--cx": shot.cx, "--head": shot.head, "--fade": `${shot.fade}%`, "--w": `${shot.w}%`, "--y": `${shot.y}%`, "--x": `${shot.x}%`, "--high": `${shot.high ?? 92}%` }}
             aria-hidden={i !== now}
           >
             <img className="cover-soft" src={shot.src} alt="" width={shot.ar * 1000} height="1000" loading="lazy" draggable="false" />
