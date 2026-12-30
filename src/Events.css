@@ -7,7 +7,7 @@
 .ev :is(a, button):focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
 .ev-inner { width: 100%; max-width: 62em; margin: 0 auto; }
 
-.ev-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1em 2em; margin-bottom: 1.5em; }
+.ev-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1em 2em; margin-bottom: 2.1em; } .ev--home .ev-head { margin-bottom: 2.3em; }
 .ev-title { font: 600 2.7em/1.12 Fredoka, "LINE Seed Sans TH", sans-serif !important; color: var(--ink); } .ev-title b { font-weight: inherit; color: var(--deep); }
 .ev-head p { margin-top: .35em; color: var(--soft); }
 .ev-head .gh { margin: 0; }
@@ -101,12 +101,12 @@
 /* the home page on phones: a card ends within the screen, and the next one looks in */
 @media (max-width: 760px) {
   .ev--home .ev-row { grid-auto-columns: min(80%, 20em); } .ev--home .ev-card .ev-thumb { aspect-ratio: 1 / .92; } .ev--home .ev-card:only-child .ev-thumb { aspect-ratio: 1 / .76; }
-  .ev--home { padding-top: 2.1em; padding-bottom: 1.9em; } .ev--home .ev-inner { display: flex; flex-direction: column; } .ev--home .ev-head { display: contents; } .ev--home .ev-head > div { margin-bottom: .95em; } .ev--home .ev-head nav { order: 3; align-self: center; margin-top: 1.05em; } /* All Schedule stands under the cards */
+  .ev--home { padding-top: 2.1em; padding-bottom: 1.9em; } .ev--home .ev-inner { display: flex; flex-direction: column; } .ev--home .ev-head { display: contents; } .ev--home .ev-head > div { margin-bottom: 1.6em; } .ev--home .ev-head nav { order: 3; align-self: center; margin-top: 1.05em; } /* All Schedule stands under the cards */
   .ev--home .ev-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; column-gap: .6em; padding: .95em 1.05em 1.1em; } .ev--home .ev-body > * { grid-column: 1 / -1; } .ev--home .ev-body > h3 { grid-column: 1; }
   .ev--home .ev-card h3 { margin: .7em 0 .45em; font-size: 1.08em; } .ev--home .ev-pill { font-size: .78em; } .ev--home .ev-date { font-size: .84em; } .ev--home :is(.ev-place, .ev-desc) { font-size: .84em; }
   .ev--home .ev-foot { grid-area: 2 / 2; align-self: center; margin: 0; padding: 0; } .ev--home .ev-go { padding: .65em; } .ev--home .ev-go span { display: none; }
 }
-@media (max-width: 385px) { .ev-title { font-size: 1.76em !important; } .ev-head p { font-size: .86em !important; } }
+@media (max-width: 385px) { .ev-title { font-size: 1.76em !important; } .ev-head p { font-size: max(14px, 4.2vw) !important; } }
 
 /* the entrance, once: the heading, then one card after the other */
 @media (prefers-reduced-motion: no-preference) {

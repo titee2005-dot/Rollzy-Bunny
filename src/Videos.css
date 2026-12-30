@@ -29,7 +29,7 @@
 .dc { --page: #f9f1fb; } :root[data-theme="dark"] .dc { --page: #23122a; } /* the same lavender as Social */
 :is(.dc, .th) { --card: #fffdfe; --blush: #ffdce7; --blush-on: #ffcbdb; --berry: #a03360; --mist: #ebe2fc; --plum: #6d5298; --line: #f0e0ef; --lift: 0 .8em 2.4em rgb(150 110 175 / .16); --w: min(32em, 42vw); --small: .5; --reach: calc((var(--w) + 3em) * (1 + var(--small)) / 2 + 1.1em); }
 :root[data-theme="dark"] :is(.dc, .th) { --card: #41243c; --blush: #6b3452; --blush-on: #7d3f61; --berry: #ffd9e6; --mist: #4b3866; --plum: #dccdf7; --line: #5a3858; --lift: 0 .8em 2.4em rgb(0 0 0 / .32); }
-.vd.dc { padding-bottom: 3.2em; } .dc .gh { margin-bottom: 1.15em; } .hl .gh { margin-bottom: 1em; }
+.vd.dc { padding-bottom: 3.2em; } .dc .gh { margin-bottom: 1.9em; } .hl .gh { margin-bottom: 2em; }
 /* the switch between the two lists is the only framed thing above the cards */
 .dc-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 19em; margin: 0 auto 2.2em; padding: .3em; border-radius: 9em; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); isolation: isolate; }
 .dc-tabs::before { content: ""; position: absolute; z-index: -1; left: .3em; top: .3em; bottom: .3em; width: calc(50% - .3em); border-radius: 9em; background: var(--blush); transform: translateX(calc(var(--tab) * 100%)); transition: transform .6s cubic-bezier(.3, 1.2, .45, 1); }
