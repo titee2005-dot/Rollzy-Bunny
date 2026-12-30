@@ -38,7 +38,7 @@ function EventsSection() {
       <div className="ev-inner">
         <header className="ev-head">
           <div>
-            <GardenHead left title="Upcoming Events" note="งานที่กำลังจะมาถึงของโรส แล้วไปเจอน้องกันนน～" />
+            <GardenHead left title="Upcoming Events" note="แล้วไปเจอน้องกันนน～" />
           </div>
           <nav aria-label="ตารางงาน">
             {!(ends.left && ends.right) && <span className="ev-arrows"><button type="button" aria-label="งานก่อนหน้า" disabled={ends.left} onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button><button type="button" aria-label="งานถัดไป" disabled={ends.right} onClick={() => move(1)}><ChevronRight aria-hidden="true" /></button></span>}
