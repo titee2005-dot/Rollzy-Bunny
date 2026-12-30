@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Made from "./Made.jsx";
 import Navbar from "./Navbar.jsx"; 
 
 function MerchPage() {
@@ -155,7 +156,7 @@ function MerchPage() {
       </section>
 
       <footer className="footer">
-        <p className="footer-line1">-`♡´- Fansite Project made by RollzyBunny</p>
+        <p className="footer-line1"><Made /></p>
         <p className="footer-line2">Original Content & Artist © by Independent Artist Management (iAM).</p>
       </footer>
     </div>

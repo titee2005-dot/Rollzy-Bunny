@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Rose BNK48 - Thailand Fanclub | Rollzy Bunny</title>
+    <!-- shown by Google under the name; the other pages have their own (src/usePageInfo.js) -->
+    <meta name="description" content="แฟนไซต์ของโรส BNK48 รุ่นที่ 6 รวมประวัติ ตารางงาน เพลงและการแสดง คลิปวิดีโอ ภาพถ่าย และช่องทางติดตามโรส โดยแฟนคลับ RollzyBunny" />
 
     <!-- ✅ เพิ่มฟอนต์สไตล์เดียวกับเว็บ little-nemo-of-niya -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,8 +16,8 @@
   href="https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/LINESeedSansTH/LINESeedSansTH.css"
   rel="stylesheet"
   />
-  <!-- only the letters of the cover's name -->
-  <link href="https://fonts.googleapis.com/css2?family=Cookie&family=DynaPuff:wght@600&text=In%20the%20garden%20withRos&display=block" rel="stylesheet" />
+  <!-- only the letters of the cover's name and of the section headings -->
+  <link href="https://fonts.googleapis.com/css2?family=Cookie&family=DynaPuff:wght@600&family=Fredoka:wdth,wght@75..125,300..700&text=In%20the%20garden%20withRosAlbuUpcmEvSPDyHMGBK0123456789.%2C%E2%80%99%C4%B1&display=block" rel="stylesheet" />
   <!-- Open Graph Meta Tags -->
 <meta property="og:title" content="Rose BNK48 - Fansite | Rose's Garden" />
 <meta property="og:description" content="เว็บไซต์แฟนคลับของโรส BNK48 มาทำความรู้จักโรสกันเถอะ" />
@@ -30,10 +32,13 @@
 <meta property="twitter:description" content="เว็บไซต์แฟนคลับของโรส BNK48 มาทำความรู้จักโรสกันเถอะ" />
 
 
+    <!-- the fan's dark side goes on before the first paint; the list of pages is the one in src/theme.js -->
+    <script>
+      try { if (localStorage.getItem("rose-theme") === "dark" && /^\/(gallery|all-schedule|merch|donation|boss-battle)?\/?$/.test(location.pathname)) document.documentElement.dataset.theme = "dark"; } catch { /* light */ }
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <script async src="https://www.tiktok.com/embed.js"></script>
   </body>
 </html>

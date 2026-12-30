@@ -1,0 +1,12 @@
+/* src/phone.css - the main page on a phone: the same short space above every heading, and sections that fit the screen */
+@media (max-width: 768px) {
+  .app-root--cover > :is(section, div)[id]:not(.cover) { scroll-margin-top: 46px; } /* a link of the menu stops where the menu does not cover the heading */
+  .app-root--cover .page-section { padding: 34px 24px 30px; }
+  .app-root--cover .page-section .page-section { padding: 0; overflow: visible; }
+  .app-root--cover .section-header p:empty { display: none; }
+}
+@media (max-width: 720px) {
+  .app-root--cover ~ .footer, .app-root--cover .footer { padding: 24px 28px !important; } .footer p { line-height: 1.8; text-wrap: balance; } .footer p + p { margin-top: 6px; } .footer .footer-line1 { font-size: 11px !important; }
+}
+/* upright tablets and small computer windows */
+@media (min-width: 761px) and (max-width: 1200px) { .app-root--cover > :is(.me, .ev, .vd, .ga) { padding-inline: 2.2em; } #social.so .page-section-inner { padding-inline: 2.2em !important; } }

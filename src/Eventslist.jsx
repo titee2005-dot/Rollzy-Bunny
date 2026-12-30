@@ -1,60 +1,53 @@
-import { events } from "./events";
-function Eventslist() {
-  let activeEvents = events.filter(e => e.lastShowDate > new Date());
-  if(activeEvents == null || activeEvents.length == 0) {
-    activeEvents = [{
-       title: "None",
-       date: "TBA",
-       place: "📍TBA",
-    }];
-  }
+// src/Eventslist.jsx - every event: the coming ones as cards, the past ones in rows by year
+import { useState } from "react";
+import { ArrowUpRight, ChevronLeft } from "lucide-react";
+import EventCard from "./EventCard.jsx";
+import { coming, gone, pastLink, placeOf } from "./eventDays.js";
+import "./Events.css";
 
-  // 👇 ตัด page-section / page-section-inner ออก เหลือแค่ content
+/** One past event. It is a link only when there is a post or a recap to open. */
+function PastRow({ event }) {
+  const link = pastLink(event);
+  const Row = link ? "a" : "div";
   return (
-    <section id="schedule">
-      <div className="events-header">
-        <div className="section-header">
-          <h2>ROSE UPCOMING EVENTS</h2>
-          <p>งานที่กำลังจะมาถึง</p>
-        </div>
+    <Row className="ev-was" {...link}>
+      <img src={event.image} alt="" width="74" height="83" loading="lazy" style={{ objectPosition: event.at }} />
+      <span><b>{event.title}</b><small>{event.date}</small>{placeOf(event) && <small>{placeOf(event)}</small>}</span>
+      {link && <ArrowUpRight aria-hidden="true" />}
+    </Row>
+  );
+}
 
-        <a href="/" className="all-schedule-btn">
-          Back
-        </a>
-      </div>
+function Eventslist() {
+  const [now] = useState(() => new Date());
+  const next = coming(now);
+  const past = gone(now);
+  const years = [...new Set(past.map((e) => e.lastShowDate.getFullYear()))];
 
-      <div className="card-row">
-        {activeEvents.map((ev, index) => (
-          <a
-            key={index}
-            href={ev.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="event-card"
-          >
-            <div
-        className={
-          "event-thumb " + 
-          (index === 0 ? "event-thumb--e1" : "") +
-          (index === 1 ? "event-thumb--e2" : "") +
-          (index === 2 ? "event-thumb--e3 " : "")
-        }
-      >
-        
-              <img src={ev.image} alt={ev.title} />
-            </div>
+  return (
+    <section id="schedule" className="ev ev--in ev--page">
+      <div className="ev-inner">
+        <header className="ev-head">
+          <div>
+            <h1 className="ev-title">All <b>Schedule</b></h1>
+            <p>{next.length ? "งานที่กำลังจะมาถึง" : "ยังไม่มีงานใหม่ในตอนนี้"}</p>
+          </div>
+          <nav aria-label="กลับ"><a className="ev-all" href="/"><ChevronLeft aria-hidden="true" />Back</a></nav>
+        </header>
+        {next.length > 0 && <div className="ev-grid">{next.map((event, n) => <EventCard key={event.title + event.date} event={event} now={now} n={n} />)}</div>}
 
-            <div className="event-body">
-              <div className="event-meta-row">
-                <span className="event-pill">Upcoming</span>
-                <span className="event-date">{ev.date}</span>
-              </div>
-
-              <h3 className="event-title">{ev.title}</h3>
-              <p className="event-place">{ev.place}</p>
-              <p className="event-desc">{ev.desc}</p>
-            </div>
-          </a>
+        <h2 className="ev-title ev-past">Past Events</h2>
+        {years.map((year) => (
+          <section key={year}>
+            <h3 className="ev-year">{year}</h3>
+            <ul className="ev-list">
+              {past.filter((e) => e.lastShowDate.getFullYear() === year).map((event) => (
+                <li key={event.title + event.date}>
+                  <PastRow event={event} />
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
       </div>
     </section>

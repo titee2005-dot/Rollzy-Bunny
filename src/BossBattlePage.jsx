@@ -1,4 +1,5 @@
 import React from 'react';
+import Made from "./Made.jsx";
 import Navbar from './Navbar.jsx';
 import BossBattle from './BossBattle.jsx';
 
@@ -12,7 +13,7 @@ function BossBattlePage() {
       <Navbar activeId="boss-battle" />
       <BossBattle />
       <footer className="footer">
-        <p className="footer-line1">-`♡´- Fansite Project made by RollzyBunny</p>
+        <p className="footer-line1"><Made /></p>
         <p className="footer-line2">Original Content &amp; Artist © by Independent Artist Management (iAM).</p>
       </footer>
     </div>

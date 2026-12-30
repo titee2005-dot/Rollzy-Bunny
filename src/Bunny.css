@@ -1,0 +1,12 @@
+/* src/Bunny.css - the bunny (Bunny.jsx): white with one soft pink line, the lilac inside of its ears comes from the logo */
+.bny { --fur: #fff; --seam: #e59ab8; position: absolute; z-index: 2; display: block; pointer-events: none; }
+:root[data-theme="dark"] .bny { --fur: #ffeef4; --seam: #c9799c; }
+.bny svg { display: block; width: 100%; height: auto; overflow: visible; fill: var(--fur); stroke: var(--seam); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bny .bny-in { fill: #d3bdf2; stroke: none; } .bny-eyes { fill: #5b2a40; stroke: none; } .bny-blush { fill: #ffc4d6; stroke: none; } .bny-nose { fill: #e8709a; stroke: #e8709a; stroke-width: 1.4; } .bny-lid { fill: none; stroke: #5b2a40; stroke-width: 2.2; }
+.bny-ear { transform-origin: 43px 40px; } .bny-ear--right { transform-origin: 54px 40px; } .bny-ear--back { transform-origin: 84px 32px; } .bny-eyes { transform-box: fill-box; transform-origin: center; }
+.bny--ears .bny-ear { transform-origin: 21px 46px; } .bny--ears .bny-ear--right { transform-origin: 39px 46px; }
+/* it blinks now and then, and its ears twitch once when what it holds on to is pointed at */
+@media (prefers-reduced-motion: no-preference) { .bny-eyes { animation: bny-blink 5.2s infinite; } .bny--low .bny-eyes { animation-delay: -2.3s; } }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) { a:hover .bny-ear, button:hover .bny-ear { animation: bny-twitch .7s ease-in-out; } a:hover .bny-ear--right, button:hover .bny-ear--right { animation-delay: .08s; animation-direction: reverse; } }
+@keyframes bny-blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.12); } }
+@keyframes bny-twitch { 0%, 100% { transform: none; } 25% { transform: rotate(-6deg); } 55% { transform: rotate(4deg); } 80% { transform: rotate(-2deg); } }

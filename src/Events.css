@@ -1,0 +1,122 @@
+/* src/Events.css - the schedule: poster cards on the home page, cards and rows on the All Schedule page. Sizes are in em, so it grows with wide screens */
+.ev { --ink: #57283d; --soft: #87606f; --deep: #c02c63; --rose: #f0708c; --page: #fffdfd; --card: #fff; --chip: #ffe3ec; --edge: rgb(192 44 99 / .13); --lift: 0 .5em 1.5em rgb(160 50 92 / .1); --high: 0 1.1em 2.4em rgb(160 50 92 / .2); --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.5, .5, 1);
+  overflow: clip; padding: 5.65em 1.25em 3.2em; background: var(--page); color: var(--ink); font: 400 clamp(16px, min(1.16vw, 2.1svh), 22px)/1.5 "LINE Seed Sans TH", sans-serif; }
+:root[data-theme="dark"] .ev { --ink: #fbe8ef; --soft: #cdadbb; --deep: #ff9fc0; --page: #1b0c14; --card: #2d1522; --chip: #4a2138; --edge: rgb(255 180 206 / .17); --lift: 0 .5em 1.5em rgb(0 0 0 / .26); --high: 0 1.1em 2.4em rgb(0 0 0 / .45); }
+.ev :is(h1, h2, h3, p, ul) { margin: 0; padding: 0; list-style: none; font-family: inherit; letter-spacing: 0; }
+.ev :is(a, button) { color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.ev :is(a, button):focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+.ev-inner { width: 100%; max-width: 62em; margin: 0 auto; }
+
+.ev-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1em 2em; margin-bottom: 1.5em; }
+.ev-title { font: 600 2.7em/1.12 Fredoka, "LINE Seed Sans TH", sans-serif !important; color: var(--ink); } .ev-title b { font-weight: inherit; color: var(--deep); }
+.ev-head p { margin-top: .35em; color: var(--soft); }
+.ev-head .gh { margin: 0; }
+.ev-head nav { display: flex; align-items: center; gap: .6em; flex: none; }
+.ev-all { display: flex; align-items: center; gap: .3em; padding: .55em .9em .55em 1.15em; border-radius: 9em; background: var(--chip); color: var(--deep) !important; font-size: .92em !important; font-weight: 700 !important; white-space: nowrap; transition: transform .5s var(--spring), background .3s, color .3s; }
+.ev-all { position: relative; } .ev-all::after { content: ""; position: absolute; inset: -.3em 0; } /* room for a finger */
+.ev-all svg { width: 1.15em; height: 1.15em; transition: transform .5s var(--spring); }
+.ev-all:hover { background: #c02c63; color: #fff !important; } .ev-all:hover svg { transform: translateX(.22em); } .ev--page .ev-all:hover svg { transform: translateX(-.22em); }
+.ev--page .ev-all { padding: .55em 1.15em .55em .8em; }
+.ev-arrows { display: flex; gap: .35em; }
+.ev-arrows button { display: grid; place-items: center; width: 2.5em; height: 2.5em; padding: 0; border: 0; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); color: var(--deep); transition: opacity .3s, background .3s; }
+.ev-arrows button:hover:enabled { background: var(--chip); } .ev-arrows button:disabled { opacity: .35; cursor: default; } .ev-arrows svg { width: 1.25em; height: 1.25em; }
+
+.ev-none { display: grid; place-items: center; min-height: 9em; padding: 2em !important; border-radius: 1.6em; background: var(--chip); color: var(--deep); font-weight: 700; text-align: center; }
+
+/* three cards side by side; more of them slide */
+.ev-row { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3em) / 3); gap: 1.5em; margin: -1em -1.25em -1.6em; padding: 1em 1.25em 2.2em; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 1.25em; scrollbar-width: none; }
+.ev-row::-webkit-scrollbar { display: none; }
+.ev-row .ev-card { scroll-snap-align: start; }
+.ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: 1.5em; }
+.ev--page .ev-grid .ev-card { max-width: 21em; }
+
+.ev-card { position: relative; display: flex; flex-direction: column; border-radius: 1.6em; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift); transition: transform .6s var(--spring), box-shadow .4s; }
+.ev-thumb { position: relative; aspect-ratio: 4 / 5; margin: .5em .5em 0; border-radius: 1.2em; overflow: hidden; background: var(--chip); }
+.ev-thumb img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+.ev-body { flex: 1; display: flex; flex-direction: column; padding: .85em 1.05em 1.05em; }
+.ev-meta { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.ev-pill { padding: .28em .85em; border-radius: 9em; background: #c02c63; color: #fff; font-size: .82em; font-weight: 700; white-space: nowrap; }
+.ev-date { font-size: .88em; font-weight: 700; color: var(--deep); text-align: right; }
+.ev-card h3 { margin: .5em 0 .25em; font-size: 1.14em; line-height: 1.38; font-weight: 700; color: var(--ink); }
+.ev-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 1.4em; } /* the whole card can be pressed */
+.ev-card h3 a:focus-visible { outline: none; } .ev-card h3 a:focus-visible::after { outline: 3px solid var(--rose); outline-offset: 3px; }
+.ev-place { display: flex; gap: .4em; font-size: .9em; line-height: 1.45; color: var(--soft); }
+.ev-place svg { flex: none; width: 1.15em; height: 1.15em; margin-top: .14em; color: var(--rose); }
+.ev-desc { margin-top: .3em !important; font-size: .9em; color: var(--soft); }
+.ev-foot { display: flex; align-items: center; justify-content: space-between; gap: .6em; margin-top: auto; padding-top: .9em; font-size: .88em; font-weight: 700; }
+.ev-foot svg { width: 1.2em; height: 1.2em; }
+.ev-go { display: flex; align-items: center; gap: .35em; padding: .55em .95em .55em 1.15em; border-radius: 9em; background: var(--chip); color: var(--deep); transition: background .3s, color .3s; } .ev-go svg { transition: transform .5s var(--spring); }
+.ev-card:active { transform: scale(.985); }
+@media (hover: hover) { .ev-card:hover { transform: translateY(-.4em); box-shadow: inset 0 0 0 1px var(--rose), var(--high); } .ev-card:hover .ev-go { background: #c02c63; color: #fff; } .ev-card:hover .ev-go svg { transform: translate(.2em, -.2em); } }
+
+/* the home page: a poster is always seen whole, on a soft copy of itself, and there is air between the lines of a card */
+.ev--home .ev-thumb { isolation: isolate; } .ev--home .ev-thumb::before { content: ""; position: absolute; inset: -2em; background: var(--poster) center / cover; filter: blur(1.3em) saturate(1.15); opacity: .8; }
+.ev--home .ev-thumb img { position: absolute; inset: 0; object-fit: contain; object-position: 50% 50% !important; filter: drop-shadow(0 .3em 1em rgb(60 15 35 / .28)); }
+.ev--home .ev-body { padding: 1.1em 1.25em 1.25em; } .ev--home .ev-card h3 { margin: .8em 0 .55em; line-height: 1.45; text-wrap: balance; } .ev--home .ev-place { line-height: 1.55; } .ev--home .ev-desc { margin-top: .6em !important; line-height: 1.55; }
+
+/* the past, in rows */
+.ev-past { margin: 1.7em 0 0 !important; font-size: 1.9em !important; }
+.ev-year { margin: 1.1em 0 .4em !important; font-size: 1em; font-weight: 700; color: var(--soft); }
+.ev-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.6em; }
+.ev-list li { border-top: 1px solid var(--edge); }
+.ev-was { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) 1.2em; align-items: center; gap: 1.05em; padding: .7em .5em .7em 0; border-radius: 1em; transition: background .3s, padding .5s var(--ease); }
+.ev-list img { width: 4.6em; height: 5.2em; max-width: none; border-radius: .9em; object-fit: cover; object-position: 50% 0; background: var(--chip); }
+.ev-list span { display: grid; line-height: 1.45; } .ev-list b { font-weight: 700; } .ev-list small { font-size: .88em; color: var(--soft); } .ev-list b + small { color: var(--deep); font-weight: 700; }
+.ev-list svg { width: 1.2em; height: 1.2em; color: var(--rose); transition: transform .5s var(--spring); }
+@media (hover: hover) { a.ev-was:hover { background: var(--chip); padding-left: .7em; } a.ev-was:hover svg { transform: translate(.15em, -.15em); } }
+
+/* one event: its card lies down and fills the row; two events share it (lying down on the All Schedule page) */
+@media (min-width: 761px) {
+  .ev .ev-card:only-child { grid-column: 1 / -1; max-width: none; } .ev-row:has(> :only-child) { grid-auto-columns: 100%; } .ev-row:has(> :nth-child(2):last-child) { grid-auto-columns: calc((100% - 1.5em) / 2); }
+  .ev-grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ev--page .ev-card:is(:first-child:nth-last-child(2), :nth-child(2):last-child) { display: grid; grid-template-columns: 12.5em minmax(0, 1fr); max-width: none; }
+  .ev .ev-card:only-child { display: grid; grid-template-columns: 19em minmax(0, 1fr); } .ev .ev-card:only-child .ev-thumb, .ev--page .ev-card:is(:first-child:nth-last-child(2), :nth-child(2):last-child) .ev-thumb { margin: .6em; aspect-ratio: 4 / 5; }
+  .ev--page .ev-card:is(:only-child, :first-child:nth-last-child(2), :nth-child(2):last-child) .ev-body { justify-content: center; padding: 1em 1.4em 1em .7em; } .ev--page .ev-card:is(:first-child:nth-last-child(2), :nth-child(2):last-child) .ev-meta { flex-wrap: wrap; justify-content: flex-start; } .ev--page .ev-card:is(:only-child, :first-child:nth-last-child(2), :nth-child(2):last-child) .ev-foot { margin-top: .3em; }
+  .ev .ev-card:only-child .ev-body { justify-content: center; padding: 1.5em 3em 1.5em 2em; } .ev .ev-card:only-child .ev-meta { justify-content: flex-start; gap: 1em; } .ev .ev-card:only-child .ev-date { font-size: 1.05em; }
+  .ev .ev-card:only-child h3 { margin: .7em 0 .4em; font-size: 1.75em; line-height: 1.35; } .ev .ev-card:only-child .ev-place { font-size: 1em; } .ev .ev-card:only-child .ev-foot { margin-top: .6em; font-size: .95em; }
+}
+@media (min-width: 761px) { .ev-thumb { aspect-ratio: 4 / 4.55; } .ev-head { margin-bottom: 1.25em; } }
+
+/* the home page on computers: the section is nearly as tall as the screen. The poster takes the height that is left */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .ev--home:has(.ev-row) { display: flex; min-height: 97svh; padding-bottom: 1.6em; } .ev--home:has(.ev-row) .ev-inner { display: flex; flex-direction: column; max-width: 69em; }
+  .ev--home .ev-row { flex: 1; grid-template-rows: minmax(16em, 1fr) auto; row-gap: 0; margin-bottom: -1.2em; padding-bottom: 1.8em; }
+  .ev--home .ev-card { grid-row: 1 / span 2; } .ev--home .ev-card:not(:only-child) { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-rows: subgrid; } /* posters end on one line, whatever the length of the texts */
+  .ev--home .ev-card .ev-thumb { min-height: 0; aspect-ratio: auto; } .ev--home .ev-card:only-child { grid-template-columns: 26em minmax(0, 1fr); }
+  .ev--home .ev-card:not(:only-child) .ev-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; column-gap: 1em; } .ev--home .ev-card:not(:only-child) .ev-body > * { grid-column: 1; }
+  .ev--home .ev-card:not(:only-child) .ev-meta { justify-content: flex-start; } .ev--home .ev-card:not(:only-child) .ev-body > :is(.ev-place, .ev-desc) { grid-column: 1 / -1; }
+  .ev--home .ev-card:not(:only-child) .ev-foot { grid-area: 1 / 2 / span 2; align-self: center; margin: 0; padding: 0; }
+  .ev--home .ev-card:is(:nth-last-child(n + 3), :nth-last-child(n + 3) ~ *) .ev-go { padding: .75em; } .ev--home .ev-card:is(:nth-last-child(n + 3), :nth-last-child(n + 3) ~ *) .ev-go span { display: none; }
+}
+@media (max-width: 1000px) { .ev-row { grid-auto-columns: calc((100% - 1.5em) / 2.35); } }
+@media (max-width: 760px) {
+  .ev { padding: 5.4em 1.5em 2.6em; }
+  .ev-head { display: grid; gap: .9em; margin-bottom: 1.15em; } .ev-head nav { justify-content: flex-start; }
+  .ev-title { font-size: 1.95em !important; } .ev-past { font-size: 1.6em !important; }
+  .ev-arrows { display: none; }
+  .ev-row:has(> :only-child) { grid-auto-columns: 100% !important; }
+  .ev-row { grid-auto-columns: 82%; gap: .9em; margin-inline: -1.5em; padding-inline: 1.5em; scroll-padding: 0 1.5em; }
+  .ev-grid { grid-template-columns: minmax(0, 1fr); } .ev--page .ev-grid .ev-card { max-width: none; }
+  .ev-list { grid-template-columns: minmax(0, 1fr); }
+}
+/* the home page on phones: a card ends within the screen, and the next one looks in */
+@media (max-width: 760px) {
+  .ev--home .ev-row { grid-auto-columns: min(80%, 20em); } .ev--home .ev-card .ev-thumb { aspect-ratio: 1 / .92; } .ev--home .ev-card:only-child .ev-thumb { aspect-ratio: 1 / .76; }
+  .ev--home { padding-top: 2.1em; padding-bottom: 1.9em; } .ev--home .ev-inner { display: flex; flex-direction: column; } .ev--home .ev-head { display: contents; } .ev--home .ev-head > div { margin-bottom: .95em; } .ev--home .ev-head nav { order: 3; align-self: center; margin-top: 1.05em; } /* All Schedule stands under the cards */
+  .ev--home .ev-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; column-gap: .6em; padding: .95em 1.05em 1.1em; } .ev--home .ev-body > * { grid-column: 1 / -1; } .ev--home .ev-body > h3 { grid-column: 1; }
+  .ev--home .ev-card h3 { margin: .7em 0 .45em; font-size: 1.08em; } .ev--home .ev-pill { font-size: .78em; } .ev--home .ev-date { font-size: .84em; } .ev--home :is(.ev-place, .ev-desc) { font-size: .84em; }
+  .ev--home .ev-foot { grid-area: 2 / 2; align-self: center; margin: 0; padding: 0; } .ev--home .ev-go { padding: .65em; } .ev--home .ev-go span { display: none; }
+}
+@media (max-width: 385px) { .ev-title { font-size: 1.76em !important; } .ev-head p { font-size: .86em !important; } }
+
+/* the entrance, once: the heading, then one card after the other */
+@media (prefers-reduced-motion: no-preference) {
+  .ev:not(.ev--in) :is(.ev-head > *, .ev-card) { opacity: 0; }
+  .ev--in .ev-head > * { animation: ev-up .8s var(--ease) backwards; } .ev--in .ev-head nav { animation-delay: .12s; }
+  .ev--in .ev-card { animation: ev-up .9s calc(.18s + var(--n) * .12s) var(--ease) backwards; }
+  .ev--in .ev-thumb { animation: ev-open 1.05s calc(.24s + var(--n) * .12s) var(--ease) backwards; }
+  .ev--in .ev-pill { animation: ev-pop .6s calc(.8s + var(--n) * .12s) var(--spring) backwards; }
+}
+@media (prefers-reduced-motion: reduce) { .ev *, .ev *::after { animation: none !important; transition: none !important; } }
+@keyframes ev-up { from { opacity: 0; transform: translateY(1.6em); } }
+@keyframes ev-open { from { clip-path: inset(0 0 100% 0 round 1.2em); } to { clip-path: inset(0 round 1.2em); } }
+@keyframes ev-pop { from { opacity: 0; transform: scale(.5); } }

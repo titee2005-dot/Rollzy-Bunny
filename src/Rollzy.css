@@ -1,0 +1,46 @@
+/* src/Rollzy.css - the section of the fan club (Rollzy.jsx) and its white logo (RollzyLogo.jsx). All sizes are in em */
+.rb { --page: #ffe9f0; --paper: #fff; --line: #e487a9; --ink: #57283d; --green: #0a8843; --code: #7d2f55; --pop: cubic-bezier(.3, 1.55, .5, 1); padding: 4.9em 1.25em .7em; background: var(--page); color: var(--ink); font: 400 clamp(16px, min(1.16vw, 2.1svh), 22px)/1.5 "LINE Seed Sans TH", sans-serif; }
+:root[data-theme="dark"] .rb { --page: #2b1321; --paper: #43203a; --line: #c9799c; --ink: #fbe8ef; }
+.rb :is(h2, p, ul) { margin: 0; padding: 0; font-family: inherit; } .rb a { color: inherit; font-family: inherit; text-decoration: none; } .rb a:focus-visible { outline: 3px solid #d93d78; outline-offset: 4px; border-radius: .9em; }
+.rb .gh { margin-bottom: 3.4em; } .rb-inner { display: flex; align-items: center; justify-content: center; gap: 4em; max-width: 62em; margin: 0 auto; }
+/* the logo. Its parts turn round their own foot; the line is under the white */
+.rl { display: block; width: 100%; height: auto; overflow: visible; fill: #fff; stroke: var(--line); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; } .rl-white { stroke: none; } .rl-rose { fill: #ff9aac; stroke: none; } .rl-in { fill: #cbaae0; }
+.rl-letter { transform-box: fill-box; transform-origin: 50% 100%; } .rl-turn { transform-origin: 175.8px 89.2px; } .rl-ear { transform-origin: 501px 137px; } .rl-ear--right { transform-origin: 521px 137px; }
+.rb-club { flex: none; width: 17em; text-align: center; } .rb-club .rl { width: 14em; margin: 0 auto; }
+.rb-club ul { display: flex; justify-content: center; gap: .45em; margin-top: 1.05em; list-style: none; } .rb-club li a { display: grid; justify-items: center; gap: .3em; min-width: 3.9em; }
+.rb-club li i { display: grid; place-items: center; width: 2.75em; height: 2.75em; border-radius: .95em; background: var(--paper); transition: transform .45s var(--pop); } .rb-club li svg { width: 1.45em; height: 1.45em; } .rb-club small { font-size: .78em; line-height: 1.5; }
+.rb-facebook svg { color: #1877f2; } .rb-instagram svg { color: #d9427f; } .rb-tiktok svg, .rb-x svg { color: #2a1a24; }
+:root[data-theme="dark"] .rb-facebook svg { color: #6ea6ff; } :root[data-theme="dark"] .rb-instagram svg { color: #ff8db8; } :root[data-theme="dark"] :is(.rb-tiktok, .rb-x) svg { color: #fff; }
+/* the invitation */
+.rb-chat { position: relative; } .rb-says { position: relative; display: flex; align-items: center; gap: 1.8em; padding: 1.7em 2.2em 1.7em 1.8em; border-radius: 2.1em; background: var(--paper); transform-origin: 16% 112%; } .rb-tail { position: absolute; left: 12%; top: calc(100% - 2px); width: 3em; height: 2.3em; fill: var(--paper); }
+.rb-code { flex: none; box-sizing: border-box; width: 8em; height: 8em; fill: var(--code); } :root[data-theme="dark"] .rb-code { padding: .5em; border-radius: .7em; background: #fff; }
+.rb-says small { display: block; color: var(--green); font-size: .88em; font-weight: 700; line-height: 1.6; } :root[data-theme="dark"] .rb-says small { color: #7fdca6; }
+.rb-says p { margin-top: .1em; font-size: 1.16em; font-weight: 700; line-height: 1.6; } .rb-says p span { display: block; white-space: nowrap; }
+.rb .rb-join { display: flex; align-items: center; justify-content: center; gap: .55em; width: max-content; margin-top: .85em; padding: .68em 1.35em; border-radius: 1.1em; background: var(--green); color: #fff; font-weight: 700; transition: background .3s; } .rb-join svg { width: 1.3em; height: 1.3em; transition: transform .5s var(--pop); }
+/* somebody is typing: three dots, gone when the message opens */
+.rb-typing { position: absolute; left: 11%; bottom: -.6em; display: flex; gap: .45em; padding: 1em 1.25em; border-radius: 1.5em 1.5em 1.5em .4em; background: var(--paper); opacity: 0; } .rb-typing i { width: .55em; height: .55em; border-radius: 50%; background: #f0a0bd; }
+@media (hover: hover) { .rb .rb-join:hover { background: #07733a; } .rb-join:hover svg { transform: rotate(-12deg) scale(1.12); } .rb-club li a:hover i { transform: translateY(-.2em) rotate(-5deg); } }
+@media (max-width: 900px) { .rb-inner { gap: 2.4em; } .rb-code { display: none; } .rb-says { padding-inline: 1.9em; } }
+/* a phone: one below the other */
+@media (max-width: 700px) {
+  .rb { padding: 2.1em 24px .7em; } .rb .gh { margin-bottom: 2.7em; } .rb-inner { flex-direction: column; align-items: stretch; gap: 1.5em; } .rb-club { width: auto; } .rb-club ul { gap: .7em; }
+  .rb-says { justify-content: center; padding: 1.2em 1.3em 1.35em; border-radius: 1.7em; text-align: center; } .rb-says > div { width: 100%; } .rb-says p span { display: inline; } .rb .rb-join { width: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-inner:not(.rb-inner--in) :is(.rl-letter, .rb-club li, .rb-says) { opacity: 0; }
+  /* it comes in once: letter by letter, then the places, then the message */
+  .rb-inner--in .rl-letter { animation: rl-hop .62s calc(var(--n) * .065s) cubic-bezier(.3, 1.5, .5, 1) backwards; } .rb-inner--in .rb-club li { animation: rb-up .6s calc(.65s + var(--n) * .07s) cubic-bezier(.16, 1, .3, 1) backwards; }
+  .rb-inner--in .rb-typing { animation: rb-typing 1.5s .5s ease-out; } .rb-inner--in .rb-typing i { animation: rb-dot .5s calc(.6s + var(--n, 0) * 1s) ease-in-out 3; } .rb-typing i:nth-child(2) { --n: .12; } .rb-typing i:nth-child(3) { --n: .24; }
+  .rb-inner--in .rb-says { animation: rb-says .7s 1.85s cubic-bezier(.25, 1.3, .45, 1) backwards; }
+  /* what goes on for ever, only while the section is on the screen */
+  .rl-turn { animation: rl-turn 16s linear infinite paused; } .rl-ear { animation: rl-twitch 5.5s 2s ease-in-out infinite paused; } .rl-ear--right { animation-name: rl-twitch-right; } .rb--here :is(.rl-turn, .rl-ear) { animation-play-state: running; }
+}
+@keyframes rl-hop { from { opacity: 0; transform: translateY(26%) scale(.6, .5); } }
+@keyframes rl-turn { to { transform: rotate(-360deg); } }
+@keyframes rl-twitch { 0%, 58%, 100% { transform: none; } 62% { transform: rotate(-9deg); } 67% { transform: rotate(3deg); } 72% { transform: rotate(-5deg); } 78% { transform: none; } }
+@keyframes rl-twitch-right { 0%, 60%, 100% { transform: none; } 65% { transform: rotate(9deg); } 70% { transform: rotate(-3deg); } 76% { transform: rotate(4deg); } 82% { transform: none; } }
+@keyframes rb-up { from { opacity: 0; transform: translateY(1.1em); } }
+@keyframes rb-typing { 0% { opacity: 0; transform: scale(.4); } 16%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.25); } }
+@keyframes rb-dot { 0%, 100% { transform: none; } 45% { transform: translateY(-.42em); } }
+@keyframes rb-says { from { opacity: 0; transform: scale(.32, .28); } }
+@media (prefers-reduced-motion: reduce) { .rb * { transition: none !important; } }

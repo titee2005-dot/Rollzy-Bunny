@@ -1,0 +1,21 @@
+/* src/GardenHead.css - the headings of the sections (GardenHead.jsx). All sizes are in em */
+.gh { --gh-name: #cf3f78; --gh-soft: #7d5566; --gh-petal: #ffb3cb; --gh-fold: #ff9abb; --gh-lav: #d9c6fa; --gh-lav-fold: #c6adf3; margin: 0 0 1.5em; font: 400 clamp(16px, min(1.16vw, 2.1svh), 22px)/1.5 "LINE Seed Sans TH", sans-serif; text-align: center; }
+:root[data-theme="dark"] .gh { --gh-name: #ff9fc0; --gh-soft: #d3b5c2; --gh-petal: #b3527f; --gh-fold: #98406b; --gh-lav: #7a5aa3; --gh-lav-fold: #664891; }
+.gh .gh-title { margin: 0; color: var(--gh-name); font: 700 min(4.4em, calc((100vw - 60px) / (var(--letters) * .6)))/1.06 Fredoka, "LINE Seed Sans TH", sans-serif; font-variation-settings: "wdth" 104; letter-spacing: -.012em; }
+.gh-name { position: relative; display: inline-block; white-space: nowrap; } .gh-word + .gh-word { margin-left: .26em; } .gh-word, .gh-l { display: inline-block; }
+.gh-o { width: .62em; margin: 0 .015em 0 .025em; } .gh-o svg { display: block; width: 100%; height: .6em; transform: translateY(.055em); } .gh-i { position: relative; } .gh-i svg { position: absolute; left: 50%; top: .07em; width: .3em; height: .29em; margin-left: -.15em; }
+.gh .gh-note { margin: .55em 0 0; color: var(--gh-soft); font: 400 1.08em/1.6 "LINE Seed Sans TH", sans-serif; text-wrap: balance; }
+.gh--left { text-align: left; }
+.gh-petal { position: absolute; display: block; aspect-ratio: 1; pointer-events: none; } .gh-petal svg { display: block; width: 100%; height: 100%; rotate: var(--turn); fill: var(--gh-petal); } .gh-fold { fill: var(--gh-fold); } .gh-petal--lav svg { fill: var(--gh-lav); } .gh-petal--lav .gh-fold { fill: var(--gh-lav-fold); }
+@media (max-width: 760px) { .gh { margin-bottom: 1.2em; } .gh .gh-title { font-size: min(3.4em, calc((100vw - 84px) / (var(--letters) * .59))); } .gh .gh-note { font-size: 1em; } .gh--left { text-align: center; } }
+@media (prefers-reduced-motion: no-preference) {
+  .gh:not(.gh--in) :is(.gh-l, .gh-petal, .gh-note) { opacity: 0; }
+  /* one quiet entrance for every name: the letters rise one after the other, the rose turns open and its petals settle beside it */
+  .gh--in .gh-l { animation: gh-rise .7s calc(var(--n) * 22ms) cubic-bezier(.16, 1, .3, 1) backwards; }
+  .gh--in :is(.gh-o, .gh-i) svg { animation: gh-open 1s .15s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .gh--in .gh-note { animation: gh-show .6s .35s backwards; } .gh--in .gh-petal { animation: gh-settle 1s calc(.4s + var(--n) * 90ms) cubic-bezier(.16, 1, .3, 1) backwards; }
+}
+@keyframes gh-rise { from { opacity: 0; transform: translateY(.3em); } }
+@keyframes gh-open { from { opacity: 0; transform: rotate(-140deg) scale(.3); } }
+@keyframes gh-show { from { opacity: 0; } }
+@keyframes gh-settle { from { opacity: 0; transform: translate(-.4em, -.3em) rotate(-60deg); } }

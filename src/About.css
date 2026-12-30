@@ -1,0 +1,97 @@
+/* src/About.css - "All about Rose". Sizes are in em, so the whole section grows with wide screens */
+.me { --ink: #57283d; --deep: #c02c63; --rose: #f0708c; --page: #fff5f9; --card: #fffdfd; --chip: #ffe3ec; --edge: rgb(192 44 99 / .14); --echo: #ffc3d4; --lift: 0 .7em 1.9em rgb(160 50 92 / .11); --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.5, .5, 1);
+  overflow: clip; padding: 5.6em 1.25em 3.6em; background: var(--page); color: var(--ink); font: 400 clamp(16px, min(1.16vw, 2.1svh), 22px)/1.5 "LINE Seed Sans TH", sans-serif; }
+:root[data-theme="dark"] .me { --ink: #fbe8ef; --deep: #ff9fc0; --page: #22101a; --card: #351a29; --chip: #4a2138; --edge: rgb(255 180 206 / .17); --echo: #7c2c4d; --lift: 0 .7em 1.9em rgb(0 0 0 / .26); }
+.me :is(h2, h3, p, dl, dd) { margin: 0; font-family: inherit; letter-spacing: 0; }
+.me button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.me button:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+
+.me .me-head { display: flex; justify-content: center; align-items: baseline; gap: .26em; font: 600 3.35em/1.1 Fredoka, "LINE Seed Sans TH", sans-serif; }
+.me-rose { display: flex; align-items: baseline; color: var(--deep); }
+.me-rose b { font-weight: inherit; }
+.me-rose svg { width: .62em; height: .6em; margin: 0 .02em 0 .015em; transform: translateY(.045em); }
+
+.me-body { display: grid; grid-template-columns: 27.5em minmax(0, 1fr); align-items: center; gap: 5.2em; max-width: 69em; margin: 1.6em auto 0; }
+
+/* the photo, with a rounded side towards the words and a pink one behind it */
+.me-photo { position: relative; height: clamp(31em, 100svh - 13.6em, 39em); }
+.me-photo::before, .me-frame { border-radius: 2.5em 5.6em 5.6em 2.5em / 2.5em 50% 50% 2.5em; }
+.me-photo::before { content: ""; position: absolute; inset: 0; background: var(--echo); transform: translateX(1em); transition: transform 1s .5s var(--ease); }
+.me-frame { position: absolute; inset: 0; display: block; width: 100%; overflow: hidden; background: var(--chip) !important; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.me-frame img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; visibility: hidden; -webkit-user-select: none; user-select: none; }
+.me-frame .under { z-index: 1; visibility: visible; }
+.me-frame .on { z-index: 2; visibility: visible; }
+.me-frame .fresh { animation: me-wipe .95s var(--ease); }
+@keyframes me-wipe { from { clip-path: var(--from); } to { clip-path: inset(0); } }
+.me-dots { display: flex; }
+.me-dots button { display: grid; place-items: center; width: 1.5em; height: 1.75em; transition: width .45s var(--ease); }
+.me-dots button::after { content: ""; width: .45em; height: .45em; border-radius: 1em; background: var(--rose); opacity: .36; transition: width .45s var(--ease), opacity .3s; }
+.me-dots button:hover::after { opacity: .8; }
+.me-dots [aria-current="true"] { width: 2.2em; }
+.me-dots [aria-current="true"]::after { width: 1.3em; opacity: 1; }
+.me-photo .me-dots { position: absolute; z-index: 3; left: 1.5em; bottom: .9em; }
+.me-photo .me-dots button::after { background: #fff; opacity: .7; box-shadow: 0 0 .4em rgb(60 10 30 / .35); }
+.me-photo .me-dots [aria-current="true"]::after { opacity: 1; }
+
+.me-chip { display: inline-block; padding: .5em 1.1em; border-radius: 9em; background: var(--chip); color: var(--deep); font-size: .85em; font-weight: 700; }
+.me h3 { margin: .3em 0 .5em; font-size: 1.95em; line-height: 1.25; font-weight: 700; }
+
+/* what she says */
+.me-say { position: relative; display: grid; padding: 1.05em 1.4em 1.1em; border-radius: 1.4em; background: var(--card); box-shadow: var(--lift); }
+.me-say::before { content: ""; position: absolute; left: -.72em; top: 1.75em; width: 1.5em; height: 1.5em; border-radius: 0 0 0 .4em; background: var(--card); transform: rotate(45deg); }
+.me-say p { grid-area: 1 / 1; position: relative; font-size: 1.1em; line-height: 1.75; font-weight: 700; opacity: 0; transform: translateY(.7em); visibility: hidden; transition: opacity .35s, transform .35s ease-in, visibility 0s .35s; }
+.me-say p.on { opacity: 1; transform: none; visibility: visible; transition: opacity .6s .3s, transform .8s .3s var(--ease), visibility 0s .3s; }
+.me-say .me-dots { grid-area: 2 / 1; position: relative; justify-self: end; margin: -.55em -.4em -.55em 0; }
+
+.me dl { margin-top: .75em; }
+.me dl div { position: relative; display: grid; grid-template-columns: 1.4em 5.6em 1fr; align-items: center; gap: .75em; padding: .68em .15em; }
+.me dl div + div::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--edge); transform-origin: 0 0; }
+.me dl svg { width: 1.32em; height: 1.32em; color: var(--rose); stroke-width: 1.9; transition: transform .6s var(--spring); }
+.me dl div:hover svg { transform: scale(1.22) rotate(-12deg); }
+.me dt { font-size: .95em; font-weight: 700; color: var(--deep); }
+.me dd { font-size: .98em; } .me dd span { white-space: pre-wrap; display: inline-block; }
+
+@media (max-width: 1080px) and (min-width: 761px) { .me-body { grid-template-columns: 21em minmax(0, 1fr); gap: 3em; } .me h3 { font-size: 1.6em; } }
+
+/* tablets and phones: a finger needs more room than a dot shows */
+@media (max-width: 1080px), (pointer: coarse) {
+  .me-dots button { width: 2em; height: 2.75em; } .me-dots [aria-current="true"] { width: 2.85em; } .me-photo .me-dots { bottom: .4em; } .me-say .me-dots { margin: -1.05em -.85em -1.05em 0; }
+}
+@media (max-width: 760px) {
+  .me { padding: 1.5em 1.5em 1.9em; }
+  .me .me-head { font-size: 2.3em; }
+  .me-body { display: block; margin-top: .9em; }
+  .me-photo { height: 23.5em; max-width: 26em; margin: 0 auto; }
+  .me-photo::before, .me-frame { border-radius: 1.9em 1.9em 50% 50% / 1.9em 1.9em 3.2em 3.2em; }
+  .me-photo::before { transform: translateY(.75em); }
+  .me-photo .me-dots { left: 50%; bottom: 0; translate: -50%; }
+  .me-words { max-width: 27em; margin: 1.75em auto 0; }
+  .me h3 { margin-bottom: .7em; font-size: 1.5em; }
+  .me-say { padding: 1.15em 1.2em; } .me-say p { font-size: 1.02em; } .me-say::before { left: 2em; top: -.62em; border-radius: .4em 0 0; }
+  .me dl { margin-top: .5em; }
+  .me dl div { grid-template-columns: 1.3em 4.9em 1fr; align-items: baseline; gap: .6em; padding: .55em .1em; }
+  .me dl svg { width: 1.2em; height: 1.2em; transform: translateY(.22em); }
+  .me dt { font-size: .9em; } .me dd { font-size: .93em; }
+}
+
+/* the entrance, once */
+@media (prefers-reduced-motion: no-preference) {
+  .me:not(.me--in) .me-head > * { opacity: 0; transform: translateY(1em); }
+  .me:not(.me--in) .me-photo::before { transform: none; }
+  .me:not(.me--in) .me-frame { clip-path: inset(0 0 100% 0); }
+  .me:not(.me--in) :is(.me-chip, h3, dl div) { opacity: 0; transform: translateY(1.2em); }
+  .me:not(.me--in) .me-say { opacity: 0; transform: scale(.7); }
+  .me--in .me-about { animation: me-up .8s var(--ease) both; }
+  .me--in .me-rose { animation: me-up .8s .12s var(--ease) both; }
+  .me--in .me-rose path { stroke-dasharray: 1; animation: me-draw 1.5s .4s ease-in-out both; }
+  .me--in .me-frame { animation: me-open 1.15s .15s var(--ease) both; }
+  .me--in .me-chip { animation: me-up .8s .35s var(--ease) both; }
+  .me--in h3 { animation: me-up .8s .43s var(--ease) both; }
+  .me--in .me-say { transform-origin: 0 2.4em; animation: me-pop .75s .6s var(--spring) both; }
+  .me--in dl div { animation: me-up .75s calc(.72s + var(--n) * 80ms) var(--ease) both; }
+}
+@media (prefers-reduced-motion: reduce) { .me *, .me *::before, .me *::after { animation: none !important; transition: none !important; } }
+@keyframes me-up { from { opacity: 0; transform: translateY(1.2em); } }
+@keyframes me-pop { from { opacity: 0; transform: scale(.7); } }
+@keyframes me-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes me-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

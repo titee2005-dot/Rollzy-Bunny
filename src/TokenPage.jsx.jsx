@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState, useRef } from "react";
+import Made from "./Made.jsx";
 import Navbar from "./Navbar.jsx"; 
 
 // 🌟 1. กำหนดเวลาเปิดโหวต ปิดโหวต และสถานะ
@@ -642,7 +643,7 @@ function ProjectStatusView({ project, onBack }) {
       </section>
 
       <footer className="footer">
-        <p className="footer-line1">-`♡´- Fansite Project made by RollzyBunny</p>
+        <p className="footer-line1"><Made /></p>
         <p className="footer-line2">Original Content & Artist © by Independent Artist Management (iAM).</p>
       </footer>
     </div>
@@ -2003,7 +2004,7 @@ function TokenPage() {
       <TopDonateSection />
 
       <footer className="footer">
-        <p className="footer-line1">-`♡´- Fansite Project made by RollzyBunny</p>
+        <p className="footer-line1"><Made /></p>
         <p className="footer-line2">Original Content & Artist © by Independent Artist Management (iAM).</p>
       </footer>
     </div>

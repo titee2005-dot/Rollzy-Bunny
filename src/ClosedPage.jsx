@@ -29,7 +29,7 @@ function ClosedPage() {
       <link rel="stylesheet" href={FONTS} precedence="default" />
       <link rel="stylesheet" href={HAND} precedence="default" />
       <header className="closed-bar">
-        <a href="/"><img src="/logo.png" alt="" />ROSE&apos;S GARDEN</a>
+        <a href="/"><img src="/logo.png" alt="" width="34" height="34" />ROSE&apos;S GARDEN</a>
         <a className="closed-recap" href={RECAP}>Recap 2026</a>
       </header>
       {isHome && <Cover />}

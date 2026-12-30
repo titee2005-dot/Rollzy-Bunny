@@ -60,13 +60,15 @@
 .cover-main:active { transform: scale(.97); }
 
 /* one dot for each photo; the long one fills up until the next photo */
-.cover-dots { position: absolute; z-index: 2; left: calc(var(--side) - 5px); bottom: 34px; display: flex; animation: cover-up .8s 1.3s var(--ease) both; }
-.cover-dots button { height: 40px; padding: 0 5px; border: 0; background: none; cursor: pointer; }
+.cover-dots { position: absolute; z-index: 2; left: calc(var(--side) - 8px); bottom: 34px; display: flex; animation: cover-up .8s 1.3s var(--ease) both; }
+.cover-dots button { height: 40px; padding: 0 8px; border: 0; background: none; cursor: pointer; }
 .cover-dots i { display: block; width: 9px; height: 9px; border-radius: 9px; overflow: hidden; background: rgb(124 29 66 / .28); transition: width .5s var(--ease), background .2s; }
 .cover-dots button:hover i { background: rgb(124 29 66 / .5); }
 .cover-dots .on i { width: 46px; }
 .cover--ready .cover-dots .on i::after { content: ""; display: block; height: 100%; border-radius: 9px; background: var(--rose); transform-origin: 0 50%; animation: cover-fill 6.5s linear both; }
 .cover--hold .cover-dots .on i::after { animation-play-state: paused; }
+
+@media (pointer: coarse) { .cover-dots { left: calc(var(--side) - 11.5px); bottom: 32px; } .cover-dots button { height: 44px; padding: 0 11.5px; } }
 
 /* on a dark photo the words turn white */
 .cover-hand, .cover h1, .cover-facts { transition: color 1s; }
@@ -111,7 +113,7 @@
   .cover-words { top: auto; bottom: 76px; translate: none; font-size: min(35vw, 21vh); }
   .cover-words .cover-facts { margin-top: 16px; font-size: max(17px, 2.3vw); }
   .cover-go { display: none; }
-  .cover-dots { bottom: 18px; }
+  .cover-dots { left: calc(var(--side) - 11.5px); bottom: 16px; } .cover-dots button { height: 44px; padding: 0 11.5px; } /* a finger needs the room */
 }
 /* photographers' marks stay outside on these shapes too */
 @media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 7/10) { .cover-shot--first .cover-photo { height: 118%; } }

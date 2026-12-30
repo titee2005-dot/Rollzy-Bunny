@@ -1,74 +1,39 @@
-.gallery-modal {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 68px 16px 20px;
-  border: 0;
-  background: rgba(45, 35, 66, 0.96);
-  color: #fff;
-  font-family: "LINE Seed Sans TH", sans-serif;
-  touch-action: pan-y pinch-zoom;
+/* src/GalleryModal.css - the viewer of Gallery: the picture as large as it can be on one plain colour, below it its event, the row of small pictures and the count */
+html:has(.gv[open]) { overflow: hidden; }
+.gv { --back: #fdf1f5; --ink: #57283d; --soft: #7f5768; --berry: #b02358; --rose: #f0708c; --paper: #fffdfe; --line: #f0bccf; --ease: cubic-bezier(.2, .8, .2, 1); --side: 6.5em; position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--ink); font: 400 clamp(16px, min(1.16vw, 2.1svh), 22px)/1.5 "LINE Seed Sans TH", sans-serif; }
+:root[data-theme="dark"] .gv { --back: #1f0e18; --ink: #fbe8ef; --soft: #cdadbb; --berry: #ff9fc0; --paper: #3a1b2d; --line: #74405f; }
+.gv[open] { display: flex; flex-direction: column; } .gv::backdrop { background: none; }
+.gv :is(p, a, b, strong) { margin: 0; font-family: inherit; }
+.gv-back { position: absolute; inset: 0; background: var(--back); animation: gv-in .35s; }
+.gv-stage { position: relative; flex: 1; min-height: 0; touch-action: pinch-zoom; user-select: none; } .gv--zoomed .gv-stage { touch-action: auto; }
+.gv-slide { position: absolute; inset: 0; box-sizing: border-box; padding: 1.5em var(--side) .6em; transform: translate3d(calc(var(--step) * 100% + var(--x, 0px)), var(--y, 0px), 0); transition: transform .5s var(--ease); } .gv-held .gv-slide { transition: none; }
+.gv-room { display: grid; place-items: center; width: 100%; height: 100%; container-type: size; }
+.gv-pic { display: block; overflow: hidden; width: min(100cqw, 100cqh * var(--r)); aspect-ratio: var(--r); border-radius: 1em; background-size: cover; } .gv-pic img { display: block; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity .3s; } .gv-pic .gv-sharp { opacity: 1; }
+/* below the picture */
+.gv-foot { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36em) minmax(0, 1fr); align-items: end; gap: 2em; padding: 0 2.2em 1.4em; animation: gv-in .5s .1s backwards; }
+.gv-words { position: relative; z-index: 1; align-self: center; padding-top: 1.6em; } .gv-words strong { display: block; font-size: 1.05em; font-weight: 700; line-height: 1.5; } .gv-words p { display: flex; flex-wrap: wrap; gap: .1em 1.1em; margin-top: .2em; color: var(--soft); font-size: .86em; line-height: 1.7; }
+.gv .gv-words a { position: relative; display: flex; align-items: center; gap: .3em; color: var(--berry); font-weight: 700; text-decoration: none; } .gv-words a:hover { text-decoration: underline; text-underline-offset: .25em; } .gv-words a::after { content: ""; position: absolute; inset: -.8em -.5em; } /* room for a finger */ .gv-words svg { flex: none; width: 1.05em; height: 1.05em; }
+.gv-count { align-self: center; padding-top: 1.8em; color: var(--soft); font-size: .92em; text-align: right; } .gv-count b { color: var(--berry); font-size: 1.35em; font-weight: 700; }
+.gv-strip { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, transparent, #000 2em calc(100% - 2em), transparent); mask: linear-gradient(90deg, transparent, #000 2em calc(100% - 2em), transparent); } .gv-strip::-webkit-scrollbar { display: none; }
+.gv-thumbs { position: relative; display: flex; gap: .5em; width: max-content; margin: 0 auto; padding: 2.3em 2em .2em; }
+.gv-thumbs button { flex: none; padding: 0; border: 0; border-radius: .5em; background: none; cursor: pointer; opacity: .5; transition: opacity .3s; -webkit-tap-highlight-color: transparent; } .gv-thumbs img { display: block; width: auto; height: 3.7em; border-radius: .5em; } .gv-thumbs [aria-current] { opacity: 1; box-shadow: 0 0 0 .13em var(--back), 0 0 0 .26em var(--rose); }
+.gv-bunny { position: absolute; z-index: 1; left: 0; top: 2.3em; transition: transform .42s cubic-bezier(.35, 0, .25, 1); } .gv-bunny .bny { left: -1.25em; top: -.1em; width: 2.5em; transform: translateY(var(--up)); }
+/* the buttons */
+dialog.gv > button { position: absolute; display: grid; place-items: center; width: 2.9em; height: 2.9em; padding: 0; border: 0; border-radius: 1em; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--berry); font: inherit; cursor: pointer; transition: transform .35s var(--ease); -webkit-tap-highlight-color: transparent; animation: gv-in .5s .1s backwards; } dialog.gv > button svg { width: 1.35em; height: 1.35em; transition: transform .35s var(--ease); }
+.gv :is(button, a):focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+.gv-close { right: 1.6em; top: 1.5em; } .gv-prev { left: 1.8em; top: calc(50% - 4em); } .gv-next { right: 1.8em; top: calc(50% - 4em); }
+@media (hover: hover) { .gv-close:hover svg { transform: rotate(90deg); } .gv-prev:hover svg { transform: translateX(-.15em); } .gv-next:hover svg { transform: translateX(.15em); } .gv-thumbs button:hover { opacity: 1; } }
+/* it closes: everything but the picture goes */
+.gv--off :is(.gv-back, .gv-foot), .gv.gv--off > button { opacity: 0; transition: opacity .3s; pointer-events: none; }
+@media (max-width: 1023px) {
+  .gv { --side: 4.8em; } .gv-foot { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 0 calc(1.1em + env(safe-area-inset-bottom)); } .gv-words { padding: .5em 1.5em 0; text-align: center; } .gv-words p { justify-content: center; } .gv-prev { left: 1em; } .gv-next { right: 1em; } .gv-prev, .gv-next { top: calc(50% - 5em); }
+  .gv-count { position: fixed; left: 1.65em; top: 1.75em; padding: 0; text-align: left; } .gv-slide { padding-top: 5em; }
 }
-.gallery-modal[open] {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  animation: galleryModalIn 0.2s ease-out;
+@media (max-width: 760px) {
+  .gv { --side: 20px; } .gv-slide { padding-top: 4.4em; padding-bottom: .5em; } dialog.gv > button { width: 2.75em; height: 2.75em; } .gv-close { right: 20px; top: .85em; } .gv-count { left: 24px; top: 1.15em; }
+  .gv-prev, .gv-next { display: none !important; } .gv-thumbs { gap: .45em; padding: 2.2em 24px .2em; } .gv-thumbs img { height: 3.3em; } .gv-bunny { top: 2.2em; }
 }
-.gallery-modal::backdrop { background: none; }
-.gallery-modal img {
-  min-height: 0;
-  max-width: 100%;
-  object-fit: contain;
-  border-radius: 14px;
-  user-select: none;
-}
-.gallery-modal p {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-content: center;
-  justify-content: center;
-  gap: 0 12px;
-  min-height: 48px;
-  margin: 0;
-  padding: 0 64px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  text-align: center;
-}
-.gallery-modal p span { color: #e2d9f7; }
-.gallery-modal button {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: #fff;
-  color: #6b50c5;
-  font: 600 26px/1 "LINE Seed Sans TH", sans-serif;
-  cursor: pointer;
-}
-.gallery-modal button:hover { background: #f5f1ff; }
-.gallery-modal button:focus-visible { outline: 3px solid #f8b6e8; outline-offset: 2px; }
-.gallery-modal .gallery-modal-close { top: 10px; right: 14px; font-size: 18px; }
-.gallery-modal-prev { bottom: 20px; left: 14px; }
-.gallery-modal-next { bottom: 20px; right: 14px; }
-
-@media (min-width: 768px) {
-  .gallery-modal { padding: 28px 88px 16px; }
-  .gallery-modal-prev { bottom: calc(50% - 24px); left: 20px; }
-  .gallery-modal-next { bottom: calc(50% - 24px); right: 20px; }
-}
-@keyframes galleryModalIn { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .gallery-modal[open] { animation: none; } }
+/* a phone on its side: the picture gets the height */
+@media (max-height: 480px) { .gv { --side: 5.5em; } .gv-slide { padding-top: .7em; padding-bottom: .3em; } .gv-strip { display: none; } .gv-foot { padding-bottom: .5em; } .gv-words { padding: 0; } .gv-words strong { display: inline; } .gv-count { position: absolute; left: 1.6em; bottom: .7em; top: auto; } }
+@keyframes gv-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gv, .gv * { animation: none !important; transition: none !important; } }

@@ -1,0 +1,49 @@
+/* src/dark.css - the dark side of the site: deep wine with rose pink. Only colours change here, no sizes and no places */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #1b0c14; --bg-purple-1: #1b0c14; --bg-purple-2: #22101a; --bg-card: #2d1522; --bg-soft: #3a1c2c; --color-bg: #1b0c14; --color-surface: #22101a;
+  --text-main: #fbe8ef; --text-soft: #cdadbb; --border-soft: rgb(255 190 212 / .16);
+  --card: #2d1522; --line: rgb(255 180 206 / .16); --pink: #ff9fc0; --lift: 0 12px 30px rgb(0 0 0 / .34);
+
+  & body { background: var(--bg-page); color: var(--text-main); }
+
+  /* headings and lines */
+  & .pink-line { background: rgb(255 159 192 / .42); }
+  & .page-section--tone1 { background: var(--bg-purple-1); }
+  & .page-section.page-section--tone2, & .page-section--light { background: var(--bg-purple-2); }
+  & .page-section .page-section { background: none; } /* a section inside a section would show as a box */
+
+
+  /* cards */
+  & [style*="background: rgb(252, 252, 252)"], & [style*="background: rgb(245, 245, 245)"] { background: #381b2a !important; color: #9b7787 !important; }
+
+
+  /* the fan club */
+  & .footer { background: #35172a; border-top-color: var(--line); }
+  & .footer p { color: #f1c9d7; }
+
+  /* merch and donation carry their colours on the elements themselves */
+  & .app-root [style*="background: rgb(255, 249, 252)"], & .app-root[style*="rgb(252, 250, 255)"] { background: var(--bg-page) !important; }
+  & .app-root [style*="radial-gradient(circle at 50% 0%"] { background: radial-gradient(circle at 50% 0%, #34162a 0%, #1b0c14 60%) !important; }
+  & .app-root [style*="background: rgb(255, 255, 255)"], & .app-root [style*="background: rgba(255, 255, 255, 0.7)"] { background: var(--card) !important; border-color: var(--line) !important; box-shadow: none !important; }
+  & .app-root [style*="background-color: rgb(248, 246, 255)"] { background-color: #381b2a !important; }
+  & .app-root [style*="color: rgb(44, 37, 55)"] { color: #fbe8ef !important; }
+  & .app-root [style*="color: rgb(138, 123, 158)"], & .app-root [style*="color: rgb(71, 85, 105)"] { color: #cdadbb !important; }
+  & .app-root [style*="color: rgb(107, 80, 197)"], & .app-root [style*="color: rgb(139, 92, 246)"] { color: #ffb0cb !important; }
+  & .app-root [style*="background: rgb(241, 245, 249)"] { background: rgb(255 255 255 / .08) !important; border-color: var(--line) !important; color: #a98796 !important; }
+  & .app-root [style*="background: rgb(254, 242, 242)"] { background: rgb(239 68 68 / .16) !important; border-color: rgb(239 68 68 / .4) !important; color: #ff9a9a !important; }
+  & .app-root [style*="background: rgb(236, 253, 245)"] { background: rgb(16 185 129 / .16) !important; border-color: rgb(16 185 129 / .4) !important; color: #7fe3bd !important; }
+
+  /* boss battle */
+  & .boss-battle-section { background: var(--bg-page); }
+  & :is(.boss-title, .boss-stage-label, .boss-name, .boss-hp-text, .boss-leaderboard-title, .boss-log-title, .boss-victory-text, .boss-victory-sub, .weapon-name) { color: #ffb0cb; }
+  & :is(.boss-hero-name, .log-name, .log-weapon) { color: #fbe8ef; }
+  & :is(.boss-log-entry, .boss-stat-label, .weapon-detail) { color: #cdadbb; }
+  & :is(.boss-nav-btn, .boss-btn-more, .boss-hero-card:not(.rank-1, .rank-2, .rank-3), .boss-log, .boss-hp-bar-bg, .boss-weapon-legend) { background: var(--card); border-color: var(--line); color: #ffc3d6; }
+  & :is(.boss-nav-btn:hover:not(:disabled), .boss-btn-more:hover) { background: #47203a; }
+  & :is(.boss-arena-stage, .boss-log-title, .boss-log-entry) { border-color: var(--line); }
+  & .heroes-modal-content { background: #2a131f; border-color: var(--line); color: #fbe8ef; }
+}
+
+/* the change of colours: the new side opens in a circle over the old one */
+.theme-turning::view-transition-old(root), .theme-turning::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

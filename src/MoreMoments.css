@@ -1,0 +1,28 @@
+/* src/MoreMoments.css - the shelf of clips below Highlights (MoreMoments.jsx). Colours come from .vd in Videos.css, all sizes are in em */
+.mm { margin-top: 3.4em; }
+.vd .mm-name { margin: 0; color: #cf3f78; font: 600 2em/1.3 Fredoka, "LINE Seed Sans TH", sans-serif; } :root[data-theme="dark"] .vd .mm-name { color: #ff9fc0; }
+.mm-bar { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin-top: .7em; border-bottom: 1px solid var(--edge); }
+.mm-tabs { display: flex; gap: 1.9em; min-width: 0; } .vd .mm-tabs button { position: relative; flex: none; padding: .55em 0 .7em; color: var(--soft); font-weight: 700; white-space: nowrap; transition: color .3s; } .mm-tabs small { margin-left: .45em; font-size: .8em; font-weight: 400; }
+.mm-tabs button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; border-radius: 3px; background: var(--rose); transform: scaleX(0); transition: transform .45s var(--ease); } .vd .mm-tabs [aria-pressed="true"] { color: var(--deep); } .mm-tabs [aria-pressed="true"]::after { transform: none; }
+.mm-ways { display: flex; gap: .4em; } .vd .mm-ways button { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: .75em; color: var(--deep); transition: background .3s, opacity .3s; } .vd .mm-ways button { position: relative; } .mm-ways button::after { content: ""; position: absolute; inset: -.25em -.2em; } .mm-ways svg { width: 1.35em; height: 1.35em; } .mm-ways button:disabled { opacity: .3; cursor: default; }
+.vd .mm-shelf { --wide: 16.4em; --high: 13.2em; display: flex; gap: 1.1em; margin: 0 -.6em; padding: 1.3em .6em .3em; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 .6em; scrollbar-width: none; animation: vd-fade .45s; } .mm-shelf::-webkit-scrollbar { display: none; }
+.mm-shelf li { flex: none; width: var(--wide); height: var(--high); scroll-snap-align: start; } .vd .mm-shelf button:focus-visible { outline-offset: -3px; } .vd .mm-shelf button { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; border-radius: .9em; }
+.mm-shot { position: relative; flex: none; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: .9em; overflow: hidden; background: var(--chip); } .mm-shot img { display: block; width: 100%; height: 100%; max-width: none; transition: transform .8s var(--ease); }
+.mm-shot time { position: absolute; right: .7em; bottom: .7em; display: flex; align-items: center; gap: .4em; padding: .2em .75em; border-radius: 9em; background: rgb(60 12 34 / .74); color: #fff; font-size: .78em; font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; } .mm-shot time svg { width: .8em; height: .8em; fill: currentColor; }
+.mm-words { display: block; padding: .75em .15em 0; } .mm-words b { display: block; overflow: hidden; font-weight: 700; line-height: 1.6; text-overflow: ellipsis; white-space: nowrap; transition: color .3s; } .mm-words small { display: block; margin-top: .15em; color: var(--soft); font-size: .86em; line-height: 1.6; }
+.mm-shelf .mm-tall { width: calc(var(--high) * 9 / 16); }
+/* on a computer and a tablet only whole cards stand in the row: 4 wide or 8 upright ones, 3 or 6 on a tablet */
+@media (min-width: 761px) { .vd .mm-shelf { --n: 4; margin: 0; padding: 1.3em 0 .3em; scroll-padding: 0; scroll-snap-type: x mandatory; } .vd .mm-shelf:has(.mm-tall) { --n: 8; } .mm-shelf li, .mm-shelf .mm-tall { width: calc((100% - (var(--n) - 1) * 1.1em) / var(--n)); } }
+@media (min-width: 761px) and (max-width: 1100px) { .vd .mm-shelf { --n: 3; --high: 14.6em; } .vd .mm-shelf:has(.mm-tall) { --n: 6; } }
+/* an upright clip keeps its whole cover; its words lie on the foot of the picture */
+.mm-tall .mm-shot { height: 100%; aspect-ratio: auto; } .mm-tall .mm-shot::after { content: ""; position: absolute; inset: 38% 0 0; background: linear-gradient(transparent, rgb(92 20 54 / .9) 46%, rgb(80 14 46 / .97)); }
+.mm-tall .mm-shot time { right: .55em; top: .55em; bottom: auto; } .mm-tall .mm-words { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 .75em .75em; color: #fff; } .mm-tall .mm-words b { font-size: .92em; line-height: 1.5; white-space: normal; } .mm-tall .mm-words small { color: #ffdce8; font-size: .76em; }
+@media (hover: hover) { .mm-shelf button:hover img { transform: scale(1.05); } .mm-shelf li:not(.mm-tall) button:hover b, .mm-tabs button:hover { color: var(--deep); } .mm-ways button:not(:disabled):hover { background: var(--chip); } }
+@media (max-width: 760px) {
+  .mm { margin-top: 2.2em; } .vd .mm-name { font-size: 1.6em; } .mm-ways { display: none; }
+  .mm-bar { margin: .5em -1.5em 0; } .mm-tabs { gap: 1.5em; padding: 0 1.5em; overflow-x: auto; scrollbar-width: none; } .mm-tabs::-webkit-scrollbar { display: none; } .vd .mm-tabs button { padding: .7em 0 .8em; font-size: .92em; } .mm-tabs small { font-size: .84em; } .mm-tabs button::after { bottom: 0; }
+  .vd .mm-shelf { --wide: 14em; --high: 12.8em; gap: .85em; margin: 0 -1.5em; padding: 1.1em 1.5em .4em; scroll-padding: 0 1.5em; } .mm-words b { font-size: .95em; }
+}
+/* the theatre for an upright clip: the screen keeps its place, the clip stands in the middle of it */
+.th-screen--tall { background: none; box-shadow: none; overflow: visible; } .th-screen--tall iframe { left: 50%; width: auto; aspect-ratio: 9 / 16; border-radius: 1.1em; transform: translateX(-50%); box-shadow: 0 0 0 .4em var(--card), 0 1.2em 3em rgb(120 80 150 / .28); }
+@media (max-width: 760px) { .th-screen--tall { aspect-ratio: auto; height: min(52svh, 34em); margin-top: .4em; } }

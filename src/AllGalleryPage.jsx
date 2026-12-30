@@ -1,242 +1,90 @@
-// src/AllGalleryPage.jsx
-import { useEffect, useState } from "react";
+// src/AllGalleryPage.jsx - every picture of src/photos.js, whole, in columns (photoColumns.js). Thin frames, some of them a polaroid with its event
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
+import Footer from "./Footer.jsx";
 import Navbar from "./Navbar.jsx";
 import GalleryModal from "./GalleryModal.jsx";
 import GalleryPhoto from "./GalleryPhoto.jsx";
+import { inOrder, layOut } from "./photoColumns.js";
+import { small } from "./photoFiles.js";
+import { kinds, photos } from "./photos.js";
+import { usePageInfo } from "./usePageInfo.js";
+import "./App.css";
+import "./Gallery.css";
 
-const GALLERY_TABS = [
-  { id: "all", label: "All" },
-  { id: "stage", label: "Stage" },
-  { id: "event", label: "Event" },
-  { id: "meme", label: "Meme" },
-  { id: "fanart", label: "Fanart" },
-  { id: "behind", label: "Other" },
-];
-
-const GALLERY_ITEMS = [
-  {
-    id: 1,
-    src: "/rose-about.jpg",
-    label: "Debut Stage",
-    category: "event",
-    credit: "Rollzy_Bunny"
-  },
-  {
-    id: 2,
-    src: "/rose-hero.jpg",
-    label: "Halloween",
-    category: "event",
-    credit: "Rollzy_Bunny"
-  },
-    {
-    id: 8,
-    src: "/hwpic1.JPG",
-    label: "Halloween",
-    category: "event",
-    credit: "Rollzy_Bunny"
-  }, 
-  {
-    id: 9,
-    src: "/hwpic3.JPG",
-    label: "Halloween",
-    category: "event",
-    credit: "Rollzy_Bunny"
-  }, 
-  {
-    id: 10,
-    src: "/hwpic4.JPG",
-    label: "Halloween",
-    category: "event",
-    credit: "BNK_Story"
-  }, 
- {
-    id: 3,
-    src: "/memepic1.JPG",
-    label: "Meme",
-    category: "meme",
-    credit: "BNK_Story"
-  },
-   {
-    id: 4,
-    src: "/hachicha1.JPG",
-    label: "Hachicha",
-    category: "event",
-    credit: "RollzyBunny"
-  },
-  {
-    id: 5,
-    src: "/hachicha3.JPG",
-    label: "Hachicha",
-    category: "event",
-    credit: "RollzyBunny"
-  },
- {
-    id: 6,
-    src: "/jx1.JPG",
-    label: "JapanExpo",
-    category: "event",
-    credit: "RollzyBunny"
-  },
-  {
-    id: 7,
-    src: "/press2.JPG",
-    label: "Shock Me Girls Press Conference",
-    category: "event",
-    credit: "RollzyBunny"
-  },
-  {
-    id: 11,
-    src: "/press1.JPG",
-    label: "Shock Me Girls Press Conference",
-    category: "event",
-    credit: "RollzyBunny"
-  },
- {
-    id: 12,
-    src: "/memepic2.JPG",
-    label: "Hachicha",
-    category: "meme",
-    credit: "RollzyBunny"
-  },
-   {
-    id: 13,
-    src: "/memepic3.JPG",
-    label: "Busking",
-    category: "meme",
-    credit: "RollzyBunny"
-  },
-   {
-    id: 14,
-    src: "/buskinggroup.JPG",
-    label: "Busking",
-    category: "event",
-    credit: "RollzyBunny"
-  },
-   {
-    id: 15,
-    src: "/busking1.JPG",
-    label: "Busking",
-    category: "event",
-    credit: "RollzyBunny"
-  },
-   {
-    id: 16,
-    src: "/busking2.JPG",
-    label: "Busking",
-    category: "event",
-    credit: "RollzyBunny"
-  },
-  
-];
+const tabs = [["All", photos], ...kinds.map((kind) => [kind, photos.filter((photo) => photo.kind === kind)])];
+const FIRST = 12; // so many pictures are ready before another group comes in
+const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+const fit = () => (window.innerWidth > 1100 ? 4 : window.innerWidth > 760 ? 3 : 2);
 
 function AllGalleryPage() {
-  const [activeTab, setActiveTab] = useState("all");
-  const [selected, setSelected] = useState(null); // ลำดับรูปที่เปิดดูอยู่
+  usePageInfo("ภาพโรส BNK48 ทั้งหมด | Rollzy Bunny", "รวมภาพโรส BNK48 จากงานอีเวนต์และบนเวที พร้อมชื่องานและเครดิตช่างภาพทุกรูป กดดูแบบเต็มจอได้");
+  const [tab, setTab] = useState(0); // the group that is marked
+  const [shown, setShown] = useState(0); // the group on the page: it follows once the old one has faded and the new one can be shown
+  const bar = useRef(null);
+  const [open, setOpen] = useState(null);
+  const [count, setCount] = useState(fit);
+  const parts = useMemo(() => layOut(tabs[shown][1], count), [shown, count]);
+  // the viewer goes through them the way they stand on the page
+  const list = useMemo(() => inOrder(parts), [parts]);
+  const ready = useMemo(() => new Set(list.slice(0, FIRST)), [list]);
+  const picture = ({ photo, frame }) => <GalleryPhoto key={photo.name} photo={photo} frame={frame} first={ready.has(photo)} onOpen={() => setOpen(photo)} />;
 
-  // เลื่อนขึ้นบนสุดเหมือนเดิม
   useEffect(() => {
     window.scrollTo(0, 0);
+    const change = () => setCount(fit());
+    window.addEventListener("resize", change);
+    return () => window.removeEventListener("resize", change);
   }, []);
 
-  // เอฟเฟกต์ reveal ตอนเข้า section
   useEffect(() => {
-    const elements = document.querySelectorAll(".section-reveal");
+    if (tab === shown) return undefined;
+    let live = true;
+    const next = inOrder(layOut(tabs[tab][1], count)).slice(0, FIRST).map((photo) => {
+      const image = new Image();
+      image.src = small(photo);
+      return image.decode().catch(() => {});
+    });
+    Promise.all([wait(200), Promise.race([wait(900), Promise.all(next)])]).then(() => { if (live) setShown(tab); });
+    return () => { live = false; };
+  }, [tab, shown, count]);
 
-    const observer = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target); // เล่นครั้งเดียวพอ
-          }
-        });
-      },
-      { threshold: 0.1 } // ถ้าอยากให้โผล่เร็วขึ้น ลดเป็น 0.1 ก็ได้
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  // อันนี้ที่หายไป
-  const filteredItems =
-    activeTab === "all"
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === activeTab);
+  // the line slides under the marked group
+  useLayoutEffect(() => {
+    const box = bar.current;
+    const lay = () => {
+      const { offsetLeft, offsetWidth } = box.querySelector("[aria-pressed='true']");
+      box.style.setProperty("--at", `${offsetLeft}px`);
+      box.style.setProperty("--long", offsetWidth / 100);
+    };
+    lay();
+    const watch = new ResizeObserver(lay);
+    watch.observe(box);
+    watch.observe(box.firstElementChild); // the font may come later
+    return () => watch.disconnect();
+  }, [tab]);
 
   return (
     <div className="app-root">
       <Navbar />
-
-      <main className="page-section page-section--tone2 gallery-page">
-        {/* ใส่ section-reveal ตรง block ที่อยากให้มีเอฟเฟกต์ */}
-        <div className="page-section-inner section-reveal">
-          <header className="gallery-page-header">
-             <Link to="/" className="back-btn">← Back to Home</Link>
-            <h2>Gallery</h2>
-            <div className="pink-line"></div>
-         {/*   <p>รวมภาพของโรสทั้งบน Stage, Event, Meme, Fanart และอื่นๆ</p> */}
-          </header>
-
-          {/* Tabs */}
-          <div className="gallery-tabs">
-            {GALLERY_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className={
-                  "gallery-tab" +
-                  (activeTab === tab.id ? " gallery-tab--active" : "")
-                }
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
+      <main className="ga ga-page">
+        <div className="ga-inner">
+          <Link className="ga-back" to="/#gallery"><ArrowLeft aria-hidden="true" />หน้าแรก</Link>
+          <h1>Gallery</h1>
+          <div ref={bar} className="ga-tabs" role="group" aria-label="หมวดของรูป">
+            {tabs.map(([name, items], index) => <button key={name} type="button" aria-pressed={index === tab} onClick={() => setTab(index)}>{name}<small>{items.length}</small></button>)}
+            <i aria-hidden="true" />
           </div>
-
-          {/* Grid */}
-          <div className="gallery-page-grid">
-            {filteredItems.map((item, index) => (
-              <figure key={item.id} className="gallery-card">
-                <a
-                  href={item.src}
-                  className="gallery-card-link"
-                  onClick={(e) => { e.preventDefault(); setSelected(index); }}
-                >
-                  <div className="gallery-card-thumb">
-                    <GalleryPhoto
-                      src={item.src}
-                      alt={item.label}
-                      className={`gallery-img img-${item.id}`}
-                    />
-                    <div className="gallery-card-overlay">
-                      <div className="gallery-card-text">
-                        <div className="gallery-card-title">{item.label}</div>
-                        {item.credit && (
-                          <div className="gallery-card-credit">
-                            By {item.credit}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </a>
-              </figure>
-            ))}
+          <div className={tab === shown ? "ga-parts" : "ga-parts ga-parts--out"} key={shown}>
+            {parts.map(({ across, columns }) => (across ? picture(across) : (
+              <div className="ga-columns" key={columns[0][0].photo.name}>{columns.map((column, index) => <div key={index}>{column.map(picture)}</div>)}</div>
+            )))}
           </div>
         </div>
       </main>
-
-      {selected !== null && (
-        <GalleryModal items={filteredItems} index={selected} onMove={setSelected} onClose={() => setSelected(null)} />
-      )}
-
-      <footer className="footer">
-  <p className="footer-line1">-`♡´- Fansite Project made by RollzyBunny</p>
-  <p className="footer-line2">Original Content & Artist © by Independent Artist Management (iAM).</p>
-</footer>
+      {open && <GalleryModal items={list} index={list.indexOf(open)} onMove={(at) => setOpen(list[at])} onClose={() => setOpen(null)} />}
+      <Footer />
     </div>
   );
 }

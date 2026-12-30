@@ -1,66 +1,228 @@
-/* src/Navbar.css - the white pill menu at the top of every page */
-.nav-wrapper.pill-wrap { --wine: #7c1d42; --rose: #cc3a6c; --ease: cubic-bezier(.2, .8, .25, 1); padding: 18px 4.6vw 0; background: none; border: 0; backdrop-filter: none; pointer-events: none; }
+/* src/Navbar.css - the clear glass menu at the top of every page */
+.nav-wrapper.pill-wrap { padding: 18px 4.6vw 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
 .pill {
-  position: relative; display: flex; align-items: center; justify-content: space-between; height: 58px; padding: 0 10px 0 18px;
-  border-radius: 99px; background: rgb(255 255 255 / .92); color: #6b3a4e; box-shadow: 0 8px 28px rgb(124 29 66 / .09);
-  font-family: "LINE Seed Sans TH", sans-serif; font-size: 14.5px; line-height: 1.3; pointer-events: auto; animation: pill-down .8s .1s var(--ease) both;
+  --wine: #7c1d42; --rose: #cc3a6c; --ease: cubic-bezier(.2, .8, .25, 1); --spring: cubic-bezier(.3, 1.32, .45, 1);
+  /* over the page the glass is a little milky, so that the words stay easy to read */
+  --text: #6b3a4e; --strong: var(--wine); --hover: var(--rose); --sheen: .3;
+  --glass: rgb(255 247 250 / .66); --shade: rgb(124 29 66 / .13); --bead: rgb(255 255 255 / .82);
+  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; height: 58px; padding: 0 9px 0 18px;
+  border-radius: 99px; color: var(--text); font-family: "LINE Seed Sans TH", sans-serif; font-size: 14.5px; line-height: 1.3; pointer-events: auto;
+  transform-origin: 50% 0; transition: transform .6s var(--ease), color .6s; animation: pill-down .9s .1s var(--ease) backwards;
 }
+.pill--low { transform: translateY(-7px) scale(.955); }
+/* the rose garden is dark all over: more milk in the glass */
+.pill:not(.app-root *) { --glass: rgb(255 247 250 / .84); }
+/* over the cover it is clear, and on a dark photo the words turn white */
+.app-root:has(.cover:not(.cover--hold)) .pill:not(.pill--low) { --glass: rgb(255 255 255 / .34); --shade: rgb(124 29 66 / .1); --bead: rgb(255 255 255 / .58); }
+.app-root:has(.cover--night:not(.cover--hold)) .pill { --text: rgb(255 255 255 / .94); --strong: #fff; --hover: #fff; --sheen: .13; --glass: rgb(255 255 255 / .08); --shade: rgb(20 4 12 / .22); --bead: rgb(255 255 255 / .2); }
+/* once the page moves, the big white letters pass behind it: then it turns darker */
+.app-root:has(.cover--night:not(.cover--hold)) .pill--low { --glass: rgb(52 18 34 / .62); }
+
+.pill-glass, .pill-sheet { --edge: inset 0 1.5px 1px -.5px rgb(255 255 255 / .95), inset 0 -1.5px 1px -.5px rgb(255 255 255 / .6), inset 1.5px 0 1px -.5px rgb(255 255 255 / .55), inset -1.5px 0 1px -.5px rgb(255 255 255 / .55), inset 0 0 0 .5px rgb(255 255 255 / .4); }
+.pill-glass {
+  position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: linear-gradient(rgb(255 255 255 / var(--sheen)), rgb(255 255 255 / 0) 46%, rgb(255 255 255 / calc(var(--sheen) * .5))) var(--glass);
+  box-shadow: var(--edge), 0 10px 30px var(--shade), 0 2px 6px rgb(124 29 66 / .05); transition: background-color .6s, box-shadow .6s;
+  -webkit-backdrop-filter: blur(9px) saturate(1.6); backdrop-filter: blur(9px) saturate(1.6);
+}
+.pill-glass--bends { -webkit-backdrop-filter: blur(5px) url(#pill-lens) saturate(1.6); backdrop-filter: blur(5px) url(#pill-lens) saturate(1.6); }
+.pill-lens { position: absolute; }
+
 .pill a { color: inherit; text-decoration: none; }
-.pill-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: .05em; white-space: nowrap; }
-.pill .pill-logo { color: var(--wine); }
-.pill-logo img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.pill-logo { display: flex; align-items: center; height: 44px; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: .05em; white-space: nowrap; transition: color .6s; }
+.pill .pill-logo { color: var(--strong); }
+.pill-logo img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; transition: transform .6s var(--spring); }
+.pill-logo:hover img { transform: rotate(-10deg) scale(1.08); }
 
-.pill-links { display: flex; align-items: center; white-space: nowrap; }
+.pill-links { position: relative; margin-left: auto; isolation: isolate; display: flex; align-items: center; white-space: nowrap; }
+/* the drop of glass that slides under the words: the side that leads is quicker than the one that follows */
+.pill-bead {
+  position: absolute; z-index: -1; border-radius: 99px; background: var(--bead); box-shadow: inset 0 1px 1px rgb(255 255 255 / .8), inset 0 -1px 1px rgb(255 255 255 / .35), 0 3px 10px var(--shade); opacity: 0; pointer-events: none;
+  transition: left .62s var(--ease), right .34s var(--ease), top .45s var(--ease), height .3s, opacity .3s, background-color .6s;
+}
+.pill-bead.back { transition: left .34s var(--ease), right .62s var(--ease), top .45s var(--ease), height .3s, opacity .3s, background-color .6s; }
+.pill-bead.still { transition: opacity .3s; }
+.pill-bead.on { opacity: 1; }
 /* the hidden bold copy keeps the width, so nothing moves when a word turns bold */
-.pill-links > a { display: inline-grid; justify-items: center; padding: 10px 12px; border-radius: 99px; transition: color .2s; }
+.pill-links > a { display: inline-grid; justify-items: center; padding: 10px 13px; border-radius: 99px; transition: color .3s, background-color .35s; }
 .pill-links > a::after { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
-.pill-links > a:hover { color: var(--rose); }
-.pill-links > a.now { color: var(--wine); font-weight: 700; }
+.pill-links > a:hover { color: var(--hover); }
+@media (hover: hover) { .pill-links > a:not(.now):hover { background-color: rgb(240 112 140 / .13); } }
+.pill-links > a.now { color: var(--strong); font-weight: 700; }
 
-.pill-drop { position: relative; margin-left: 8px; }
-.pill-btn { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px; border: 0; border-radius: 99px; background: #ffdce6; color: #a3264f; font: inherit; font-weight: 700; cursor: pointer; transition: background .2s; }
-.pill-btn:hover { background: #ffcfdd; }
-.pill-menu { display: none; }
-.pill-menu i { width: 17px; height: 8px; border: solid currentColor; border-width: 2px 0; transition: height .25s var(--ease); }
-.pill-menu[aria-expanded="true"] i { height: 2px; }
-.pill-sub { position: absolute; right: 0; top: 50px; display: grid; width: 210px; padding: 10px; border-radius: 22px; background: #fff; box-shadow: 0 14px 36px rgb(124 29 66 / .14); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .2s, transform .3s var(--ease), visibility .2s; }
-.pill-sub.open { opacity: 1; visibility: visible; transform: none; }
-.pill-sub a, .pill-menu-open a { border-radius: 14px; }
-.pill-sub a { padding: 11px 14px; font-size: 15px; }
-.pill-sub a:hover { background: #ffeef3; color: #a3264f; }
+/* the Special button. It stands still; under the mouse, or when its menu opens, a gleam passes, the rose draws itself and the sparkles twinkle, once */
+.pill-star {
+  position: relative; isolation: isolate; flex: none; display: flex; align-items: center; gap: 7px; height: 40px; margin-left: 14px; padding: 0 17px 0 12px; overflow: hidden; border: 0; border-radius: 99px; cursor: pointer;
+  background: linear-gradient(120deg, #ee7fa6, #d8487c 55%, #c43468); color: #fff; font: inherit; font-weight: 700;
+  --shine: inset 0 1.5px 1px -.5px rgb(255 255 255 / .75), inset 0 -1px 1px rgb(255 255 255 / .3); --drop: 0 4px 14px rgb(204 58 108 / .34);
+  box-shadow: var(--shine), var(--drop); transition: transform .5s var(--spring), box-shadow .4s, filter .4s;
+}
+.pill-star::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 46%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .55), transparent); transform: translateX(-130%); }
+.pill-star:hover, .pill-star[aria-expanded="true"] { --shine: inset 0 1.5px 1px -.5px rgb(255 255 255 / .85), inset 0 -1px 1px rgb(255 255 255 / .4); --drop: 0 7px 22px rgb(204 58 108 / .5); transform: scale(1.05); }
+.pill-star:active { transform: scale(.95); }
+.special-rose { flex: none; width: 27px; height: 27px; overflow: visible; }
+.special-fill { stroke: none; fill: rgb(255 255 255 / .28); }
+.special-star { fill: currentColor; stroke: none; transform-box: fill-box; transform-origin: 50% 50%; }
+.pill-star:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  &::before { animation: special-gleam 1s ease-in-out; }
+  .special-line { stroke-dasharray: 1 1.1; animation: special-draw 1s cubic-bezier(.45, 0, .2, 1) backwards; }
+  .special-line:nth-child(2) { animation-duration: .5s; } .special-line:nth-child(3) { animation-duration: .6s; } .special-line:nth-child(4) { animation-delay: .15s; }
+  .special-line:nth-child(n + 5) { animation-delay: .4s; } .special-line:nth-child(6) { animation-duration: .6s; }
+  .special-star { animation: special-twinkle 1.1s ease-in-out 2; }
+  g:last-child > .special-star { animation-delay: .25s; }
+}
+
+/* the moon turns into a sun */
+.pill-theme { flex: none; display: grid; place-items: center; width: 42px; height: 40px; margin-left: 8px; padding: 0; border: 0; border-radius: 13px; background: none; color: var(--strong); cursor: pointer; transition: background-color .3s, color .6s, transform .5s var(--spring); }
+.pill-theme:hover { background: var(--bead); }
+.pill-theme:active { transform: scale(.88); }
+.theme-icon { width: 21px; height: 21px; overflow: visible; transition: transform .8s var(--ease); }
+.theme-disc, .theme-rays, .theme-bite { transform-origin: 12px 12px; transition: transform .8s var(--ease), opacity .4s; }
+.theme-rays { opacity: 0; transform: scale(.4) rotate(-60deg); }
+:root[data-theme="dark"] .theme-disc { transform: scale(.6); }
+:root[data-theme="dark"] .theme-bite { transform: translate(11px, -11px); }
+:root[data-theme="dark"] .theme-rays { opacity: 1; transform: none; }
+
+/* three lines that turn into a cross. They are only there where the links are not: beside the links they would open the same list once more */
+.pill-toggle {
+  position: relative; flex: none; display: none; width: 42px; height: 40px; margin-left: 2px; padding: 0; border: 0; border-radius: 13px; background: none; color: var(--strong); cursor: pointer; transition: background-color .3s, color .6s, transform .5s var(--spring);
+}
+.pill-toggle:is(:hover, [aria-expanded="true"]) { background: var(--bead); }
+.pill-toggle:active { transform: scale(.9); }
+.pill-toggle i { position: absolute; left: 50%; top: 50%; width: 18px; height: 2px; margin: -1px 0 0 -9px; border-radius: 2px; background: currentColor; transition: transform .5s var(--spring), opacity .25s; }
+.pill-toggle i:first-child { transform: translateY(-6px); }
+.pill-toggle i:last-child { transform: translateY(6px); }
+.pill-toggle:hover i:nth-child(2) { transform: scaleX(.7); }
+.pill-toggle[aria-expanded="true"] i:first-child { transform: rotate(45deg); }
+.pill-toggle[aria-expanded="true"] i:nth-child(2) { transform: scaleX(0); opacity: 0; }
+.pill-toggle[aria-expanded="true"] i:last-child { transform: rotate(-45deg); }
+
+/* the page steps back a little while the sheet is open */
+.pill-dim { position: fixed; inset: 0; background: rgb(62 16 38 / .3); opacity: 0; visibility: hidden; pointer-events: auto; transition: opacity .35s, visibility .35s; }
+.pill-dim.open { opacity: 1; visibility: visible; }
+
+/* the sheet of glass that opens from the three lines, always light */
+.pill-sheet {
+  --text: #6b3a4e; --strong: #7c1d42;
+  position: absolute; right: 0; top: calc(100% + 10px); width: 430px; max-height: calc(100vh - 92px); max-height: calc(100svh - 92px); overflow-y: auto; overscroll-behavior: contain; padding: 13px;
+  border-radius: 32px; color: var(--text); font-size: 12.5px; text-align: center; background: linear-gradient(rgb(255 255 255 / .4), rgb(255 255 255 / 0) 50%) rgb(255 244 249 / .74);
+  box-shadow: var(--edge), 0 22px 54px rgb(70 14 38 / .26); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+  opacity: 0; visibility: hidden; transform: translateY(-16px) scale(.6); transform-origin: calc(100% - 30px) 0; transition: opacity .22s, transform .32s var(--ease), visibility .22s;
+}
+.pill-sheet.open { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .6s var(--spring), visibility 0s; }
+.pill-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pill-sheet a {
+  background: rgb(255 255 255 / .56); box-shadow: inset 0 1px 1px rgb(255 255 255 / .95), 0 2px 8px rgb(124 29 66 / .05); transition: background-color .3s, color .3s, transform .45s var(--spring), box-shadow .3s;
+}
+.pill-sheet a:hover { background: #fff; color: #a3264f; transform: translateY(-3px); box-shadow: inset 0 1px 1px #fff, 0 8px 18px rgb(124 29 66 / .13); }
+.pill-sheet a:active { transform: scale(.95); }
+.pill-sheet svg { flex: none; width: 25px; height: 25px; transition: transform .5s var(--spring); }
+.pill-sheet a:hover svg { transform: scale(1.16) rotate(-7deg); }
+.pill-tiles a { display: grid; justify-items: center; align-content: center; gap: 7px; height: 82px; padding: 0 2px; border-radius: 21px; }
+.pill-tiles svg { color: #c2416f; }
+.pill-tiles a.now { background: rgb(255 199 217 / .82); color: var(--strong); font-weight: 700; }
+.pill-tiles a.now svg { color: var(--strong); }
+.pill-sheet p { display: flex; align-items: center; gap: 12px; margin: 13px 8px 9px; color: #a3264f; font-weight: 700; letter-spacing: .04em; }
+.pill-sheet p::before, .pill-sheet p::after { content: ""; flex: 1; height: 1px; background: rgb(163 38 79 / .2); }
+.pill-special { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 14px; font-weight: 700; }
+.pill-special a { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 21px; white-space: nowrap; color: #a3264f; }
+.pill-special svg { width: 22px; height: 22px; }
+.pill-special .pill-recap, .pill-special .pill-recap:hover { background: linear-gradient(#e0608c, #c93768); color: #fff; }
+/* the small sheet of the Special button */
+.pill-sheet--special { right: 9px; width: 290px; display: grid; gap: 8px; text-align: left; font-size: 13px; transform-origin: calc(100% - 60px) 0; }
+.pill-sheet--special a { display: flex; align-items: center; gap: 13px; padding: 11px 14px 11px 11px; border-radius: 21px; }
+.pill-sheet--special i { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 16px; background: linear-gradient(140deg, #ee7fa6, #cc3a6c); color: #fff; box-shadow: inset 0 1px 1px rgb(255 255 255 / .6); }
+.pill-sheet--special b { display: block; margin-bottom: 1px; color: var(--strong); font-size: 15.5px; }
+.pill-sheet--special.open a { animation: pill-item .55s calc(.05s + var(--n) * .04s) var(--ease) backwards; }
+.pill-sheet.open .pill-tiles a { animation: pill-item .55s calc(.04s + var(--n) * .028s) var(--ease) backwards; }
+.pill-sheet.open p, .pill-sheet.open .pill-special { animation: pill-item .55s .27s var(--ease) backwards; }
 .pill :focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
 
 /* the pill reaches lower than the old bar: pages without the cover start a little lower */
 .app-root:not(.app-root--cover) { padding-top: 66px; }
 
-@keyframes pill-down { from { opacity: 0; transform: translateY(-20px); } }
+@keyframes pill-down { from { opacity: 0; transform: translateY(-26px) scale(.96); } }
+@keyframes special-gleam { to { transform: translateX(330%); } }
+@keyframes special-draw { from { stroke-dashoffset: 1.05; } }
+@keyframes special-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.35) rotate(45deg); opacity: .35; } }
+@keyframes pill-item { from { opacity: 0; transform: translateY(-12px); } }
 
 @media (min-width: 1500px) and (min-aspect-ratio: 1/1) {
   .pill { height: 3.6vw; font-size: .92vw; }
   .pill-logo { font-size: .95vw; }
   .pill-logo img { width: 2.2vw; height: 2.2vw; }
-  .pill-btn { height: 2.6vw; }
-  .pill-sub { top: 3.1vw; width: 13vw; }
-  .pill-sub a { font-size: .92vw; }
+  .pill-star { height: 2.5vw; }
+  .special-rose { width: 1.7vw; height: 1.7vw; }
+  .pill-theme { width: 2.6vw; height: 2.5vw; }
+  .theme-icon { width: 1.3vw; height: 1.3vw; }
+  .pill-sheet { width: 28vw; font-size: .83vw; }
+  .pill-tiles a { height: 5.3vw; }
+  .pill-sheet svg { width: 1.65vw; height: 1.65vw; }
+  .pill-sheet--special { right: .6vw; width: 19vw; }
+  .pill-sheet--special i { width: 3vw; height: 3vw; }
+  .pill-sheet--special b { font-size: 1vw; }
+  .pill-special { font-size: .92vw; }
+  .pill-special a { height: 3.4vw; }
 }
-/* below this width the links wait behind one button */
-@media (max-width: 1240px) {
-  .pill-menu { display: flex; }
-  .pill-links {
-    position: absolute; right: 0; top: calc(100% + 8px); display: grid; width: 230px; max-height: calc(100vh - 96px); max-height: calc(100svh - 96px); overflow-y: auto;
-    padding: 10px; border-radius: 22px; background: #fff; box-shadow: 0 14px 36px rgb(124 29 66 / .14); font-size: 15.5px;
-    opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .2s, transform .3s var(--ease), visibility .2s;
-  }
-  .pill-links.open { opacity: 1; visibility: visible; transform: none; }
-  .pill-links > a { justify-items: start; padding: 11px 14px; border-radius: 14px; }
-  .pill-links > a:hover, .pill-links > a.now { background: #ffeef3; }
-  .pill-drop { margin: 0; }
-  .pill-drop .pill-btn { display: none; }
-  .pill-sub { position: static; width: auto; padding: 0; background: none; box-shadow: none; opacity: 1; visibility: inherit; transform: none; }
-  .pill-sub a { font-size: 15.5px; }
+/* below this width the links are only in the sheet */
+@media (max-width: 1270px) {
+  .pill-links { display: none; } .pill-star { margin-left: auto; } .pill-toggle { display: block; }
+  /* a finger needs 44px: the buttons are that high, and the Special button keeps its look inside an unseen edge */
+  .pill-theme, .pill-toggle { width: 44px; height: 44px; }
+  .pill-star { height: 44px; border: solid transparent; border-width: 2px 0; --drop: 0 3px 7px rgb(204 58 108 / .3); background-clip: padding-box; box-shadow: var(--shine); filter: drop-shadow(var(--drop)); }
 }
+@media (min-width: 1271px) and (max-width: 1350px) { .pill-links > a { padding: 10px 9.5px; } }
 @media (max-width: 720px) {
   .nav-wrapper.pill-wrap { padding: 12px 12px 0; }
-  .pill { height: 54px; padding: 0 6px 0 12px; }
+  .pill { height: 54px; padding: 0 7px 0 12px; border-radius: 20px; }
+  .pill--low { transform: translateY(-4px) scale(.965); }
 }
-@media (prefers-reduced-motion: reduce) { .pill, .pill * { animation: none !important; transition: none !important; } }
+@media (max-width: 480px) {
+  .pill { padding-right: 3px; }
+  .pill-star { gap: 4px; border-width: 4px 0; padding: 0 12px 0 8px; border-radius: 12px / 16px; font-size: 13px; } .special-rose { width: 23px; height: 23px; }
+  .pill-theme { margin-left: 2px; } .pill-toggle { margin-left: 0; }
+  .pill-sheet--special { right: 0; width: min(290px, 100%); }
+  .pill-sheet { width: 100%; font-size: clamp(12px, 3.3vw, 12.5px); }
+  .pill-special { font-size: clamp(12px, 3.7vw, 14px); }
+}
+/* most phones: a smaller name leaves room for the three buttons, also in a window with a scrollbar.
+   Name and buttons must never meet: after a change here, look at every width from 320 to 480 */
+@media (max-width: 430px) {
+  .pill-logo { gap: 7px; font-size: 13px; letter-spacing: .02em; }
+  .pill-logo img { width: 30px; height: 30px; }
+  .pill-theme { margin-left: 0; }
+}
+@media (max-width: 400px) { .pill { padding-left: 10px; } .pill-star { gap: 3px; padding: 0 8px 0 5px; } }
+@media (max-width: 377px) { .pill-logo { gap: 5px; font-size: 12px; letter-spacing: 0; } .pill-logo img { width: 28px; height: 28px; } }
+@media (max-width: 385px) { .pill-tiles { letter-spacing: -.03em; } }
+/* the rose alone is left of the Special button */
+@media (max-width: 358px) { .pill-star { width: 44px; border-width: 4px 3px; border-radius: 15px / 16px; justify-content: center; padding: 0; } .pill-star span { display: none; } }
+/* the list stands in two columns, each sign beside its word */
+@media (max-width: 350px) {
+  .pill-tiles { grid-template-columns: 1fr 1fr; gap: 6px; letter-spacing: 0; } .pill-tiles a { grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 9px; height: 46px; padding: 0 11px; border-radius: 16px; } .pill-sheet .pill-tiles svg { width: 21px; height: 21px; }
+  .pill-special a { gap: 5px; } .pill-sheet .pill-special svg { width: 18px; height: 18px; }
+}
+
+/* the dark side: smoked glass with light words, on every page and over every photo */
+:root[data-theme="dark"][data-theme="dark"][data-theme="dark"][data-theme="dark"] .pill {
+  --text: rgb(255 234 242 / .9); --strong: #fff; --hover: #fff; --sheen: .1; --glass: rgb(48 17 33 / .62); --shade: rgb(0 0 0 / .32); --bead: rgb(255 255 255 / .17);
+ 
+}
+:root[data-theme="dark"] .pill-glass, :root[data-theme="dark"] .pill-sheet { --edge: inset 0 1.5px 1px -.5px rgb(255 226 236 / .5), inset 0 -1.5px 1px -.5px rgb(255 226 236 / .2), inset 1.5px 0 1px -.5px rgb(255 226 236 / .22), inset -1.5px 0 1px -.5px rgb(255 226 236 / .22), inset 0 0 0 .5px rgb(255 226 236 / .2); }
+:root[data-theme="dark"] .pill-bead { box-shadow: inset 0 1px 1px rgb(255 226 236 / .34), 0 3px 10px var(--shade); }
+:root[data-theme="dark"] .pill-dim { background: rgb(12 3 8 / .5); }
+:root[data-theme="dark"] .pill-sheet { --text: #f6dbe5; --strong: #fff; background: linear-gradient(rgb(255 226 236 / .1), rgb(255 226 236 / 0) 50%) rgb(48 18 33 / .8); box-shadow: var(--edge), 0 22px 54px rgb(0 0 0 / .5); }
+:root[data-theme="dark"] .pill-sheet a { background: rgb(255 226 236 / .09); box-shadow: inset 0 1px 1px rgb(255 226 236 / .2); }
+:root[data-theme="dark"] .pill-sheet a:hover { background: rgb(255 226 236 / .2); color: #fff; }
+:root[data-theme="dark"] .pill-tiles svg { color: #ff9fc0; }
+:root[data-theme="dark"] .pill-tiles a.now { background: rgb(255 159 192 / .3); color: #fff; }
+:root[data-theme="dark"] .pill-tiles a.now svg { color: #fff; }
+:root[data-theme="dark"] .pill-sheet p, :root[data-theme="dark"] .pill-special a { color: #ffbdd3; }
+:root[data-theme="dark"] .pill-sheet p::before, :root[data-theme="dark"] .pill-sheet p::after { background: rgb(255 189 211 / .24); }
+:root[data-theme="dark"] .pill-sheet .pill-recap { background: linear-gradient(#e0608c, #c93768); color: #fff; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pill-glass { background-color: rgb(255 247 250 / .93); }
+  .pill-sheet { background-color: #fff6fa; }
+}
+@media (prefers-reduced-transparency: reduce) { .pill-glass, .pill-sheet { background-color: #fff6fa; } }
+@media (prefers-reduced-motion: reduce) { .pill, .pill *, .pill *::before, .pill *::after { animation: none !important; transition: none !important; } }

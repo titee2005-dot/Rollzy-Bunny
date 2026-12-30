@@ -1,5 +1,6 @@
 // src/DonationPage.jsx
 import { useEffect, useState } from "react";
+import Made from "./Made.jsx";
 import Navbar from "./Navbar.jsx";
 
 // ================= CONFIGURATION =================
@@ -270,7 +271,7 @@ function DonationPage() {
 
       {/* Footer */}
       <footer className="footer" style={{ padding: "12px 0", fontSize: "12px", position: "relative", zIndex: 1 }}>
-        <p className="footer-line1" style={{ margin: "2px 0" }}>-`♡´- Fansite Project made by RollzyBunny</p>
+        <p className="footer-line1" style={{ margin: "2px 0" }}><Made /></p>
         <p className="footer-line2" style={{ margin: "0" }}>Original Content & Artist © by Independent Artist Management (iAM).</p>
       </footer>
     </div>

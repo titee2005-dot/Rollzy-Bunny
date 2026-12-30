@@ -1,0 +1,49 @@
+/* src/Gallery.css - Gallery of the home page and the page with every picture. All sizes are in em */
+.ga { --ink: #57283d; --soft: #7a4f62; --deep: #b02358; --berry: #c43069; --rose: #f0708c; --paper: #fff; --line: #f0bccf; --fur: #fff; --seam: #e59ab8; --u: .0625em; --bun: 5.6em; --page: #fffdfd; --chip: #ffe3ec; --edge: rgb(192 44 99 / .13); --ease: cubic-bezier(.2, .8, .2, 1); padding: 5.65em 1.25em 3.4em; background: var(--page); color: var(--ink); font: 400 clamp(16px, min(1.16vw, 2.1svh), 22px)/1.5 "LINE Seed Sans TH", sans-serif; }
+:root[data-theme="dark"] .ga { --ink: #fbe8ef; --soft: #cdadbb; --deep: #ff9fc0; --berry: #ff9fc0; --paper: #2a1420; --line: #74405f; --fur: #ffeef4; --seam: #c9799c; --page: #1b0c14; --chip: #55284a; --edge: rgb(255 180 206 / .17); }
+.ga-inner { max-width: 63em; margin: 0 auto; container-type: inline-size; }
+.ga button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } .ga a { color: inherit; font-family: inherit; text-decoration: none; } .ga :is(button, a):focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+/* the frames (photoFrames.js has their sizes): a thin line round most pictures, a few with a little window or a fluffy bunny. No shadows */
+.ga .ga-photo { position: relative; display: block; box-sizing: border-box; width: 100%; border-radius: calc(var(--u) * 24); transition: transform .4s var(--ease); }
+.ga-photo--line { --in: 15; } .ga-photo--window { --in: 12; } .ga-photo--fluffy { --in: 18; } .ga-photo--polaroid { --in: 8; } .ga-photo--pink { --line: #e59ab8; --bar: #ffdce7; } .ga-photo--lilac { --line: #c0a4ee; --bar: #e9defc; }
+:root[data-theme="dark"] .ga-photo--pink { --line: #b56b90; --bar: #633252; } :root[data-theme="dark"] .ga-photo--lilac { --line: #8f76c4; --bar: #46336b; }
+.ga .ga-photo:is(.ga-photo--line, .ga-photo--window, .ga-photo--polaroid) { background: var(--paper); box-shadow: inset 0 0 0 max(1px, calc(var(--u) * 1.8)) var(--line); }
+.ga-bar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; height: calc(var(--u) * 28); padding: 0 calc(var(--u) * 11); border: max(1px, calc(var(--u) * 1.8)) solid var(--line); border-radius: calc(var(--u) * 24) calc(var(--u) * 24) 0 0; background: var(--bar); }
+.ga-bar svg { height: calc(var(--u) * 12); fill: var(--paper); stroke: var(--line); stroke-width: 1.7; overflow: visible; } .ga-bar svg:first-child { height: calc(var(--u) * 17); }
+.ga-fur { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: var(--fur); stroke: var(--seam); stroke-width: 2.2; stroke-linejoin: round; }
+.ga-fur .ga-in { fill: #d3bdf2; stroke: none; } .ga-eyes { fill: #5b2a40; stroke: none; } .ga-blush { fill: #ffc4d6; stroke: none; } .ga-fur .ga-nose { fill: #e8709a; stroke: #e8709a; stroke-width: 1.8; } .ga-ear { transform-origin: 0 0; } .ga-eyes { transform-box: fill-box; transform-origin: center; }
+.ga-photo .bny { left: var(--at); top: 1px; width: var(--bun); transform: translateY(var(--up)); } .ga-photo .bny--low { width: calc(var(--bun) * .87); } .ga-photo .bny--nap { width: calc(var(--bun) * 1.1); }
+.ga-pic { position: relative; display: block; overflow: hidden; border-radius: calc(var(--u) * var(--in)); } .ga-pic img { display: block; width: 100%; height: auto; max-width: none; object-fit: cover; user-select: none; } .ga-pic .ga-new { position: absolute; inset: 0; animation: ga-fade 1.6s ease-in-out; }
+.ga-says { position: absolute; inset: auto 0 0; display: block; padding: 3em 1.1em .95em; background: linear-gradient(transparent, rgb(92 20 54 / .78)); color: #fff; text-align: left; opacity: 0; transition: opacity .35s; } .ga-photo b, .ga-photo small { display: block; } .ga-says b { font-size: .95em; font-weight: 700; line-height: 1.5; } .ga-says small { margin-top: .1em; font-size: .8em; line-height: 1.6; }
+.ga .ga-photo--polaroid { border-radius: calc(var(--u) * 15); } .ga-foot { display: block; padding: .75em .35em .95em; text-align: left; } .ga-foot b { color: var(--deep); font-size: .95em; font-weight: 700; line-height: 1.5; } .ga-foot small { margin-top: .15em; color: var(--soft); font-size: .8em; line-height: 1.6; }
+@media (hover: hover) { .ga-photo:hover { transform: translateY(-.2em); } .ga-photo:hover .ga-says { opacity: 1; } .ga-all:hover .bny { transform: translateY(-88%); } .ga-all:hover > svg { transform: translateX(.3em); } .ga-tabs button:hover, .ga-back:hover { color: var(--deep); } .ga-back:hover svg { transform: translateX(-.2em); } }
+.ga-photo:focus-visible .ga-says { opacity: 1; }
+/* home: every picture gets its width from photoFrames.js, so all frames of a row end up equally high and no picture is cut */
+.ga-home { --u: .05em; --bun: 4.4em; overflow: clip; padding-top: 5.1em; padding-bottom: 3em; } .ga-home .ga-inner { max-width: 59em; }
+.ga-rows, .ga-row { display: flex; gap: 1.25em; } .ga-rows { flex-direction: column; gap: 2.1em; } .ga-row > div { min-width: 0; }
+/* the way to all of them: a bunny hides behind it, its ears look out over the edge */
+.ga .ga-all { position: relative; isolation: isolate; display: flex; align-items: center; gap: .6em; width: max-content; margin: 2.4em auto 0; padding: .8em 1.7em; color: var(--deep); font-weight: 700; } .ga-all::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 1.25em; background: var(--chip); box-shadow: inset 0 0 0 1.5px var(--seam); } .ga-all > svg { width: 1.2em; height: 1.2em; transition: transform .45s var(--ease); }
+.ga-all .bny { z-index: -2; left: 1.5em; top: 0; width: 2.7em; transform: translateY(-46%); transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); } .ga-all:active .bny { transform: translateY(-88%); }
+/* the page with every picture */
+/* the colour also runs behind the menu, for which the page keeps 66px free */
+.ga-page { min-height: 100svh; margin-top: -66px; padding-top: calc(66px + 4.4em); } .ga-page .ga-inner { position: relative; max-width: 80em; }
+.ga-page h1 { margin: 0; color: var(--berry); font: 600 clamp(31px, 3.15vw, 58px)/1.2 Fredoka, "LINE Seed Sans TH", sans-serif; text-align: center; } .ga .ga-back { position: absolute; left: 0; top: .9em; display: flex; align-items: center; gap: .4em; color: var(--soft); font-weight: 700; transition: color .3s; } .ga-back::after { content: ""; position: absolute; inset: -.8em -.6em; } /* room for a finger */ .ga-back svg { width: 1.1em; height: 1.1em; transition: transform .3s; }
+.ga-tabs { position: relative; display: flex; justify-content: center; gap: 2.2em; margin: 1em 0 1.6em; border-bottom: 1px solid var(--edge); } .ga .ga-tabs button { position: relative; padding: .55em 0 .75em; color: var(--soft); font-weight: 700; transition: color .3s; } .ga-tabs button::after { content: ""; position: absolute; inset: 0 -.4em; } .ga-tabs small { margin-left: .45em; font-size: .8em; font-weight: 400; }
+.ga-tabs i { position: absolute; left: 0; bottom: -2px; width: 100px; height: 3px; background: var(--rose); transform: translateX(var(--at)) scaleX(var(--long)); transform-origin: 0 0; transition: transform .5s var(--ease); } .ga .ga-tabs [aria-pressed="true"] { color: var(--deep); }
+.ga-parts { display: grid; align-content: start; gap: 1.25em; min-height: 90svh; transition: opacity .2s; } .ga-parts--out { opacity: 0; } .ga-columns { display: flex; gap: 1.25em; } .ga-columns > div { flex: 1; display: flex; flex-direction: column; gap: 1.25em; min-width: 0; }
+/* smaller bunnies, so that no ear reaches the heading */
+@media (max-width: 1023px) { .ga { --u: .05em; --bun: 4.2em; } }
+@media (max-width: 760px) {
+  .ga { padding: 2.1em 24px 1.9em; } .ga { --u: .0375em; --bun: 4.2em; }
+  .ga-home { padding-top: 2.1em; padding-bottom: 2.8em; } .ga-rows { gap: 1.15em; } .ga-row { gap: .7em; } .ga .ga-all { margin-top: 2.5em; }
+  .ga-page { padding-top: calc(66px + 2.8em); } .ga-tabs { gap: 1.6em; margin: .5em 0 1.1em; } .ga .ga-back { position: relative; top: 0; width: max-content; font-size: .9em; } .ga-page h1 { margin-top: .1em; } .ga-parts, .ga-columns, .ga-columns > div { gap: .8em; } .ga-columns:not(:last-child) > div { justify-content: space-between; } .ga-foot { padding: .6em .2em .8em; } .ga-foot b { font-size: .88em; } .ga-foot small { font-size: .78em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ga-rows:not(.ga-rows--in) { opacity: 0; } .ga-rows--in { animation: ga-up .8s cubic-bezier(.16, 1, .3, 1); }
+  .ga-parts { animation: ga-fade .45s ease-out; } .ga-all--in .bny { animation: ga-ears 1.5s .3s cubic-bezier(.35, 0, .25, 1); }
+  .ga-eyes { animation: bny-blink 5.2s -1.4s infinite; }
+}
+@keyframes ga-fade { from { opacity: 0; } }
+@keyframes ga-ears { 0% { transform: translateY(0); } 30%, 62% { transform: translateY(-88%); } }
+@keyframes ga-up { from { opacity: 0; transform: translateY(1.4em); } }
+@media (prefers-reduced-motion: reduce) { .ga *, .ga *::after { transition: none !important; } }

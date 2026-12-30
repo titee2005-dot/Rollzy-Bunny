@@ -17,6 +17,10 @@
       "destination": "/rose-2026/index.html"
     },
     {
+      "source": "/iam48/rose",
+      "destination": "https://public.bnk48.io/member/157/stats"
+    },
+    {
       "source": "/og-image.jpg",
       "destination": "/og-image.jpg"
     },

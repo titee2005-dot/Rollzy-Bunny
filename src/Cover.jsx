@@ -70,13 +70,15 @@ function Cover() {
             style={{ "--ar": shot.ar, "--cx": shot.cx, "--head": shot.head, "--fade": `${shot.fade}%`, "--w": `${shot.w}%`, "--y": `${shot.y}%`, "--x": `${shot.x}%`, "--high": `${shot.high ?? 80}%` }}
             aria-hidden={i !== now}
           >
-            <img className="cover-soft" src={shot.src} alt="" loading="lazy" draggable="false" />
+            <img className="cover-soft" src={shot.src} alt="" width={shot.ar * 1000} height="1000" loading="lazy" draggable="false" />
             <picture>
               {shot.phone && <source media={TALL} srcSet={shot.phone} />}
               <img
                 className="cover-photo"
                 src={shot.src}
                 alt="Rose BNK48"
+                width={shot.ar * 1000}
+                height="1000"
                 draggable="false"
                 fetchPriority={i === 0 ? "high" : "auto"}
                 onLoad={() => setReady(true)}
