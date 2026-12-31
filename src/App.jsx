@@ -2,6 +2,7 @@
 import "./App.css";
 import Navbar from "./Navbar.jsx";
 import Cover from "./Cover.jsx";
+import NewYear from "./NewYear.jsx"; // 1 January 2027 only
 import About from "./About.jsx";
 import EventsSection from "./EventsSection.jsx";
 import Discography from "./Discography.jsx";
@@ -30,6 +31,7 @@ function App() {
 
   return (
     <div className="app-root app-root--cover">
+      <NewYear />
       <Navbar />
       <Cover />
 
