@@ -1,6 +1,7 @@
 // src/Discography.jsx - her songs in two lists, Music Video and Performance. Every song is a whole card: lace frame, cover and words. On a computer the cards stand in one row and move along together; on smaller screens one card shows and a fixed list below picks it. Play opens the theatre (VideoTheatre.jsx)
 import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
+import LacePaper from "./LacePaper.jsx";
 import RoseO from "./RoseO.jsx";
 import VideoTheatre from "./VideoTheatre.jsx";
 import YouTubeLink from "./YouTubeLink.jsx";
@@ -61,7 +62,7 @@ function Discography() {
     return (
       <li key={song.id} className={`dc-card dc-${places[place]} ${open ? "" : "dc-off"} ${round ? `dc-round-${places[place]}` : ""}`}>
         <div className="dc-whole" inert={!middle}>
-          <div className="dc-paper" />
+          <LacePaper />
           <button type="button" className="dc-screen" aria-label={`เล่นวิดีโอ ${song.title}`} onClick={start}><span className="vd-shot"><img src={cover(song.id)} alt="" {...coverSize} loading="lazy" draggable="false" /></span><span className="vd-play"><Play aria-hidden="true" />เล่นวิดีโอ</span></button>
           <Bow />
           <div className="dc-words">

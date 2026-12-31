@@ -8,8 +8,10 @@ import { cover, coverSize, middleCover, middleSize, player } from "./videos.js";
 /** `lists` are the columns to choose from: [name, clips] */
 function VideoTheatre({ song, lists, onPick, onClose }) {
   const box = useRef(null);
+  const room = useRef(null);
   useEffect(() => {
     if (!box.current.open) box.current.showModal();
+    room.current.focus({ preventScroll: true }); // else the browser puts a ring round the close button
     box.current.querySelector('.th-side [aria-pressed="true"]')?.scrollIntoView({ block: "nearest" }); // a clip far down the list
   }, []);
   const close = () => box.current.close(); // the browser then gives the focus back to the play button
@@ -17,7 +19,7 @@ function VideoTheatre({ song, lists, onPick, onClose }) {
   return (
     <dialog ref={box} className="th" aria-label={`กำลังเล่น ${song.title}`} onClose={onClose} onClick={(event) => { if (event.target === box.current || event.target.classList.contains("th-room")) close(); }}>
       <div className="th-back" aria-hidden="true"><img key={song.id} src={cover(song.id)} alt="" {...coverSize} /></div>
-      <div className="th-room">
+      <div ref={room} className="th-room" tabIndex={-1}>
         <header>
           <p><RoseO />Playing now</p>
           <button type="button" className="th-close" aria-label="ปิด" onClick={close}><X aria-hidden="true" /></button>
