@@ -2,7 +2,7 @@
 import { flushSync } from "react-dom";
 
 const KEY = "rose-theme";
-const PAGES = /^\/(gallery|all-schedule|merch|donation|boss-battle)?\/?$/; // the pages that have a dark side; the same list stands in index.html
+const PAGES = /^\/(gallery|all-schedule|planner|merch|donation|boss-battle)?\/?$/; // the pages that have a dark side; the same list stands in index.html
 
 export const hasDark = (path) => PAGES.test(path);
 

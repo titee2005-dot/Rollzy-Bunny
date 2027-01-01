@@ -79,8 +79,8 @@
 /* the home page on computers: the section is nearly as tall as the screen. The poster takes the height that is left */
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) {
   .ev--home:has(.ev-row) { display: flex; min-height: 97svh; padding-bottom: 1.6em; } .ev--home:has(.ev-row) .ev-inner { display: flex; flex-direction: column; max-width: 69em; }
-  .ev--home .ev-row { flex: 1; grid-template-rows: minmax(16em, 1fr) auto; row-gap: 0; margin-bottom: -1.2em; padding-bottom: 1.8em; }
-  .ev--home .ev-card { grid-row: 1 / span 2; } .ev--home .ev-card:not(:only-child) { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-rows: subgrid; } /* posters end on one line, whatever the length of the texts */
+  .ev--home .ev-row { flex: 1; grid-template-rows: minmax(16em, 1fr) auto auto; row-gap: 0; margin-bottom: -1.2em; padding-bottom: 1.8em; }
+  .ev--home .ev-card { grid-row: 1 / span 3; } .ev--home .ev-card:not(:only-child) { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; grid-template-rows: subgrid; } .ev--home .ev-card:not(:only-child) .ev-body:last-child { grid-row: 2 / span 2; } /* posters end on one line, whatever the length of the texts */
   .ev--home .ev-card .ev-thumb { min-height: 0; aspect-ratio: auto; } .ev--home .ev-card:only-child { grid-template-columns: 26em minmax(0, 1fr); }
   .ev--home .ev-card:not(:only-child) .ev-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; column-gap: 1em; } .ev--home .ev-card:not(:only-child) .ev-body > * { grid-column: 1; }
   .ev--home .ev-card:not(:only-child) .ev-meta { justify-content: flex-start; } .ev--home .ev-card:not(:only-child) .ev-body > :is(.ev-place, .ev-desc) { grid-column: 1 / -1; }
@@ -120,3 +120,13 @@
 @keyframes ev-up { from { opacity: 0; transform: translateY(1.6em); } }
 @keyframes ev-open { from { clip-path: inset(0 0 100% 0 round 1.2em); } to { clip-path: inset(0 round 1.2em); } }
 @keyframes ev-pop { from { opacity: 0; transform: scale(.5); } }
+
+/* the band at the foot of a card: to the rounds of Rose. Its colour goes with the poster and is never pink, so it is not taken for the announcement */
+.ev-rounds--lilac { --band: #f1e8ff; --word: #6b46a8; } .ev-rounds--blue { --band: #e2efff; --word: #2a5c98; } .ev-rounds--mint { --band: #e2f5ea; --word: #256844; }
+:root[data-theme="dark"] .ev-rounds--lilac { --band: #3a2659; --word: #dccbff; } :root[data-theme="dark"] .ev-rounds--blue { --band: #1b3452; --word: #b5d8ff; } :root[data-theme="dark"] .ev-rounds--mint { --band: #1a3a2a; --word: #a9e6c4; }
+.ev .ev-rounds { position: relative; display: flex; align-items: center; gap: .7em; margin: 0 .6em .6em; padding: .5em 1em .5em .55em; border-radius: 1.2em; background: var(--band); color: var(--word); transition: background .3s, color .3s; }
+.ev-rounds img { flex: none; width: 2.5em; height: 2.5em; max-width: none; border-radius: 50%; object-fit: cover; } .ev-rounds b { font-weight: 700; white-space: nowrap; } .ev-rounds span { margin-left: auto; white-space: nowrap; font-size: .92em; font-weight: 700; } .ev-rounds svg { width: 1.2em; height: 1.2em; transition: transform .5s var(--spring); }
+@media (hover: hover) { .ev .ev-rounds:hover { background: var(--word); color: var(--band); } .ev-rounds:hover svg { transform: translateX(.22em); } }
+@media (min-width: 761px) { .ev .ev-card:only-child, .ev--page .ev-card:is(:first-child:nth-last-child(2), :nth-child(2):last-child) { grid-template-rows: 1fr auto; } .ev .ev-card:only-child .ev-thumb, .ev--page .ev-card:is(:first-child:nth-last-child(2), :nth-child(2):last-child) .ev-thumb { grid-row: 1 / span 2; } .ev .ev-card:only-child .ev-rounds { margin: 0 1.6em 1.6em 1.45em; } .ev .ev-card:only-child .ev-body:last-child, .ev--page .ev-card:is(:first-child:nth-last-child(2), :nth-child(2):last-child) .ev-body:last-child { grid-row: 1 / span 2; } }
+@media (max-width: 760px) { .ev--home .ev-rounds { gap: .5em; padding-right: .8em; font-size: .9em !important; } .ev--home .ev-rounds svg { flex: none; } }
+@media (max-width: 385px) { .ev--home .ev-rounds svg { display: none; } } @media (max-width: 340px) { .ev--home .ev-rounds { padding-left: 1em; } .ev--home .ev-rounds img { display: none; } }

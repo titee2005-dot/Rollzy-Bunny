@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import Papa from "papaparse";
 import {
   Users,
@@ -19,11 +20,18 @@ import {
 import { Ranker } from "./Ranker.jsx";
 import { DATES, TIMESLOTS } from "./data.js";
 import { generatePlan } from "./utils.js";
+import RoseRounds from "./RoseRounds.jsx";
 
 // ID ของ Google Sheets ที่คุณใช้งาน
 const SHEET_ID = "1FJzHU6kpI14imz72Mw7JuTUWvIOcYhl7fZ0evE8Yy6g";
 
-export default function App() {
+/** /planner shows the rounds of Rose. The planner with every member (On Cloud 9 Festival, 2026) is kept at /planner?event=cloud9 */
+export default function Planner() {
+  const event = useSearchParams()[0].get("event");
+  return event === "cloud9" ? <CloudNinePlanner /> : <RoseRounds id={event} />;
+}
+
+function CloudNinePlanner() {
   const [activeTab, setActiveTab] = useState("now");
   const [budget, setBudget] = useState("");
   const [selectedDates, setSelectedDates] = useState([]);

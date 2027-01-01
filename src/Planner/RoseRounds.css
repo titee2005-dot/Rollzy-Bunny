@@ -1,0 +1,59 @@
+/* src/Planner/RoseRounds.css - the rounds of Rose: one soft panel for every day, its rounds hang on a thread. Sizes are in em */
+.rr { --ink: #57283d; --soft: #7a4f62; --deep: #b02358; --berry: #c43069; --rose: #f0708c; --page: #fffdfd; --chip: #ffe3ec; --mark: #fff; --edge: rgb(192 44 99 / .13); --ease: cubic-bezier(.2, .8, .2, 1);
+  min-height: 100svh; margin-top: -66px; padding: calc(66px + 4.4em) 1.25em 4.5em; background: var(--page); color: var(--ink); font: 400 clamp(16px, min(1.16vw, 2.1svh), 22px)/1.5 "LINE Seed Sans TH", sans-serif; }
+:root[data-theme="dark"] .rr { --ink: #fbe8ef; --soft: #cdadbb; --deep: #ff9fc0; --berry: #ff9fc0; --page: #1b0c14; --chip: #4a2138; --mark: #1f0e17; --edge: rgb(255 180 206 / .17); }
+.rr-inner { position: relative; max-width: 66em; margin: 0 auto; }
+.rr :is(h1, h2, p, ol) { margin: 0; padding: 0; list-style: none; font-family: inherit; letter-spacing: 0; }
+.rr :is(a, button) { font: inherit; color: inherit; text-decoration: none; cursor: pointer; } .rr :is(a, button):focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+.rr h1 { color: var(--berry); font: 600 clamp(31px, 3.15vw, 58px)/1.2 Fredoka, "LINE Seed Sans TH", sans-serif; text-align: center; }
+.rr .rr-back { position: absolute; left: 0; top: .9em; display: flex; align-items: center; gap: .4em; color: var(--soft); font-weight: 700; transition: color .3s; } .rr-back::after { content: ""; position: absolute; inset: -.8em -.6em; } .rr-back svg { width: 1.1em; height: 1.1em; transition: transform .3s; }
+/* from event to event */
+.rr-tabs { display: flex; justify-content: center; gap: .3em; width: max-content; max-width: 100%; margin: 1.1em auto 0; padding: .3em; border-radius: 9em; background: var(--chip); }
+.rr .rr-tabs a { padding: .45em 1.35em; border-radius: 9em; color: var(--soft); font-weight: 700; transition: background .3s, color .3s; } .rr .rr-tabs a[aria-current] { background: var(--mark); color: var(--deep); }
+
+/* the event, and beside it what comes next */
+.rr-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 2em; margin: 2em 0 2.3em; }
+.rr-event { display: flex; align-items: center; gap: 1.3em; } .rr-event img { flex: none; width: 5.6em; height: auto; aspect-ratio: 4 / 5; border-radius: 1em; object-fit: cover; }
+.rr-event h2 { margin-bottom: .5em; font-size: 1.2em; font-weight: 700; line-height: 1.45; text-wrap: balance; } .rr-event p { display: flex; gap: .5em; margin-top: .25em; color: var(--soft); font-size: .92em; } .rr-event svg { flex: none; width: 1.15em; height: 1.15em; margin-top: .16em; color: var(--rose); }
+.rr-event span { text-wrap: balance; }
+.rr-next { display: flex; align-items: center; gap: 1.25em; padding: 1.15em 1.5em 1.15em 1.3em; border-radius: 1.6em; background: var(--chip); }
+.rr-next img { flex: none; width: 5em; height: 5em; border: .22em solid var(--mark); border-radius: 50%; object-fit: cover; }
+.rr-next p { color: var(--soft); font-size: .92em; } .rr-next p:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .75em; color: var(--deep); font-weight: 700; } .rr-next p span { padding: .2em .85em; border-radius: 9em; background: #c02c63; color: #fff; font-size: .92em; }
+.rr-next strong { display: block; margin: .3em 0 .15em; font-size: 1.35em; font-weight: 700; line-height: 1.4; }
+
+.rr-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); align-items: start; gap: 1.4em; }
+.rr-day { position: relative; padding: 1.35em 1.1em 1.1em; border-radius: 1.6em; background: var(--tint); }
+/* every day wears its own colour, Monday to Sunday: yellow, pink, green, orange, blue, purple, red. The same ones stand in roundsImage.js */
+[data-day="1"] { --tint: #fff9e0; --thread: #ecd37a; --tone: #7a5c00; } [data-day="2"] { --tint: #fff0f6; --thread: #f5b3cf; --tone: #b02368; } [data-day="3"] { --tint: #edf9ee; --thread: #a6d8ad; --tone: #2a6b3a; } [data-day="4"] { --tint: #fff3e6; --thread: #f4c493; --tone: #97500e; }
+[data-day="5"] { --tint: #eaf5ff; --thread: #a9d3f5; --tone: #1d6296; } [data-day="6"] { --tint: #f5efff; --thread: #cdb7f2; --tone: #6b46a8; } [data-day="0"] { --tint: #ffeeed; --thread: #f6b6b1; --tone: #b03230; }
+:root[data-theme="dark"] [data-day="1"] { --tint: #2b2310; --thread: #75622a; --tone: #f3d77a; } :root[data-theme="dark"] [data-day="2"] { --tint: #311425; --thread: #7c4463; --tone: #ff9fc9; } :root[data-theme="dark"] [data-day="3"] { --tint: #15291b; --thread: #3f6f4a; --tone: #9fdcab; } :root[data-theme="dark"] [data-day="4"] { --tint: #301d10; --thread: #7d5531; --tone: #ffc08a; }
+:root[data-theme="dark"] [data-day="5"] { --tint: #12253a; --thread: #3b6489; --tone: #9ccdf7; } :root[data-theme="dark"] [data-day="6"] { --tint: #271a3a; --thread: #66508f; --tone: #cdb4ff; } :root[data-theme="dark"] [data-day="0"] { --tint: #351618; --thread: #834346; --tone: #ffa9a4; }
+.rr-day h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; padding: 0 .55em .75em; color: var(--tone); font-size: 1.2em; font-weight: 700; } .rr-day h2 span { color: var(--soft); font-size: .78em; }
+.rr-round { position: relative; display: grid; grid-template-columns: 2.7em minmax(0, 1fr); align-items: center; gap: 1em; padding: .72em .7em; border-radius: 1.15em; }
+.rr-round:not(:last-child)::before { content: ""; position: absolute; left: 2.05em; top: 50%; width: 2px; height: 100%; margin-left: -1px; background: var(--thread); } /* the thread, from mark to mark */
+.rr-mark { position: relative; display: grid; place-items: center; width: 2.7em; height: 2.7em; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 2px var(--thread); color: var(--tone); } .rr-mark svg { width: 1.25em; height: 1.25em; }
+.rr-time { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .8em; } .rr-time b { color: var(--tone); font-weight: 700; } .rr-time small { color: var(--soft); font-size: .82em; }
+.rr-name { margin-top: .1em !important; font-weight: 700; line-height: 1.5; }
+.rr-round--next { background: var(--mark); } .rr-round--next .rr-mark { background: var(--tone); box-shadow: 0 0 0 2px var(--tone); color: var(--mark); }
+.rr-round--over { opacity: .55; }
+/* a day without her: the bunny sleeps on it */
+.rr-day--free { padding: 1.7em 1.65em 1.6em; } .rr-day--free h2 { padding: 0; } .rr-day--free p { margin-top: .35em; color: var(--soft); }
+.rr-day--free .bny { right: 1.6em; top: 1px; width: 5.4em; transform: translateY(var(--up)); }
+
+.rr-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1em 1.8em; margin-top: 2.4em; } .rr-foot :is(a, button) { display: flex; align-items: center; gap: .5em; color: var(--deep); font-weight: 700; } .rr-foot svg { width: 1.15em; height: 1.15em; transition: transform .3s; }
+.rr-foot a { padding: .75em .3em; } .rr-foot button { padding: .8em 1.6em; border: 0; border-radius: 9em; background: var(--chip); transition: background .3s, color .3s; } .rr-foot button:disabled { opacity: .6; cursor: default; }
+@media (hover: hover) { .rr-back:hover { color: var(--deep); } .rr-back:hover svg { transform: translateX(-.2em); } .rr-foot a:hover svg { transform: translate(.15em, -.15em); } .rr-foot button:enabled:hover { background: #c02c63; color: #fff; } .rr .rr-tabs a:hover { color: var(--deep); } }
+
+@media (max-width: 760px) {
+  .rr { padding: calc(66px + 2.8em) 1.5em 3em; } .rr .rr-back { position: relative; top: 0; width: max-content; font-size: .9em; } .rr h1 { margin-top: .1em; }
+  .rr .rr-tabs a { padding-block: .65em; }
+  .rr-top { grid-template-columns: minmax(0, 1fr); gap: 1.4em; margin: 1.4em 0; } .rr-event { gap: 1.1em; } .rr-event img { width: 5.2em; } .rr-event h2 { font-size: 1.08em; } .rr-event p { font-size: .88em; }
+  .rr-next { padding: 1em 1.1em; gap: 1em; } .rr-next img { width: 4.4em; height: 4.4em; } .rr-next strong { font-size: 1.2em; }
+  .rr-days { grid-template-columns: minmax(0, 1fr); gap: 1.1em; } .rr-day { padding: 1.25em .8em .9em; } .rr-day--free { margin-top: 2.6em; padding: 1.5em 1.35em 1.4em; }
+  .rr-foot { flex-direction: column-reverse; gap: .6em; margin-top: 1.8em; }
+}
+
+@media (prefers-reduced-motion: no-preference) { .rr-day { animation: rr-up .8s calc(.1s + var(--n) * .1s) var(--ease) backwards; } .rr-next { animation: rr-up .8s var(--ease) backwards; } }
+@media (prefers-reduced-motion: reduce) { .rr * { transition: none !important; } }
+@keyframes rr-up { from { opacity: 0; transform: translateY(1.4em); } }
+@media (max-width: 920px) { .rr-day--free { margin-top: 2.4em; } } /* it now lies under another day: room for the bunny */

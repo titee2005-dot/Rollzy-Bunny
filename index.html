@@ -37,7 +37,7 @@
 
     <!-- the fan's dark side goes on before the first paint; the list of pages is the one in src/theme.js -->
     <script>
-      try { if (localStorage.getItem("rose-theme") === "dark" && /^\/(gallery|all-schedule|merch|donation|boss-battle)?\/?$/.test(location.pathname)) document.documentElement.dataset.theme = "dark"; } catch { /* light */ }
+      try { if (localStorage.getItem("rose-theme") === "dark" && /^\/(gallery|all-schedule|planner|merch|donation|boss-battle)?\/?$/.test(location.pathname)) document.documentElement.dataset.theme = "dark"; } catch { /* light */ }
     </script>
   </head>
   <body>

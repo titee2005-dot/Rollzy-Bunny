@@ -341,6 +341,25 @@ export const events = [
       link: "https://www.facebook.com/bnk48official/posts/pfbid06njZXnZBFinuZX6ApcpGmdC1f7VSEYy8X4pc22AzMpbSNWB7bxxSVYurKuF2eLUWl",
       startDate: new Date(2027, 0, 8),
       lastShowDate: new Date(2027, 0, 10, 23, 59, 59),
+      // รอบของโรส ขึ้นเป็นแถบใต้การ์ด กดแล้วไป /planner?event=(id) ถ้ายังไม่มีประกาศรอบก็ไม่ต้องใส่ ส่วนนี้
+      // tab: ชื่อสั้นบนปุ่มสลับงานในหน้านั้น  icon: tea, bag, time, bottle, plane, sign หรือ stage (stage = โชว์บนเวที ไม่นับเป็นรอบ)
+      // band: สีของแถบ Rose’s Schedule ใต้การ์ด lilac (ม่วง), blue (ฟ้า) หรือ mint (เขียว) เลือกให้เข้ากับโปสเตอร์
+      id: "childrens-day",
+      band: "lilac",
+      tab: "วันเด็ก",
+      closes: 15, // ปิดรับแถวก่อนหมดรอบกี่นาที
+      roundsLink: "https://x.com/bnk48official/status/2138247621240369366",
+      rounds: [
+        { day: "2027-01-08", from: "14:00", to: "15:00", name: "ชงชา Hachi Cha", icon: "tea" },
+        { day: "2027-01-08", from: "15:00", to: "16:00", name: "สหกรณ์โรงเรียน", icon: "bag" },
+        { day: "2027-01-08", from: "17:00", to: "18:00", name: "กาลเวลา 101", icon: "time" },
+        { day: "2027-01-08", from: "18:00", to: "19:00", name: "ฟิสิกส์ขวดกลิ้ง", icon: "bottle" },
+        { day: "2027-01-08", from: "19:30", to: "20:30", name: "Children’s Day Performance", icon: "stage" },
+        { day: "2027-01-09", from: "11:00", to: "12:00", name: "การบินเบื้องต้น", icon: "plane" },
+        { day: "2027-01-09", from: "13:00", to: "14:00", name: "กาลเวลา 101", icon: "time" },
+        { day: "2027-01-09", from: "15:00", to: "16:00", name: "สหกรณ์โรงเรียน", icon: "bag" },
+        { day: "2027-01-09", from: "17:00", to: "18:00", name: "ชงชา Hachi Cha", icon: "tea" },
+      ],
     },
     {
       title: "GE2026 Memories Book Sign Event",
@@ -351,5 +370,16 @@ export const events = [
       link: "https://www.facebook.com/bnk48official/posts/pfbid0zDoqQRW1q6oEuMVnMuZ4ZyrajfnbNHpQnksXZ6JyimUahuLMXtCMyJJXafcvzoMYl",
       startDate: new Date(2027, 1, 6),
       lastShowDate: new Date(2027, 1, 7, 23, 59, 59),
+      id: "memories-book",
+      band: "blue",
+      tab: "Sign Event",
+      closes: 15,
+      roundsLink: "https://www.facebook.com/bnk48official/posts/pfbid0278cQ39wJJfUeHyG56HFNQGbBKV7XUDadnCevE23R3R6q3zuCrqK8MQrcFighjmwfl",
+      rounds: [
+        { day: "2027-02-06", from: "11:00", to: "12:00", name: "Sign Event · Lane 3", icon: "sign" },
+        { day: "2027-02-06", from: "13:00", to: "14:00", name: "Sign Event · Lane 3", icon: "sign" },
+        { day: "2027-02-07", from: "15:00", to: "16:00", name: "Sign Event · Lane 5", icon: "sign" },
+        { day: "2027-02-07", from: "17:00", to: "18:00", name: "Sign Event · Lane 5", icon: "sign" },
+      ],
     },
   ];
